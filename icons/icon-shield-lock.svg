@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <filter id="g" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#g)"><path d="M64 14L24 30v32c0 27 17 50 40 56 23-6 40-29 40-56V30L64 14z" fill="#10150d" stroke="#cbb06a" stroke-width="5"/><rect x="46" y="60" width="36" height="28" rx="6" fill="#241a33" stroke="#c084fc" stroke-width="4.5"/><path d="M52 60V50a12 12 0 0 1 24 0v10" fill="none" stroke="#c084fc" stroke-width="4.5"/></g>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "Juan Bungo’s Work Cave",
+  "short_name": "Work Cave",
+  "description": "L1 & L2 Service Desk Triage • SLA & Client Response Workspace",
+  "id": "./command-center.html",
+  "start_url": "./command-center.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b06",
+  "theme_color": "#10150d",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-crest.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

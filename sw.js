@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v7';
+var CACHE = 'itscc-v8';
 var CORE = [
   './',
   './command-center.html',
@@ -9,7 +9,13 @@ var CORE = [
   './icons/icon-crest.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './backgrounds/purple-matrix-bg-1920x1080.png'
+  './backgrounds/purple-matrix-bg-1920x1080.png',
+  './os-data.js',
+  './tools-data.js',
+  './holo-engine.js',
+  './tools-holo.js',
+  './assets/holograms/logo-windows.svg',
+  './assets/holograms/holo-girl-hologram.png'
 ];
 
 self.addEventListener('install', function (e) {

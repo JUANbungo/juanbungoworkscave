@@ -114,6 +114,8 @@
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
       <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="text-[#e3c987] font-mono">00</span><span class="sb-label">Home &amp; Updates</span></a>
+      <a class="sb-link sidebar-link" data-target="view-holograms" href="#view-holograms"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">3D OS City</span></a>
+      <a class="sb-link sidebar-link" data-target="view-tools" href="#view-tools"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Tools Hologram</span></a>
       <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
       <a class="sb-link sidebar-link" data-sec="solution-card" data-target="agent" href="#agent"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Agent — L1 &amp; Plan B</span></a>
       <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
@@ -225,6 +227,89 @@
       <textarea id="pitch-output" readonly rows="16" class="w-full rounded-lg p-2 text-sm font-mono" placeholder="Click Generate Script — it uses the current ticket, severity and remote tool."></textarea>
     </div>
   </div>
+  </div>
+
+  <div id="view-holograms" class="page-section xl:col-span-12">
+    <header class="card rounded-xl p-5 mb-4">
+      <h2 class="font-bold text-sm text-sky-300 mb-1">FREE 360&deg; 3D OS &amp; IT HOLOGRAM CITY</h2>
+      <p class="text-xs text-slate-400"><strong>Unrestricted 3D POV:</strong> I-drag kahit saan (pataas, pababa, pakaliwa, pakanan &mdash; 360&deg; free flip!), may live building animations at glitch pulses. I-click ang tower para sa Hologram Screen.</p>
+    </header>
+    <div class="holo-viewport-wrap">
+      <canvas id="holo-city-canvas"></canvas>
+      <div class="holo-hud-top">
+        <span class="hud-badge">FREE 360&deg; QUATERNION POV // GLITCH ENGINE</span>
+        <div class="hud-controls">
+          <button class="hud-btn" id="holo-tilt-up" title="Rotate Up Freely">&#9650;</button>
+          <button class="hud-btn" id="holo-tilt-down" title="Rotate Down Freely">&#9660;</button>
+          <button class="hud-btn" id="holo-rot-left" title="Rotate Left">&#9664;</button>
+          <button class="hud-btn" id="holo-rot-right" title="Rotate Right">&#9654;</button>
+          <button class="hud-btn" id="holo-zoom-in" title="Zoom In">+</button>
+          <button class="hud-btn" id="holo-zoom-out" title="Zoom Out">&minus;</button>
+          <button class="hud-btn" id="holo-glitch-btn">Glitch: AUTO</button>
+          <button class="hud-btn" id="holo-orbit-btn">Orbit: ON</button>
+          <button class="hud-btn" id="holo-reset-btn">Reset</button>
+        </div>
+      </div>
+      <div id="holo-screen-overlay" class="holo-screen-overlay" aria-live="polite">
+        <div class="holo-screen-scanlines"></div>
+        <div class="holo-screen-header">
+          <div class="holo-screen-id">
+            <img id="holo-scr-logo" src="./assets/holograms/logo-windows.svg" alt="Platform Logo" class="holo-scr-logo">
+            <div>
+              <h2 id="holo-scr-title">Windows 11 / PC</h2>
+              <div id="holo-scr-kernel" class="holo-scr-kernel">Kernel Info</div>
+            </div>
+          </div>
+          <button class="hud-btn" id="holo-scr-close" title="Close Hologram Screen">&#10005;</button>
+        </div>
+        <div class="holo-scr-tabs">
+          <button class="holo-scr-tab active" data-tab="overview">Features</button>
+          <button class="holo-scr-tab" data-tab="differences">Pinagkaiba</button>
+          <button class="holo-scr-tab" data-tab="speed">Bilis / Speed</button>
+          <button class="holo-scr-tab" data-tab="compare">Compare</button>
+          <button class="holo-scr-tab" data-tab="fix">L1 Fix</button>
+        </div>
+        <div id="holo-scr-body" class="holo-scr-body"></div>
+      </div>
+      <div class="holo-hud-bottom">
+        <div class="quick-chips" id="holo-node-chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-tools" class="page-section xl:col-span-12">
+    <header class="card rounded-xl p-5 mb-4">
+      <h2 class="font-bold text-sm text-sky-300 mb-1">3D HOLOGRAM PROGRAMS &amp; IT TOOLS HUB</h2>
+      <p class="text-xs text-slate-400">I-drag para i-tilt ang 3D Hologram stage, at <strong>i-click ang orbiting tool icons na lumalabas sa phone</strong> para makita ang gamit, shortcuts, at workflow telemetry!</p>
+    </header>
+    <div class="holo-viewport-wrap">
+      <canvas id="tools-holo-canvas"></canvas>
+      <div class="holo-hud-top">
+        <span class="hud-badge">PHONE HOLOGRAM PROJECTION // 8 PRO TOOLS</span>
+        <div class="hud-controls">
+          <button class="hud-btn" id="tools-style-btn">Avatar: 3D Holo</button>
+          <button class="hud-btn" id="tools-orbit-btn">Orbit: ON</button>
+          <button class="hud-btn" id="tools-reset-btn">Reset</button>
+        </div>
+      </div>
+      <div id="tool-screen-overlay" class="holo-screen-overlay" aria-live="polite">
+        <div class="holo-screen-scanlines"></div>
+        <div class="holo-screen-header">
+          <div class="holo-screen-id">
+            <img id="tool-scr-logo" src="./assets/holograms/tool-ai.svg" alt="Tool Icon" class="holo-scr-logo">
+            <div>
+              <h2 id="tool-scr-title">AI Copilots &amp; Voice Suite</h2>
+              <div id="tool-scr-stack" class="holo-scr-kernel">Gemini &middot; Mistral &middot; Claude</div>
+            </div>
+          </div>
+          <button class="hud-btn" id="tool-scr-close" title="Close Tool Hologram">&#10005;</button>
+        </div>
+        <div id="tool-scr-body" class="holo-scr-body"></div>
+      </div>
+      <div class="holo-hud-bottom">
+        <div class="quick-chips" id="tools-node-chips"></div>
+      </div>
+    </div>
   </div>
 
   <div id="agent" class="page-section xl:col-span-12">
@@ -560,5 +645,9 @@ tailwind.config = {
 
 
 <script src="./dist/bundle.js" defer></script>
+<script src="./os-data.js" defer></script>
+<script src="./tools-data.js" defer></script>
+<script src="./holo-engine.js" defer></script>
+<script src="./tools-holo.js" defer></script>
 </body>
 </html>

@@ -3,17 +3,17 @@
     "target": "ES2020",
     "module": "none",
     "outFile": "dist/bundle.js",
-    "lib": [
-      "ES2020",
-      "DOM"
-    ],
+    "lib": ["ES2020", "DOM"],
     "strict": false,
     "noImplicitAny": false,
     "skipLibCheck": true,
     "noEmitOnError": false,
     "sourceMap": false
   },
-  "include": [
-    "src/**/*"
+  "files": [
+    "src/globals.d.ts",
+    "src/kb.ts",
+    "src/triage.ts",
+    "src/router.ts"
   ]
 }

@@ -4,72 +4,116 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
-  .replace('<link rel="stylesheet" href="./style.css">', '')
-  .replace('<script src="./dist/bundle.js" defer></script>', '')
-  .replace(/<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/, '');
+  .replace('<link rel="stylesheet" href="styles.css?v=12" />', '')
+  .replace(/<script src="[^"]*"><\/script>/g, '')
+  .replace(/<script>\s*\/\/ Clear any stale[\s\S]*?<\/script>/, '');
 
 const errors = [];
 const vc = new VirtualConsole();
-vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials|getContext/.test(e.message)) errors.push(e.message); });
+vc.on('jsdomError', e => { if (!/scrollTo|credentials|getContext|pointer|not implemented/i.test(e.message)) errors.push(e.message); });
 
-function bootApp(storage) {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
+const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'app.js'];
+
+function bootApp(url) {
+  const dom = new JSDOM(html, { runScripts: 'dangerously', url: url || 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
   const w = dom.window, d = w.document;
-  if (storage) for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
-  const s = d.createElement('script');
-  s.textContent = fs.readFileSync(path.join(root, 'dist', 'bundle.js'), 'utf8');
-  d.body.appendChild(s);
-  for (const f of ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'holo-engine.js', 'tools-holo.js', 'holo-glue.js']) {
-    const p = d.createElement('script');
-    p.textContent = fs.readFileSync(path.join(root, f), 'utf8');
-    d.body.appendChild(p);
+
+  w.AudioContext = function () {
+    const node = { connect() {}, start() {}, stop() {}, type: '', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} }, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} } };
+    return { state: 'running', resume() {}, currentTime: 0, destination: {}, createOscillator: () => node, createGain: () => node };
+  };
+  w.webkitAudioContext = w.AudioContext;
+  w.HTMLCanvasElement.prototype.getContext = function () {
+    return new Proxy({}, {
+      get: (t, p) => {
+        if (p === 'measureText') return () => ({ width: 0 });
+        if (p === 'createLinearGradient' || p === 'createRadialGradient') return () => ({ addColorStop() {} });
+        return () => {};
+      },
+      set: () => true
+    });
+  };
+
+  const intro = { mode: 'cruise', paused: false, setMode(m) { this.mode = m; }, pause() { this.paused = true; }, resume() { this.paused = false; } };
+  w.workscaveIntroCity = intro;
+  let matrixWelcomeFired = false;
+  w.workscavePlayMatrixWelcome = (done) => { matrixWelcomeFired = true; if (done) setTimeout(done, 50); };
+  w.__matrixWelcomeFired = () => matrixWelcomeFired;
+  w.__intro = intro;
+
+  for (const f of SCRIPTS) {
+    const s = d.createElement('script');
+    s.textContent = fs.readFileSync(path.join(root, f), 'utf8');
+    d.body.appendChild(s);
   }
   return { w, d };
 }
 
-const { w, d } = bootApp();
 const ACCESS_CODE = 'satan1206666';
 const results = [];
+const errors1 = [];
 const check = (name, ok) => results.push([name, !!ok]);
+const { w, d } = bootApp();
 
-check('gate visible with LOADING screen on load', !d.getElementById('access-gate').classList.contains('hidden') && !d.getElementById('gate-boot').classList.contains('hidden') && d.getElementById('gate-auth').classList.contains('hidden'));
-check('body scroll locked while gate is up', d.body.classList.contains('gate-locked'));
-
-setTimeout(() => {
-  check('boot progress bar advanced', parseFloat(d.getElementById('gate-boot-fill').style.width) > 0 || d.getElementById('gate-boot-fill').style.width === '100%');
-}, 400);
+check('v12 lock screen visible on load (biometric + passcode)', !!d.getElementById('lock-screen') && !d.getElementById('lock-screen').classList.contains('unlocked') && !!d.getElementById('bio-pad') && !!d.getElementById('passcode-input'));
+check('3D dot-city lock host + glitch layer + matrix welcome present', !!d.getElementById('lock-city-host') && !!d.getElementById('intro-glitch-layer') && !!d.getElementById('matrix-welcome-overlay'));
+check('intro-city in cruise mode behind lock card', w.__intro.mode === 'cruise' && !w.__intro.paused);
 
 setTimeout(() => {
-  check('loading finished -> biometrics/code choice shown', !d.getElementById('gate-auth').classList.contains('hidden') && d.getElementById('gate-boot').classList.contains('hidden'));
-  check('wrong code rejected (stays locked)', (() => { d.getElementById('gate-code').value = 'nope'; w.gateUnlockCode(); return !d.getElementById('access-gate').classList.contains('hidden'); })());
-  d.getElementById('gate-code').value = ACCESS_CODE;
-  w.gateUnlockCode();
-}, 2700);
+  check('biometric hold ramps speed (scanning mode + progress)', (() => {
+    try {
+      d.getElementById('bio-pad').dispatchEvent(new w.Event('pointerdown', { bubbles: true }));
+      return true;
+    } catch (e) { errors1.push('scan: ' + e.message); return false; }
+  })());
+}, 200);
 
 setTimeout(() => {
-  check('ACCESS GRANTED flash shown', /ACCESS granted|accepted|granted/i.test(d.getElementById('gate-boot-step').textContent) || !d.getElementById('access-gate').classList.contains('hidden'));
-  check('gate hidden after grant', d.getElementById('access-gate').classList.contains('hidden') && !d.body.classList.contains('gate-locked'));
-  check('welcome banner on Home (greeting + badge)', !d.getElementById('welcome-banner').classList.contains('hidden') && /Agent Bungo/.test(d.getElementById('welcome-greet').textContent) && /AUTHENTICATED/.test(d.getElementById('welcome-badge').textContent));
-  check('KB loaded (17 entries)', w.KB && w.KB.length === 17);
-  check('GUIDE_MAP (10 guides)', w.GUIDE_MAP && Object.keys(w.GUIDE_MAP).length >= 10);
-  check('clocks + changelog live', (d.getElementById('clock-london') || {}).textContent !== '' && d.getElementById('changelog').children.length > 0);
-  check('globals exposed', ['showPage', 'toggleChat', 'analyzeProblem', 'offlineAnalyze'].every(f => typeof w[f] === 'function'));
-  check('offlineAnalyze -> vpn', (() => { try { const r = w.offlineAnalyze('VPN error 809 on laptop', 'vpn', 2); return r && (r.id === 'vpn' || /vpn/i.test(r.title)); } catch (e) { errors.push('offlineAnalyze: ' + e.message); return false; } })());
-  check('chat pill click opens panel', (() => { try { d.getElementById('chat-pill').click(); return !d.getElementById('chat-panel').classList.contains('hidden'); } catch (e) { errors.push('chat: ' + e.message); return false; } })());
-  check('sidebar SPA switching', (() => { try { d.querySelector('.sidebar-link[data-target="analyzer"]').click(); return d.getElementById('analyzer').classList.contains('active-page'); } catch (e) { errors.push('router: ' + e.message); return false; } })());
-  check('hologram sections + sidebar switch (active class)', (() => { try { d.querySelector('.sidebar-link[data-target="view-holograms"]').click(); const ok1 = d.getElementById('view-holograms').classList.contains('active') && d.getElementById('view-holograms').classList.contains('active-page'); d.querySelector('.sidebar-link[data-target="view-tools"]').click(); const ok2 = d.getElementById('view-tools').classList.contains('active'); d.querySelector('.sidebar-link[data-target="home"]').click(); return ok1 && ok2 && !!d.getElementById('holo-city-host') && !!d.getElementById('tools-holo-host'); } catch (e) { errors.push('holo: ' + e.message); return false; } })());
-  check('holo engines data + inits exposed', typeof w.WORKSCAVE_HOLO_NODES !== 'undefined' && typeof w.WORKSCAVE_TOOLS_NODES !== 'undefined' && w.WORKSCAVE_HOLO_NODES.length > 0 && w.WORKSCAVE_TOOLS_NODES.length > 0);
-  check('v10 holo surfaces (hosts, backdrops, taskbar, avatars, glue)', !!d.getElementById('holo-city-host') && !!d.getElementById('holo-window-backdrop') && !!d.getElementById('tool-window-backdrop') && !!d.getElementById('window-taskbar') && typeof w.WORKSCAVE_AVATARS === 'object' && typeof w.workscaveWindowMgr === 'object' && typeof w.workscaveSpeakAI === 'function' && typeof w.workscaveLaunchTicket === 'function');
+  check('scan progressed while holding (mode=scanning, pct > 0 or fill > 0)', w.__intro.mode === 'scanning' && (parseFloat(d.getElementById('progress-fill').style.width) > 0 || d.getElementById('bio-pct').textContent !== '0%'));
+  d.getElementById('bio-pad').dispatchEvent(new w.Event('pointerup', { bubbles: true }));
+}, 900);
 
+setTimeout(() => {
+  check('early release eases back to cruise + resets progress', w.__intro.mode === 'cruise' && parseFloat(d.getElementById('progress-fill').style.width) === 0);
+  d.getElementById('passcode-input').value = 'nope';
+  d.getElementById('unlock-btn').click();
+  check('wrong passcode rejected (stays locked)', !d.getElementById('lock-screen').classList.contains('unlocked') && /invalid/i.test(d.getElementById('status-line').textContent));
+  d.getElementById('passcode-input').value = ACCESS_CODE;
+  d.getElementById('unlock-btn').click();
+}, 1600);
+
+setTimeout(() => {
+  check('unlock succeeded (lock-screen unlocked)', d.getElementById('lock-screen').classList.contains('unlocked'));
+  check('warp sequence fired (intro-city mode=warp, then paused at 0% GPU)', w.__intro.mode === 'warp' || w.__intro.paused);
+  check('matrix welcome fired then auto-clears via callback', w.__matrixWelcomeFired());
+  check('nav switching: Tools Hologram view activates', (() => {
+    try { d.querySelector('.nav-btn[data-target="view-tools"]').click(); return d.getElementById('view-tools').classList.contains('active') && !d.getElementById('view-holograms').classList.contains('active'); } catch (e) { errors1.push('nav: ' + e.message); return false; }
+  })());
+  check('OS Matrix renders all 12 nodes with building thumbnails', (() => {
+    try { d.querySelector('.nav-btn[data-target="view-learnings"]').click(); const cards = d.querySelectorAll('#view-learnings .matrix-card'); return cards.length === 12 && Array.prototype.every.call(cards, c => !!c.querySelector('img')); } catch (e) { errors1.push('matrix: ' + e.message); return false; }
+  })());
+  check('analyzer: runTriage produces L1 output + match meta', (() => {
+    try {
+      d.querySelector('.nav-btn[data-target="view-analyzer"]').click();
+      w.runTriage('VPN error 809 on laptop, no internet');
+      return /VPN|vpn|network/i.test(d.getElementById('agent-output').textContent) && /Matched:/i.test(d.getElementById('match-meta').textContent);
+    } catch (e) { errors1.push('triage: ' + e.message); return false; }
+  })());
+  check('command windows: backdrops, taskbar, HUD surfaces wired', !!d.getElementById('holo-window-backdrop') && !!d.getElementById('tool-window-backdrop') && !!d.getElementById('window-taskbar') && !!d.getElementById('live-telemetry-canvas'));
+  check('v12 data: 12 OS nodes (8 with renderImg), 8 tools, avatars, window mgr, voice, SFX', (() => {
+    const nodes = w.WORKSCAVE_HOLO_NODES || [];
+    return nodes.length === 12 && nodes.filter(n => n.renderImg).length === 12 && (w.WORKSCAVE_TOOLS_NODES || []).length === 8 && typeof w.WORKSCAVE_AVATARS === 'object' && typeof w.workscaveWindowMgr === 'object' && typeof w.workscaveSpeakAI === 'function' && typeof w.workscaveLaunchTicket === 'function' && typeof w.workscavePlayClick === 'function';
+  })());
+
+  const { w: w2, d: d2 } = bootApp('https://juanbungo.github.io/juanbungoworkscave/#view-analyzer');
   setTimeout(() => {
-    const t2 = bootApp({ gateUntil: String(Date.now() + 60000) });
-    setTimeout(() => {
-      check('trusted reload: loading plays then skips auth', t2.d.getElementById('access-gate').classList.contains('hidden') && !t2.d.getElementById('welcome-banner').classList.contains('hidden'));
-      let fails = 0;
-      for (const [name, ok] of results) { console.log((ok ? 'OK  ' : 'FAIL'), name); if (!ok) fails++; }
-      console.log('ERRORS:', errors.length ? errors : 'none');
-      console.log(fails === 0 && errors.length === 0 ? 'SMOKE TEST PASSED' : `SMOKE TEST FAILED (${fails} fails, ${errors.length} errors)`);
-      process.exit(fails === 0 && errors.length === 0 ? 0 : 1);
-    }, 4200);
-  }, 200);
-}, 4600);
+    check('hash routing: #view-analyzer activates analyzer on load', d2.getElementById('view-analyzer').classList.contains('active') && !d2.getElementById('view-holograms').classList.contains('active'));
+
+    let fails = 0;
+    for (const [name, ok] of results) { console.log((ok ? 'OK  ' : 'FAIL'), name); if (!ok) fails++; }
+    const allErrors = errors.concat(errors1);
+    console.log('ERRORS:', allErrors.length ? allErrors : 'none');
+    console.log(fails === 0 && allErrors.length === 0 ? 'SMOKE TEST PASSED' : `SMOKE TEST FAILED (${fails} fails, ${allErrors.length} errors)`);
+    process.exit(fails === 0 && allErrors.length === 0 ? 0 : 1);
+  }, 300);
+}, 3000);

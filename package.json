@@ -1,0 +1,15 @@
+{
+  "name": "juanbungoworkscave",
+  "version": "1.7.0",
+  "private": true,
+  "description": "L1 & L2 Service Desk Triage workspace (GitHub Pages static app)",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "validate:kb": "python3 scripts/validate_kb.py",
+    "triage:native": "g++ -O2 -std=c++17 -o cpp/build/triage_scorer cpp/triage_scorer.cpp"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

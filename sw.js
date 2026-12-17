@@ -1,7 +1,9 @@
-var CACHE = 'itscc-v6';
+var CACHE = 'itscc-v7';
 var CORE = [
   './',
   './command-center.html',
+  './style.css',
+  './dist/bundle.js',
   './manifest.json',
   './icons/icon-crest.svg',
   './icons/icon-crest.png',

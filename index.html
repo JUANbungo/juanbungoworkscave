@@ -155,6 +155,29 @@
   .avatar-zoom-overlay .avatar-zoom-img { width:min(62vmin,320px); height:min(62vmin,320px); border-radius:50%; object-fit:cover; border:1.5px solid #4d633a; box-shadow:0 0 40px rgba(168,85,247,.35); transform:scale(.55); transition:transform .28s cubic-bezier(0.4,0,0.2,1); }
   .avatar-zoom-overlay.open .avatar-zoom-img { transform:scale(1); }
   .avatar-zoom-overlay .avatar-zoom-label { position:absolute; bottom:12vh; left:50%; transform:translateX(-50%); font-size:12px; color:#9cb389; letter-spacing:.08em; }
+
+  /* === L1-L3 Triage Trainer popup === */
+  #triage-popup { position:fixed; left:16px; bottom:16px; width:min(400px, calc(100vw - 32px)); height:min(540px, calc(100vh - 32px)); z-index:80; display:flex; flex-direction:column; background:linear-gradient(180deg, rgba(23,31,19,.97) 0%, rgba(14,19,11,.97) 100%); border:1px solid #2f3b26; border-radius:12px; box-shadow:0 0 26px rgba(168,85,247,.28); overflow:hidden; }
+  #triage-popup.triage-hidden { display:none; }
+  .triage-head { display:flex; align-items:center; gap:8px; padding:10px 12px; background:#171f13; border-bottom:1px solid #2f3b26; }
+  .triage-title { font-size:11px; font-weight:700; letter-spacing:.08em; color:#e3c987; }
+  .triage-x { margin-left:auto; width:26px; height:26px; min-height:0; border:1px solid #384a2d; border-radius:8px; background:#0e130a; color:#9cb389; font-size:13px; }
+  .tri-chips { display:flex; flex-wrap:wrap; gap:5px; padding:8px 10px; border-bottom:1px solid #24301d; background:rgba(14,19,11,.6); }
+  .tri-chip { min-height:0; font-size:10.5px; padding:4px 9px; border-radius:9999px; background:#0e130a; border:1px solid #26331e; color:#9cb389; transition:all .15s; }
+  .tri-chip:hover { background:#261738; border-color:#a855f7; color:#e9d5ff; box-shadow:0 0 10px rgba(168,85,247,.3); }
+  .triage-msgs { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:10px 12px; }
+  .triage-msgs .msg { padding:8px 10px; border-radius:10px; font-size:12px; line-height:1.55; white-space:pre-wrap; word-break:break-word; max-width:92%; }
+  .triage-msgs .msg.user { background:#241a33; border:1px solid #7e22ce; color:#f3e8ff; align-self:flex-end; }
+  .triage-msgs .msg.bot { background:#0d1209; border:1px solid #3a2b52; color:#e7efe0; align-self:flex-start; }
+  .triage-msgs .msg ol { margin:4px 0 8px 18px; padding:0; }
+  .triage-msgs .badge { display:inline-block; background:#1d2717; border:1px solid #cbb06a; color:#e3c987; font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 9px; border-radius:6px; margin-bottom:6px; }
+  .copy-btn { min-height:0; margin-top:8px; font-size:11px; padding:5px 12px; border-radius:8px; background:linear-gradient(180deg,#1d2717 0%,#11170d 100%); border:1px solid #384a2d; color:#e7efe0; font-weight:700; }
+  .copy-btn:hover { background:linear-gradient(135deg,#3b1d5e 0%,#1e162b 100%); border-color:#a855f7; color:#f3e8ff; box-shadow:0 0 14px rgba(168,85,247,.4); }
+  .triage-inrow { display:flex; gap:8px; padding:10px 12px; border-top:1px solid #2f3b26; background:#171f13; }
+  #triage-input { flex:1; min-width:0; background:#0e130a; border:1px solid #26331e; border-radius:10px; padding:8px 10px; font-size:12px; color:#e7efe0; outline:none; }
+  #triage-input:focus { border-color:#a855f7; box-shadow:0 0 10px rgba(168,85,247,.25); }
+  .triage-send { min-height:0; font-size:12px; font-weight:700; padding:8px 16px; border-radius:10px; background:linear-gradient(180deg,#1d2717 0%,#11170d 100%); border:1px solid #384a2d; color:#e7efe0; }
+  .triage-send:hover { background:linear-gradient(135deg,#3b1d5e 0%,#1e162b 100%); border-color:#a855f7; color:#f3e8ff; box-shadow:0 0 14px rgba(168,85,247,.4); }
   .ic { width:16px; height:16px; flex:none; }
   button, label.btn-gold { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; transition:all .18s ease; }
   button.toolchip, button.w-9 { min-height:0; }
@@ -467,6 +490,7 @@
   <section id="sec-learn" class="xl:col-span-12 card rounded-xl p-5">
     <div class="flex flex-wrap items-center gap-2 mb-3">
       <h2 class="font-bold text-sm text-sky-300">07 · LEARN ACADEMY — L1/L2 LESSONS · EXAM · SCENARIO ROLEPLAY</h2>
+      <button onclick="toggleTriageChat()" class="pill rounded-lg px-3 py-1.5 text-xs" title="Open the L1–L3 Triage Trainer popup">🎓 Triage Trainer</button>
       <div id="learn-pills" class="ml-auto flex flex-wrap gap-2">
         <button class="pill on rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('l1',this)">L1 Lessons</button>
         <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('l2',this)">L2 Lessons</button>
@@ -541,6 +565,36 @@
       <button onclick="saveApiSettings()" class="bg-sky-500 text-slate-950 font-bold rounded-lg px-3 py-1.5 text-xs">Save</button>
       <button onclick="clearApiSettings()" class="btn-danger rounded-lg px-3 py-1.5 text-xs">Remove key</button>
     </div>
+  </div>
+</div>
+
+<!-- ============ L1-L3 TRIAGE TRAINER POPUP ============ -->
+<div id="triage-popup" class="triage-hidden" role="dialog" aria-label="L1-L3 Triage Trainer">
+  <div class="triage-head">
+    <span class="triage-title">🎓 TRIAGE TRAINER — L1 · L2 · L3</span>
+    <button onclick="toggleTriageChat()" class="triage-x" aria-label="Close trainer">&times;</button>
+  </div>
+  <div class="tri-chips">
+    <button onclick="quickAsk('no internet ipconfig dns wifi slow internet')" class="tri-chip">🌐 Network</button>
+    <button onclick="quickAsk('vpn error 809 tunnel remote user')" class="tri-chip">🔐 VPN</button>
+    <button onclick="quickAsk('slow pc bsod blue screen freeze hang')" class="tri-chip">🪟 Windows</button>
+    <button onclick="quickAsk('powerpoint slide font presenter view office 365')" class="tri-chip">📊 M365 / PPT</button>
+    <button onclick="quickAsk('canva export blurry download template')" class="tri-chip">🎨 Canva</button>
+    <button onclick="quickAsk('video editing premiere capcut render export fail codec')" class="tri-chip">🎬 Video Edit</button>
+    <button onclick="quickAsk('mac macos beachball finder safari')" class="tri-chip">🍎 macOS</button>
+    <button onclick="quickAsk('linux permission denied ssh systemctl disk full')" class="tri-chip">🐧 Linux</button>
+    <button onclick="quickAsk('phone iphone android battery charging app crash')" class="tri-chip">📱 Mobile</button>
+    <button onclick="quickAsk('active directory locked out trust relationship gpo')" class="tri-chip">🪪 AD / IAM</button>
+    <button onclick="quickAsk('printer offline spooler paper jam')" class="tri-chip">🖨️ Printer</button>
+    <button onclick="quickAsk('hardware no display dock bios overheat')" class="tri-chip">🔧 Hardware</button>
+    <button onclick="quickAsk('phishing malware ransomware suspicious')" class="tri-chip">🛡️ Security</button>
+  </div>
+  <div id="triage-messages" class="triage-msgs">
+    <div class="msg bot">Magtanong ng issue (hal. <b>"printer offline"</b>, <b>"bsod"</b>, <b>"active directory locked out"</b>) — ibibigay ko ang <b>L1 Quick Fix</b>, <b>L2 Deeper Fix</b>, at <b>L3 Escalation</b> guide na may 1-click copy na Work Note.</div>
+  </div>
+  <div class="triage-inrow">
+    <input id="triage-input" placeholder="Type an issue or error code..." onkeydown="if(event.key==='Enter')sendTriageMessage()">
+    <button onclick="sendTriageMessage()" class="triage-send">Send</button>
   </div>
 </div>
 
@@ -3561,6 +3615,306 @@ if (localStorage.getItem('itscc_matrix') === '0') {
   document.body.classList.add('matrix-off');
   document.getElementById('matrix-state').textContent = 'OFF';
 }
+/* ================= L1-L3 TRIAGE TRAINER ================= */
+var KNOWLEDGE_BASE = [
+  {
+    id: "network_ip",
+    category: "Networking / IP / DNS (L1–L3)",
+    keywords: ["ip", "ipconfig", "dns", "dhcp", "apipa", "169.254", "wifi", "no internet", "ethernet", "lan", "ping", "gateway", "packet loss", "slow internet"],
+    l1: [
+      "I-toggle ang Airplane Mode OFF/ON o i-restart ang router/modem (30 seconds).",
+      "Windows: Buksan ang CMD at i-run: <code>ipconfig /release</code> → <code>ipconfig /renew</code> → <code>ipconfig /flushdns</code>.",
+      "I-check kung ang IP ay <b>169.254.x.x</b> (APIPA) — ibig sabihin walang naibibigay na IP ang DHCP server."
+    ],
+    l2: [
+      "I-reset ang network stack: <code>netsh winsock reset</code> at <code>netsh int ip reset</code>, tapos reboot.",
+      "Mag-set ng temporary static DNS: <code>8.8.8.8</code> (Google) o <code>1.1.1.1</code> (Cloudflare).",
+      "I-test ang connectivity gamit ang <code>ping 8.8.8.8</code> (internet) vs <code>ping google.com</code> (DNS issue)."
+    ],
+    l3: "Kung maraming user ang affected o may VLAN/DHCP scope exhaustion, i-escalate sa Network/Infra team kasama ang switch port ID, MAC address, at <code>tracert</code> output."
+  },
+  {
+    id: "vpn",
+    category: "VPN / Remote Access (L1–L3)",
+    keywords: ["vpn", "809", "691", "800", "720", "cisco", "anyconnect", "forticlient", "openvpn", "wireguard", "tunnel", "remote user", "mfa timeout"],
+    l1: [
+      "I-verify ang MFA/2FA approval sa authenticator app at siguraduhing tama ang clock/time zone ng PC.",
+      "I-clear ang VPN client cache/credentials at mag-login ulit. Subukan i-test gamit ang mobile hotspot."
+    ],
+    l2: [
+      "Para sa <b>Error 809</b>: Karaniwang hinaharang ng ISP o firewall ang UDP ports 500/4500. I-check ang Windows Defender Firewall o NAT traversal registry key.",
+      "I-reinstall ang TAP/WAN Miniport adapter sa Device Manager."
+    ],
+    l3: "I-escalate sa Security/Network team para i-check ang RADIUS/NPS logs, expired client certificate, o IP pool exhaustion sa VPN concentrator."
+  },
+  {
+    id: "windows_pc",
+    category: "Windows PC / Performance / BSOD (L1–L3)",
+    keywords: ["slow pc", "lag", "freeze", "hang", "bsod", "blue screen", "crash", "boot", "disk 100", "cpu 100", "ram", "task manager", "update failed", "black screen", "beep"],
+    l1: [
+      "Buksan ang Task Manager (<code>Ctrl + Shift + Esc</code>) at i-check kung anong process ang mataas ang CPU, RAM, o Disk usage.",
+      "I-disable ang hindi kailangang Startup apps at mag-free up ng kahit 15–20% disk space sa C: drive."
+    ],
+    l2: [
+      "I-run ang Command Prompt (Admin): <code>sfc /scannow</code> tapos <code>DISM /Online /Cleanup-Image /RestoreHealth</code>.",
+      "Para sa BSOD: I-check ang <b>Event Viewer</b> (System logs) o i-analyze ang minidump file gamit ang WinDbg/WhoCrashed."
+    ],
+    l3: "Kung hardware failure (SMART disk error, failed RAM sa MemTest86, o overheating GPU/CPU), i-escalate para sa hardware replacement/RMA."
+  },
+  {
+    id: "powerpoint_office",
+    category: "PowerPoint & Microsoft 365 (L1–L2)",
+    keywords: ["powerpoint", "ppt", "pptx", "slide", "outlook", "excel", "word", "office", "365", "font", "presenter view", "embed", "teams", "sync"],
+    l1: [
+      "Kung nagla-lag o nagka-crash ang PowerPoint: I-open sa Safe Mode (<code>Win + R</code> → <code>powerpnt /safe</code>).",
+      "Kung nasira ang fonts sa ibang PC: File → Options → Save → i-check ang <b>Embed fonts in the file</b>.",
+      "I-compress ang malalaking images (Picture Format → Compress Pictures → 150 ppi)."
+    ],
+    l2: [
+      "I-disable ang <b>Hardware Graphics Acceleration</b> o add-ins (File → Options → Add-ins → COM Add-ins).",
+      "I-run ang <b>Online Repair</b> sa Control Panel → Programs → Microsoft 365."
+    ],
+    l3: "Para sa tenant-wide Outlook/Teams/SharePoint outage, i-check ang Microsoft 365 Service Health Dashboard."
+  },
+  {
+    id: "canva",
+    category: "Canva Design & Export (L1–L2)",
+    keywords: ["canva", "export", "download", "blurry", "pixelated", "template", "brand kit", "upload", "slow canva", "pdf print", "cmyk", "lagging canva"],
+    l1: [
+      "I-clear ang browser cache/cookies at i-test sa Incognito/Private window (o i-disable ang ad-blockers).",
+      "Para hindi blurry ang export: Piliin ang <b>PNG</b> o <b>PDF Print</b> at i-check ang 300 DPI/crop marks kung pang-print."
+    ],
+    l2: [
+      "Kung nagla-lag ang design: I-split ang malalaking presentation/pages sa magkahiwalay na files at bawasan ang heavy animated elements.",
+      "I-enable ang Hardware Acceleration sa Chrome/Edge settings (<code>chrome://settings/system</code>)."
+    ],
+    l3: "Kung missing brand assets o failed team permissions, i-verify sa Canva Team Admin o i-check ang Canva Status Page."
+  },
+  {
+    id: "video_editing",
+    category: "Video Editing — CapCut, Premiere, DaVinci (L1–L2)",
+    keywords: ["video", "edit", "editing", "premiere", "capcut", "davinci", "after effects", "render", "export fail", "audio out of sync", "timeline lag", "codec", "mp4", "green screen", "gpu"],
+    l1: [
+      "Kung nagla-lag ang timeline playback: Babaan ang preview resolution (<b>1/2 o 1/4</b>) at i-clear ang Media Cache.",
+      "Kung <b>audio out of sync</b>: I-convert ang Variable Frame Rate (VFR) screen recording gamit ang HandBrake patungong Constant Frame Rate (CFR)."
+    ],
+    l2: [
+      "Gumamit ng <b>Proxy workflow</b> (720p ProRes/DNxHR) para sa 4K footage.",
+      "I-update ang GPU drivers (NVIDIA Studio Driver imbes na Game Ready) at i-toggle ang Hardware Encoding sa software encoding kapag nagfe-fail ang export."
+    ],
+    l3: "Kung persistent GPU crash (CUDA/OpenCL error) o corrupted project file, i-recover mula sa Auto-Save folder at i-check ang PSU/GPU thermals."
+  },
+  {
+    id: "mac",
+    category: "macOS Troubleshooting (L1–L3)",
+    keywords: ["mac", "macos", "macbook", "imac", "apple", "beachball", "spinning", "finder", "safari", "airdrop", "keychain", "dmg", "brew", "m1", "m2", "m3"],
+    l1: [
+      "Force Quit ang frozen app: <code>Cmd + Option + Esc</code>.",
+      "I-check ang Activity Monitor para sa runaway process o mataas na Memory Pressure."
+    ],
+    l2: [
+      "I-run ang <b>First Aid</b> sa Disk Utility.",
+      "I-boot sa <b>Safe Mode</b> (Intel: hold <code>Shift</code>; Apple Silicon: hold Power button → Options) para i-clear ang system caches."
+    ],
+    l3: "I-escalate kung may MDM/Jamf profile lock, kernel panic loop, o Apple Diagnostics hardware error code."
+  },
+  {
+    id: "linux",
+    category: "Linux / CLI / Server (L1–L3)",
+    keywords: ["linux", "ubuntu", "debian", "fedora", "arch", "centos", "sudo", "chmod", "chown", "permission denied", "ssh", "apt", "systemctl", "kernel", "bash", "disk full", "df -h"],
+    l1: [
+      "I-check ang permissions: <code>ls -la</code>; i-fix kung kailangan gamit ang <code>chmod</code> o <code>chown</code>.",
+      "I-check ang disk space at RAM: <code>df -h</code> at <code>free -m</code>."
+    ],
+    l2: [
+      "I-check ang service status at logs: <code>systemctl status &lt;service&gt;</code> at <code>journalctl -xe</code>.",
+      "Kung broken packages (Ubuntu/Debian): <code>sudo apt update &amp;&amp; sudo apt --fix-broken install</code>."
+    ],
+    l3: "Para sa kernel panic, SELinux/AppArmor policy block, o SSH key lockout, i-access via console/IPMI at i-review ang <code>/var/log/syslog</code> o <code>/var/log/auth.log</code>."
+  },
+  {
+    id: "mobile",
+    category: "Mobile — Android & iOS (L1–L2)",
+    keywords: ["phone", "iphone", "android", "ios", "samsung", "battery", "charging", "app crash", "storage full", "sim", "no signal", "otp", "hotspot", "bluetooth"],
+    l1: [
+      "Force restart ang phone at i-clear ang app cache (Android) o i-reinstall ang app (iOS).",
+      "Kung no signal/no data: I-toggle ang Airplane Mode at i-check kung updated ang OS at carrier settings."
+    ],
+    l2: [
+      "I-reset ang Network Settings (babala: mabubura ang saved Wi-Fi passwords).",
+      "I-check kung may MDM/Intune/Work Profile restriction ang company email o VPN app."
+    ],
+    l3: "Kung hardware battery swelling, charging port failure, o activation lock, i-escalate para sa device replacement."
+  },
+  {
+    id: "active_directory",
+    category: "Active Directory / IAM / Accounts (L1–L3)",
+    keywords: [
+      "active directory", "ad", "ldap", "kerberos", "locked out", "account lock",
+      "password reset", "expired password", "domain", "trust relationship", "gpo",
+      "group policy", "ou", "security group", "permission", "sso", "saml", "azure ad",
+      "entra id", "mfa reset", "ntlm", "dc", "domain controller", "gpupdate", "netlogon"
+    ],
+    l1: [
+      "Verify user identity before unlocking the account or resetting the password in AD Users and Computers (<code>dsa.msc</code>).",
+      "Clear cached credentials in Windows Credential Manager if the account keeps re-locking after a password change.",
+      "Have the user sign out of Outlook, Teams, and mobile mail apps, then sign back in with the new password."
+    ],
+    l2: [
+      "Check <b>Event ID 4740</b> on the PDC Emulator or run lockout tools to find the exact workstation, server, or mobile device causing repeated lockouts.",
+      "For <i>\"The trust relationship between this workstation and the primary domain failed\"</i>: test or reset the secure channel via PowerShell (<code>Test-ComputerSecureChannel -Repair</code>) or rejoin the domain.",
+      "Force and verify Group Policy updates using <code>gpupdate /force</code> and <code>gpresult /r</code>."
+    ],
+    l3: "Escalate to Identity/Infrastructure teams for AD replication failures (<code>repadmin /replsummary</code>), Kerberos clock-skew issues across Domain Controllers, broken SYSVOL/DFS replication, or corrupted Entra ID / SAML federation trusts."
+  },
+  {
+    id: "printers",
+    category: "Printers / Scanners / Print Servers (L1–L3)",
+    keywords: [
+      "printer", "print", "printing", "offline", "spooler", "paper jam", "toner",
+      "ink", "scanner", "scan to email", "mfp", "ricoh", "hp", "canon", "brother",
+      "epson", "zebra", "label printer", "driver", "print queue", "stuck job",
+      "smb", "ipp", "wsd", "9100", "tray", "duplex", "streaks", "faded"
+    ],
+    l1: [
+      "Check power, paper tray, toner/ink levels, and clear any paper jams or stuck sensors.",
+      "Restart the printer and verify whether it is set as the default printer (not paused or set to 'Use Printer Offline').",
+      "Cancel stuck jobs in the print queue and restart the Print Spooler service via <code>services.msc</code>."
+    ],
+    l2: [
+      "Stop the spooler, clear stuck files inside <code>C:\\Windows\\System32\\spool\\PRINTERS</code>, then restart the spooler.",
+      "Switch from WSD port to a Standard <b>TCP/IP port</b> (Raw 9100 or LPR) using the printer's static IP address.",
+      "Remove and reinstall the manufacturer-specific PCL6/PS driver (avoid generic WSD drivers) and test <b>Scan-to-Email</b> SMTP settings (port 587/25 and app passwords)."
+    ],
+    l3: "Escalate to Infrastructure/Vendor Support for print server clustering failures, VLAN/firewall blocks on TCP 9100/445, DHCP reservation conflicts, or hardware fuser/drum/roller replacements."
+  },
+  {
+    id: "hardware",
+    category: "Hardware / Peripherals / Displays (L1–L3)",
+    keywords: [
+      "hardware", "motherboard", "ram", "memory", "ssd", "hdd", "nvme", "smart",
+      "psu", "power supply", "battery", "swollen", "charger", "overheating", "thermal",
+      "fan", "noise", "beep code", "no post", "no display", "monitor", "dual monitor",
+      "hdmi", "displayport", "docking station", "dock", "usb-c", "thunderbolt",
+      "keyboard", "mouse", "webcam", "mic", "headset", "bios", "uefi", "bitlocker"
+    ],
+    l1: [
+      "Perform a power drain / hard reset (unplug power, hold power button for 15–30 seconds, then reconnect).",
+      "Reseat video cables (HDMI/DisplayPort/USB-C), test a direct connection bypassing the docking station, and verify monitor input source.",
+      "Test faulty peripherals (keyboard, mouse, headset) on another USB port or another computer to isolate the device."
+    ],
+    l2: [
+      "Run built-in hardware diagnostics (e.g., Dell ePSA, HP UEFI Diagnostics, Lenovo Diagnostics) and check drive health (<code>wmic diskdrive get status</code> or CrystalDiskInfo).",
+      "Update BIOS/UEFI, chipset, and docking station firmware; if <b>BitLocker recovery</b> triggers after a BIOS update, retrieve the 48-digit recovery key from AD/Entra ID.",
+      "Check CPU/GPU temperatures under load; clean dust from vents/fans and check for abnormal beep codes or LED blink patterns."
+    ],
+    l3: "Escalate to Depot/Warranty Support for RMA replacement of failed motherboards, bad RAM DIMMs (confirmed via MemTest86), failing SSDs, cracked LCD panels, or swollen lithium batteries (safety hazard — stop charging immediately)."
+  },
+  {
+    id: "cybersecurity",
+    category: "Cybersecurity / Phishing / Malware (L1–L3)",
+    keywords: [
+      "phishing", "phish", "malware", "virus", "ransomware", "trojan", "spyware",
+      "suspicious", "compromised", "hacked", "breach", "edr", "defender", "crowdstrike",
+      "sentinelone", "antivirus", "quarantine", "false positive", "blocked", "firewall",
+      "dlp", "usb block", "mfa fatigue", "impossible travel", "siem", "soc", "incident"
+    ],
+    l1: [
+      "<b>Contain first:</b> Do NOT turn off the PC (preserves volatile memory), but immediately disconnect it from Wi-Fi/Ethernet if ransomware or active malware is suspected.",
+      "Ask the user not to click links, open attachments, or approve unexpected MFA push prompts (MFA fatigue attack).",
+      "Collect indicators: sender address, email headers, suspicious URL, screenshot, and timestamp, then report the ticket as <b>High/Sev 1–2</b>."
+    ],
+    l2: [
+      "Run a full EDR/antivirus scan (Windows Defender / CrowdStrike / SentinelOne), review quarantined items, and check for unauthorized browser extensions or startup entries.",
+      "Reset the user's password, revoke all active sessions/refresh tokens (e.g., Entra ID / Google Workspace), and verify MFA methods for unauthorized devices.",
+      "Verify whether the alert is a <b>false positive</b> (e.g., legitimate internal script or admin tool) before requesting an allow-list exception."
+    ],
+    l3: "Immediately escalate to SOC / Incident Response (IR) for active ransomware, confirmed credential exfiltration, impossible-travel logins, lateral movement, or SIEM/EDR policy tuning. Preserve forensic logs and isolate the host via EDR network containment."
+  }
+];
+
+var TRIAGE_NOTES = [];
+function escTriage(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toggleTriageChat() {
+  var p = document.getElementById('triage-popup');
+  p.classList.toggle('triage-hidden');
+  if (!p.classList.contains('triage-hidden')) {
+    var i = document.getElementById('triage-input');
+    if (i) i.focus();
+  }
+}
+function quickAsk(text) {
+  var p = document.getElementById('triage-popup');
+  if (p.classList.contains('triage-hidden')) p.classList.remove('triage-hidden');
+  document.getElementById('triage-input').value = text;
+  sendTriageMessage();
+}
+function analyzeIssue(query) {
+  var q = query.toLowerCase();
+  var best = null;
+  var maxScore = 0;
+
+  KNOWLEDGE_BASE.forEach(function (entry) {
+    var score = 0;
+    entry.keywords.forEach(function (kw) {
+      if (q.indexOf(kw) !== -1) score += (kw.length > 3 ? 2 : 1);
+    });
+    if (score > maxScore) { maxScore = score; best = entry; }
+  });
+
+  if (!best || maxScore === 0) {
+    return '<div class="badge">SMART TRIAGE (GENERAL)</div>' +
+      '<p>Walang exact keyword match para sa <b>"' + escTriage(query) + '"</b>. Subukan ilagay ang app name (hal. <i>PowerPoint, Canva, VPN</i>), OS (<i>Windows, Mac, Linux</i>), o exact error code.</p>' +
+      '<b>General L1 Checklist:</b>' +
+      '<ol><li>I-reproduce at i-screenshot ang exact error message.</li>' +
+      '<li>I-restart ang app o device at i-test sa ibang browser/profile.</li>' +
+      '<li>I-check kung may recent OS update, password change, o network outage.</li></ol>';
+  }
+
+  var stripTags = function (s) { return String(s).replace(/<[^>]*>/g, ''); };
+  var plainNote = '[' + best.category + '] Issue: ' + query + '\n' +
+    'L1: ' + best.l1.map(stripTags).join(' | ') + '\n' +
+    'L2: ' + best.l2.map(stripTags).join(' | ') + '\n' +
+    'L3: ' + stripTags(best.l3);
+  TRIAGE_NOTES.push(plainNote);
+  var noteIdx = TRIAGE_NOTES.length - 1;
+
+  return '<div class="badge">' + best.category + '</div>' +
+    '<div><b>A) L1 Quick Fix:</b><ol>' + best.l1.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></div>' +
+    '<div><b>B) L2 Deeper Fix:</b><ol>' + best.l2.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></div>' +
+    '<div><b>C) L3 Escalation:</b> ' + best.l3 + '</div>' +
+    '<button class="copy-btn" onclick="copyTriageNote(this, ' + noteIdx + ')">📋 Copy L1–L3 Work Note</button>';
+}
+function copyTriageNote(btn, idx) {
+  copyToClipboard(TRIAGE_NOTES[idx] || '');
+  btn.textContent = '✓ Copied Work Note!';
+  toast('Triage work note copied');
+}
+function sendTriageMessage() {
+  var input = document.getElementById('triage-input');
+  var text = input.value.trim();
+  if (!text) return;
+
+  var box = document.getElementById('triage-messages');
+  var userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = text;
+  box.appendChild(userMsg);
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+
+  setTimeout(function () {
+    var botMsg = document.createElement('div');
+    botMsg.className = 'msg bot';
+    botMsg.innerHTML = analyzeIssue(text);
+    box.appendChild(botMsg);
+    while (box.children.length > 60) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }, 250);
+}
+
 setInterval(function() {
   var h = document.getElementById('eu-hours-badge').textContent;
   document.getElementById('sb-hours').textContent = h;

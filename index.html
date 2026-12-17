@@ -149,6 +149,16 @@
     .sb-link.active:hover { background:#1b2515; border-color:#cbb06a; color:#e3c987; }
     .card:hover { box-shadow:none; }
   }
+
+  /* SPA PAGE VIEW SWITCHING */
+  .page-section { display: none; }
+  .page-section.active-page { display: block; animation: fadeIn 0.2s ease-in-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .sidebar-link, .preset-btn { border: none; box-shadow: none; border-radius: 6px; transition: background-color 0.18s ease, color 0.18s ease; }
+  .sidebar-link::before, .sidebar-link::after, .preset-btn::before, .preset-btn::after { content: none; }
+  .sidebar-link:hover, .preset-btn:hover { background-color: rgba(168, 85, 247, 0.14); color: #e5c158; }
+  .sidebar-link.active { color: #e5c158; background: transparent; border: none; box-shadow: none; }
+  .sidebar-link.active:hover { background-color: rgba(168, 85, 247, 0.14); color: #e5c158; }
 </style>
 </head>
 <body class="text-slate-200 min-h-screen">
@@ -196,21 +206,21 @@
   <div class="p-3 pt-[72px] space-y-4">
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
-      <a class="sb-link" data-sec="sec-hero" href="#sec-hero"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
-      <a class="sb-link" data-sec="sec-analyzer" href="#sec-analyzer"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
-      <a class="sb-link" data-sec="solution-card" href="#solution-card"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
-      <a class="sb-link" data-sec="toolkit-card" href="#toolkit-card"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
-      <a class="sb-link" data-sec="guides-library" href="#guides-library"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">Visual Guides Library</span></a>
-      <a class="sb-link" data-sec="sec-email" href="#sec-email"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">EU Email Responder</span></a>
-      <a class="sb-link" data-sec="sec-itsm" href="#sec-itsm"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">ITSM Work Notes</span></a>
-      <a class="sb-link" data-sec="sec-learn" href="#sec-learn"><span class="text-[#e3c987] font-mono">08</span><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link sidebar-link active" data-sec="sec-hero" data-target="hero" href="#hero"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
+      <a class="sb-link sidebar-link" data-sec="solution-card" data-target="playbook" href="#playbook"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
+      <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-email" data-target="responder" href="#responder"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">ITSM Work Notes</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="text-[#e3c987] font-mono">08</span><span class="sb-label">Visual Guides Library</span></a>
     </nav>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
     <div class="space-y-1 sb-wide">
-      <button onclick="loadPreset('vpn809')" class="sb-link w-full text-left">VPN Error 809 (Sev 2)</button>
-      <button onclick="loadPreset('mfa')" class="sb-link w-full text-left">MFA Phone Replacement (Sev 3)</button>
-      <button onclick="loadPreset('outlook')" class="sb-link w-full text-left">Outlook Sync Hang (Sev 3)</button>
-      <button onclick="loadPreset('bsod')" class="sb-link w-full text-left">BSOD Crash (Sev 2)</button>
+      <button onclick="loadPreset('vpn809')" class="sb-link preset-btn w-full text-left">VPN Error 809 (Sev 2)</button>
+      <button onclick="loadPreset('mfa')" class="sb-link preset-btn w-full text-left">MFA Phone Replacement (Sev 3)</button>
+      <button onclick="loadPreset('outlook')" class="sb-link preset-btn w-full text-left">Outlook Sync Hang (Sev 3)</button>
+      <button onclick="loadPreset('bsod')" class="sb-link preset-btn w-full text-left">BSOD Crash (Sev 2)</button>
     </div>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Shift Status</div>
     <div class="sb-wide space-y-1.5 text-xs">
@@ -231,6 +241,7 @@
 
 <main class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
+  <div id="hero" class="page-section active-page xl:col-span-12">
   <!-- ============ AGENT COMMAND HERO ============ -->
   <section id="sec-hero" class="xl:col-span-12 card rounded-xl p-5">
     <div class="hero-scanline"></div>
@@ -258,11 +269,10 @@
         <span class="pill rounded-lg px-3 py-1.5 text-slate-400">Engine: <span id="hero-engine" class="text-slate-300">offline</span></span>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ============ LEFT COLUMN: ANALYZER ============ -->
-  <section class="xl:col-span-8 space-y-5">
-
+  <div id="analyzer" class="page-section xl:col-span-12">
+  <div class="space-y-5">
     <!-- 2. PROBLEM ANALYZER -->
     <div id="sec-analyzer" class="card rounded-xl p-5">
       <div id="queue-strip" class="flex flex-wrap items-center gap-1.5 text-[11px] mb-3"></div>
@@ -307,6 +317,22 @@
       </div>
     </div>
 
+    <!-- CLIENT PITCH SCRIPT (REMOTE INTERVIEWS & DISCOVERY CALLS) -->
+    <div class="card rounded-xl p-5">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <h2 class="font-bold text-sm text-sky-300">CLIENT PITCH SCRIPT (Remote Interviews &amp; Discovery Calls)</h2>
+        <button onclick="generatePitch()" class="ml-auto btn-blood rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-pitch-mic.svg" class="ic"> Generate Script</button>
+        <button onclick="copyPitch()" class="pill rounded-lg px-3 py-1.5 text-xs hover:border-sky-500">📋 Copy Script</button>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-2">Word-for-word script for live calls: opening, identity verification, discovery questions, remote-session pitch (uses the dropdown tool), SLA expectations and closing — tailored to the active ticket.</p>
+      <textarea id="pitch-output" readonly rows="16" class="w-full rounded-lg p-2 text-sm font-mono" placeholder="Click Generate Script — it uses the current ticket, severity and remote tool."></textarea>
+    </div>
+  </div>
+  </div>
+
+  <div id="playbook" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <p id="playbook-placeholder" class="text-xs text-slate-500">No analysis yet — open <b>02 · Problem Analyzer &amp; SLA</b> and click Analyze &amp; Solve Problem to populate this playbook.</p>
     <!-- SOLUTION OUTPUT -->
     <div id="solution-card" class="card rounded-xl p-5 hidden">
       <div class="flex flex-wrap items-center gap-2 mb-3">
@@ -324,7 +350,12 @@
       <ul id="planb-steps" class="list-disc list-inside text-sm space-y-1 text-slate-300 mb-3"></ul>
       <div id="planb-escalation" class="text-xs text-slate-400 border-l-2 border-amber-500/50 pl-3"></div>
     </div>
+  </div>
+  </div>
 
+  <div id="toolkit" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <p id="toolkit-placeholder" class="text-xs text-slate-500">No analysis yet — recommended diagnostic tools appear here after you run an analysis.</p>
     <!-- 3D. RECOMMENDED L2 DIAGNOSTIC & REMOTE TOOLKIT -->
     <div id="toolkit-card" class="card rounded-xl p-5 hidden">
       <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -334,22 +365,11 @@
       <p class="text-[11px] text-slate-500 mb-3">Auto-selected from the issue. Tick the tools you actually used — they are injected into the Plan B / L2 Escalation Handoff and the Internal Work Note.</p>
       <div id="toolkit-panel" class="space-y-3"></div>
     </div>
+  </div>
+  </div>
 
-    <!-- CLIENT PITCH SCRIPT (REMOTE INTERVIEWS & DISCOVERY CALLS) -->
-    <div class="card rounded-xl p-5">
-      <div class="flex flex-wrap items-center gap-2 mb-2">
-        <h2 class="font-bold text-sm text-sky-300">CLIENT PITCH SCRIPT (Remote Interviews &amp; Discovery Calls)</h2>
-        <button onclick="generatePitch()" class="ml-auto btn-blood rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-pitch-mic.svg" class="ic"> Generate Script</button>
-        <button onclick="copyPitch()" class="pill rounded-lg px-3 py-1.5 text-xs hover:border-sky-500">📋 Copy Script</button>
-      </div>
-      <p class="text-[11px] text-slate-500 mb-2">Word-for-word script for live calls: opening, identity verification, discovery questions, remote-session pitch (uses the dropdown tool), SLA expectations and closing — tailored to the active ticket.</p>
-      <textarea id="pitch-output" readonly rows="16" class="w-full rounded-lg p-2 text-sm font-mono" placeholder="Click Generate Script — it uses the current ticket, severity and remote tool."></textarea>
-    </div>
-  </section>
-
-  <!-- ============ RIGHT COLUMN: EMAIL + WORK NOTE ============ -->
-  <section class="xl:col-span-4 space-y-5">
-
+  <div id="responder" class="page-section xl:col-span-12">
+  <div class="space-y-5">
     <!-- 3. EMAIL & REPLY GENERATOR -->
     <div id="sec-email" class="card rounded-xl p-5">
       <h2 class="font-bold text-sm mb-3 text-sky-300">2 · EMAIL &amp; REPLY GENERATOR (British/EU Enterprise)</h2>
@@ -394,7 +414,11 @@
         <textarea id="email-body" readonly rows="14" class="w-full rounded-lg p-2 text-sm font-mono"></textarea>
       </div>
     </div>
+  </div>
+  </div>
 
+  <div id="worknotes" class="page-section xl:col-span-12">
+  <div class="space-y-5">
     <!-- 3C. INTERNAL WORK-NOTE FORMATTER -->
     <div id="sec-itsm" class="card rounded-xl p-5">
       <h2 class="font-bold text-sm mb-2 text-sky-300">3 · INTERNAL WORK NOTE (PSA / ITSM)</h2>
@@ -433,7 +457,10 @@
       </div>
       <div id="macro-list" class="mt-2 space-y-2 max-h-56 overflow-y-auto"></div>
     </div>
-  </section>
+  </div>
+  </div>
+
+  <div id="guides" class="page-section xl:col-span-12">
   <!-- ============ VISUAL GUIDES LIBRARY (full-width, centered grid of all 10 animated SVG guides) ============ -->
   <section id="guides-library" class="xl:col-span-12 card rounded-xl p-5">
     <button onclick="toggleGuidesLibrary()" class="w-full flex flex-wrap items-center gap-2 text-left">
@@ -442,8 +469,9 @@
       <span id="guides-lib-chevron" class="ml-auto pill rounded px-2 py-1 text-[11px]">Hide ▴</span>
     </button>
     <div id="guides-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
-  </section>
+  </div>
 
+  <div id="academy" class="page-section xl:col-span-12">
   <section id="sec-learn" class="xl:col-span-12 card rounded-xl p-5">
     <div class="flex flex-wrap items-center gap-2 mb-3">
       <h2 class="font-bold text-sm text-sky-300">07 · LEARN ACADEMY — L1/L2 LESSONS · EXAM · SCENARIO ROLEPLAY</h2>
@@ -457,6 +485,7 @@
     </div>
     <div id="learn-body" class="text-sm"></div>
   </section>
+  </div>
 </main>
 
 <footer class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 pb-6 text-[11px] text-slate-500 space-y-1">
@@ -1079,7 +1108,7 @@ function tickClocks() {
     badge.textContent = '✔ EU Business Hours Active (08:00–18:00 CET)';
     badge.className = 'rounded-lg px-3 py-1.5 font-semibold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
   } else {
-    badge.textContent = '🌙 After-Hours / On-Call';
+    badge.textContent = 'After-Hours / On-Call';
     badge.className = 'rounded-lg px-3 py-1.5 font-semibold border border-amber-500/40 bg-amber-500/10 text-amber-300';
   }
 }
@@ -1463,6 +1492,7 @@ async function analyzeProblem() {
 
 function renderSolution(result) {
   document.getElementById('solution-card').classList.remove('hidden');
+  var pp = document.getElementById('playbook-placeholder'); if (pp) pp.classList.add('hidden');
   document.getElementById('l1-steps').innerHTML = state.l1.map(function(s) { return '<li>' + esc(s) + '</li>'; }).join('');
   var planb = state.planb.slice();
   if (state.dataToGather) planb.push('Diagnostic data to gather before escalating: ' + state.dataToGather);
@@ -1524,6 +1554,7 @@ function renderToolkit() {
   var panel = document.getElementById('toolkit-panel');
   if (!state.tools.length) { document.getElementById('toolkit-card').classList.add('hidden'); return; }
   document.getElementById('toolkit-card').classList.remove('hidden');
+  var tp = document.getElementById('toolkit-placeholder'); if (tp) tp.classList.add('hidden');
   var html = '';
   Object.keys(TOOLKIT).forEach(function(cat) {
     var tools = TOOLKIT[cat].tools.filter(function(t) { return state.tools.indexOf(t.id) !== -1; });
@@ -2219,6 +2250,34 @@ function dismissChatTip(ev) {
   localStorage.setItem('itscc_chat_tip_dismissed', '1');
 }
 
+/* ================= SPA PAGE SWITCHER ================= */
+
+var PAGE_IDS = ['hero', 'analyzer', 'playbook', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
+function showPage(target) {
+  if (PAGE_IDS.indexOf(target) === -1) target = 'hero';
+  document.querySelectorAll('.page-section').forEach(function(sec) {
+    sec.classList.toggle('active-page', sec.id === target);
+  });
+  document.querySelectorAll('.sidebar-link').forEach(function(link) {
+    link.classList.toggle('active', link.getAttribute('data-target') === target);
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  var wanted = '#' + target;
+  if (location.hash !== wanted) {
+    try { history.replaceState(null, '', wanted); } catch (err) { location.hash = wanted; }
+  }
+}
+document.querySelectorAll('.sidebar-link').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    showPage(link.getAttribute('data-target'));
+  });
+});
+(function() {
+  var initial = location.hash.replace('#', '');
+  showPage(PAGE_IDS.indexOf(initial) !== -1 ? initial : 'hero');
+})();
+
 /* ================= SIDEBAR & SCROLL-SPY ================= */
 
 function isDesktop() { return window.innerWidth >= 1280; }
@@ -2286,6 +2345,7 @@ function loadPreset(id) {
   document.getElementById('sev-select').value = String(p.sev);
   state.ticketRef = autoTicketRef();
   analyzeProblem();
+  showPage('analyzer');
   toast('Preset loaded — analysis running');
   if (!isDesktop()) toggleSidebar();
 }
@@ -2338,7 +2398,7 @@ function chatClear() {
 function chatToEmail(i) {
   document.getElementById('custom-notes').value = chatLog[i].text.replace(/```[\s\S]*?```/g, '[commands]').slice(0, 1200);
   refreshEmailLive(); toast('Reply added to email notes');
-  document.getElementById('sec-email').scrollIntoView({ behavior:'smooth' });
+  showPage('responder');
 }
 function toggleChatApi() {
   document.getElementById('chat-api-bar').classList.toggle('hidden');
@@ -2490,7 +2550,7 @@ function generalAnswer(q) {
 function chatToAnalyzer(i) {
   var text = chatLog[i] ? chatLog[i].text : '';
   document.getElementById('problem-input').value = state.problem ? state.problem + '\n\n[Agent note] ' + text : text;
-  document.getElementById('sec-analyzer').scrollIntoView({ behavior:'smooth' });
+  showPage('analyzer');
   toast('Sent to Problem Analyzer — review and click Analyze');
 }
 
@@ -3454,7 +3514,7 @@ function queueSwitch(ref) {
   applySnapshot(tk);
   renderQueueStrip();
   toast('Switched to ticket ' + ref);
-  document.getElementById('sec-analyzer').scrollIntoView({ behavior:'smooth' });
+  showPage('analyzer');
 }
 function queueNew() {
   queueSyncCurrent();
@@ -3557,7 +3617,7 @@ function useMacro(i) {
   var box = document.getElementById('problem-input');
   box.value = (box.value ? box.value + '\n\n' : '') + '[' + m.title + ']\n' + m.steps;
   toast('Macro inserted into the Problem Analyzer');
-  document.getElementById('sec-analyzer').scrollIntoView({ behavior:'smooth' });
+  showPage('analyzer');
 }
 function copyMacro(i) {
   var m = getMacros()[i];
@@ -3647,12 +3707,9 @@ document.addEventListener('keydown', function(e) {
   if (typing || e.ctrlKey || e.metaKey) return;
   if (e.altKey && e.key >= '1' && e.key <= '7') {
     e.preventDefault();
-    var links = document.querySelectorAll('.sb-link');
+    var links = document.querySelectorAll('.sidebar-link');
     var link = links[parseInt(e.key, 10) - 1];
-    if (link) {
-      var sec = document.getElementById(link.getAttribute('data-sec'));
-      if (sec) sec.scrollIntoView({ behavior:'smooth' });
-    }
+    if (link) showPage(link.getAttribute('data-target'));
     return;
   }
   if (e.altKey && (e.key === 'e' || e.key === 'E')) {

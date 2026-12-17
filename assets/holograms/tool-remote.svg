@@ -1,6 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <circle cx="60" cy="60" r="52" fill="#09171c" stroke="#22d3ee" stroke-width="2.2"/>
-  <rect x="24" y="30" width="50" height="36" rx="5" fill="#102229" stroke="#22d3ee" stroke-width="2.4"/>
-  <rect x="46" y="54" width="50" height="36" rx="5" fill="#18122b" stroke="#a855f7" stroke-width="2.4"/>
-  <polyline points="58,68 68,72 62,74 64,82" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+  <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#f43f5e"/>
+    <stop offset="50%" stop-color="#a855f7"/>
+    <stop offset="100%" stop-color="#22d3ee"/>
+  </linearGradient>
+  <radialGradient id="core" cx="35%" cy="28%" r="70%">
+    <stop offset="0%" stop-color="#2b173c" stop-opacity="0.96"/>
+    <stop offset="55%" stop-color="#051426" stop-opacity="0.96"/>
+    <stop offset="100%" stop-color="#020810" stop-opacity="0.98"/>
+  </radialGradient>
+  <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+    <stop offset="68%" stop-color="#f43f5e" stop-opacity="0"/>
+    <stop offset="88%" stop-color="#f43f5e" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="clipCore"><circle cx="64" cy="64" r="49"/></clipPath>
+  <linearGradient id="glassSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/>
+    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" fill="#38bdf8" opacity="0.09"/>
+  </pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowSoft" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="1.8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+</defs>
+  <circle cx="64" cy="64" r="62" fill="url(#aura)"/>
+  <circle cx="64" cy="64" r="54" fill="url(#core)" stroke="url(#rim)" stroke-width="3" filter="url(#glowSoft)"/>
+  <circle cx="64" cy="64" r="49" fill="none" stroke="#f43f5e" stroke-width="0.9" stroke-opacity="0.45"/>
+  <g transform="translate(64 64)">
+    <g>
+      <circle r="58.5" fill="none" stroke="url(#rim)" stroke-width="1.3" stroke-dasharray="14 9 3 9" stroke-linecap="round" opacity="0.88"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <circle r="44.5" fill="none" stroke="#f43f5e" stroke-width="1" stroke-dasharray="2 7" opacity="0.62"/>
+      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="26s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <g clip-path="url(#clipCore)">
+    <rect x="14" y="14" width="100" height="100" fill="url(#scanlines)"/>
+    <ellipse cx="48" cy="28" rx="38" ry="18" fill="url(#glassSheen)" transform="rotate(-18 48 28)" opacity="0.45"/>
+  </g>
+  <circle cx="64" cy="10" r="2.1" fill="#f43f5e" filter="url(#glow)"/>
+  <circle cx="118" cy="64" r="2.1" fill="#22d3ee" filter="url(#glow)"/>
+  <circle cx="64" cy="118" r="2.1" fill="#a855f7" filter="url(#glow)"/>
+  <circle cx="10" cy="64" r="2.1" fill="#f43f5e" filter="url(#glow)"/>
+  <g filter="url(#glow)">
+    <rect x="26" y="32" width="52" height="38" rx="7" fill="#0d2b40" fill-opacity="0.82" stroke="#22d3ee" stroke-width="2.4"/>
+    <rect x="50" y="58" width="52" height="38" rx="7" fill="#1e1440" fill-opacity="0.9" stroke="#e879f9" stroke-width="2.4"/>
+    <polyline points="62,72 72,77 62,82" fill="none" stroke="#e0f2fe" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="76" y1="82" x2="88" y2="82" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
 </svg>

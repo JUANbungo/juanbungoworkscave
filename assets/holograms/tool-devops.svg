@@ -1,9 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <circle cx="60" cy="60" r="52" fill="#091820" stroke="#22d3ee" stroke-width="2.2"/>
-  <rect x="30" y="54" width="16" height="14" rx="2" fill="#22d3ee" fill-opacity="0.3" stroke="#22d3ee" stroke-width="2"/>
-  <rect x="52" y="54" width="16" height="14" rx="2" fill="#a855f7" fill-opacity="0.35" stroke="#a855f7" stroke-width="2"/>
-  <rect x="74" y="54" width="16" height="14" rx="2" fill="#22d3ee" fill-opacity="0.3" stroke="#22d3ee" stroke-width="2"/>
-  <rect x="41" y="36" width="16" height="14" rx="2" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="2"/>
-  <rect x="63" y="36" width="16" height="14" rx="2" fill="#22d3ee" fill-opacity="0.3" stroke="#22d3ee" stroke-width="2"/>
-  <path d="M26 74 H94 C90 88 76 92 60 92 C40 92 28 84 26 74 Z" fill="#22d3ee" fill-opacity="0.2" stroke="#e0f2fe" stroke-width="2.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+  <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#06b6d4"/>
+    <stop offset="50%" stop-color="#38bdf8"/>
+    <stop offset="100%" stop-color="#e879f9"/>
+  </linearGradient>
+  <radialGradient id="core" cx="35%" cy="28%" r="70%">
+    <stop offset="0%" stop-color="#093245" stop-opacity="0.96"/>
+    <stop offset="55%" stop-color="#051426" stop-opacity="0.96"/>
+    <stop offset="100%" stop-color="#020810" stop-opacity="0.98"/>
+  </radialGradient>
+  <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+    <stop offset="68%" stop-color="#06b6d4" stop-opacity="0"/>
+    <stop offset="88%" stop-color="#06b6d4" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#e879f9" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="clipCore"><circle cx="64" cy="64" r="49"/></clipPath>
+  <linearGradient id="glassSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/>
+    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" fill="#38bdf8" opacity="0.09"/>
+  </pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowSoft" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="1.8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+</defs>
+  <circle cx="64" cy="64" r="62" fill="url(#aura)"/>
+  <circle cx="64" cy="64" r="54" fill="url(#core)" stroke="url(#rim)" stroke-width="3" filter="url(#glowSoft)"/>
+  <circle cx="64" cy="64" r="49" fill="none" stroke="#06b6d4" stroke-width="0.9" stroke-opacity="0.45"/>
+  <g transform="translate(64 64)">
+    <g>
+      <circle r="58.5" fill="none" stroke="url(#rim)" stroke-width="1.3" stroke-dasharray="14 9 3 9" stroke-linecap="round" opacity="0.88"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <circle r="44.5" fill="none" stroke="#06b6d4" stroke-width="1" stroke-dasharray="2 7" opacity="0.62"/>
+      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="26s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <g clip-path="url(#clipCore)">
+    <rect x="14" y="14" width="100" height="100" fill="url(#scanlines)"/>
+    <ellipse cx="48" cy="28" rx="38" ry="18" fill="url(#glassSheen)" transform="rotate(-18 48 28)" opacity="0.45"/>
+  </g>
+  <circle cx="64" cy="10" r="2.1" fill="#06b6d4" filter="url(#glow)"/>
+  <circle cx="118" cy="64" r="2.1" fill="#e879f9" filter="url(#glow)"/>
+  <circle cx="64" cy="118" r="2.1" fill="#38bdf8" filter="url(#glow)"/>
+  <circle cx="10" cy="64" r="2.1" fill="#06b6d4" filter="url(#glow)"/>
+  <g filter="url(#glow)">
+    <g fill="#22d3ee" fill-opacity="0.32" stroke="#7dd3fc" stroke-width="1.8">
+      <rect x="44" y="39" width="16" height="14" rx="2.5"/>
+      <rect x="64" y="39" width="16" height="14" rx="2.5"/>
+      <rect x="34" y="56" width="16" height="14" rx="2.5"/>
+      <rect x="54" y="56" width="16" height="14" rx="2.5" fill="#a855f7" fill-opacity="0.5" stroke="#f0abfc"/>
+      <rect x="74" y="56" width="16" height="14" rx="2.5"/>
+    </g>
+    <path d="M26 75 H102 C98 92 84 98 64 98 C44 98 30 92 26 75 Z" fill="#22d3ee" fill-opacity="0.28" stroke="#e0f2fe" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
 </svg>

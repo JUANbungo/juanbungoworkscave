@@ -1,10 +1,11 @@
 /**
- * Juan Bungo's Workscave v4 — Interactive Programs & IT Tools Hologram Dataset
- * Orbiting around the 3D Hologram Girl holding her smartphone.
+ * Juan Bungo's Workscave v5 — Interactive 3D Hologram Programs & IT Tools Dataset (8 Models)
+ * 100% English Enterprise IT & Developer Workflow Suite
  */
 window.WORKSCAVE_TOOLS_NODES = [
   {
     id: 'tool-ai',
+    modelType: 'neuralBrain',
     name: 'AI Copilots & Voice Suite',
     shortLabel: 'AI TOOLS',
     category: 'AI ENGINEERING & AUTOMATION',
@@ -12,24 +13,25 @@ window.WORKSCAVE_TOOLS_NODES = [
     accent: '#a855f7',
     icon: 'assets/holograms/tool-ai.svg',
     angleDeg: -10,
-    radiusX: 190,
-    radiusY: 118,
+    radiusX: 205,
+    radiusY: 122,
     sampleTicket: 'AI prompt workflow automation and formal EU client email responder',
-    summary: 'Pampabilis ng coding, troubleshooting analysis, voice generation, at documentation para sa mga modern IT engineers at indie devs.',
+    summary: 'Accelerates full-stack prototyping, incident root-cause analysis, voice synthesis, and enterprise documentation for modern IT engineers.',
     uses: [
-      'Rapid prototyping ng web apps, TypeScript engines, at HTML/CSS/JS UI gamit ang Mistral AI, Gemini, at Claude.',
-      'Pagbuo ng malinis na formal EU/UK client responses, internal ITSM work-notes, at troubleshooting playbooks.',
-      'Custom realistic voiceovers at pronunciation audio gamit ang ElevenLabs para sa PWAs at YouTube Shorts.'
+      'Rapidly architect web apps, TypeScript triage engines, and interactive 3D UIs using Mistral AI, Gemini, and Claude.',
+      'Draft polished British/EU formal client emails, structured ITSM internal work-notes, and L1/L2 troubleshooting playbooks.',
+      'Generate crisp custom voiceovers and audio feedback for progressive web apps and technical demos.'
     ],
     shortcuts: [
-      'Prompt Rule: Define Role + Strict Constraints + Exact Output Format',
-      'QA Loop: Inspect Console/DevTools errors & paste exact stack trace',
-      'Always verify client-side security (no hardcoded real secrets)'
+      'Prompt Formula: Define Role + Strict Constraints + Exact Output Schema',
+      'QA Loop: Inspect Console/DevTools errors and feed exact stack traces',
+      'Security First: Never paste live client passwords or API secrets into prompts'
     ],
-    metrics: { 'Speed Boost': 98, 'Daily Usage': 96, 'Ease of Use': 92, 'Enterprise Value': 95 }
+    metrics: { 'Speed Boost': 98, 'Daily Usage': 96, 'Ease of Use': 94, 'Enterprise Value': 96 }
   },
   {
     id: 'tool-vscode',
+    modelType: 'codePrism',
     name: 'VS Code & GitHub Pages',
     shortLabel: 'VS CODE / GIT',
     category: 'DEVELOPMENT & DEPLOYMENT',
@@ -37,170 +39,176 @@ window.WORKSCAVE_TOOLS_NODES = [
     accent: '#38bdf8',
     icon: 'assets/holograms/tool-vscode.svg',
     angleDeg: 35,
-    radiusX: 210,
+    radiusX: 220,
     radiusY: 132,
     sampleTicket: 'GitHub Pages deployment CSS layout alignment issue in Chrome DevTools',
-    summary: 'Standard code editor at free cloud hosting workflow para gumawa, mag-debug, at mag-publish ng web apps at PWAs.',
+    summary: 'Industry-standard code editor and zero-cost static deployment pipeline for building, debugging, and shipping web tools and PWAs.',
     uses: [
-      'Live editing ng HTML, CSS, JavaScript, TypeScript, Python, at C++ na may IntelliSense at Git diff view.',
-      'Free zero-server deployment ng portfolio tools at web games via GitHub Pages (`username.github.io/repo`).',
-      'Version control: safe branching, rollback ng broken commits, at automated CI/CD builds via GitHub Actions.'
+      'Edit HTML, CSS, JavaScript, TypeScript, Python, and C++ with IntelliSense, integrated terminal, and visual Git diffs.',
+      'Deploy interactive IT command centers and browser prototypes free via GitHub Pages with automatic HTTPS.',
+      'Maintain clean version history with safe feature branches, instant rollbacks, and automated GitHub Actions CI/CD.'
     ],
     shortcuts: [
-      'Ctrl + Shift + P — Open Command Palette (All VS Code actions)',
-      'git status && git add . && git commit -m "update" && git push',
-      'F12 / Ctrl + Shift + I — Chrome DevTools live CSS & mobile testing'
+      'Ctrl + Shift + P — Open VS Code Command Palette for instant actions',
+      'git status && git add . && git commit -m "release" && git push',
+      'F12 / Ctrl + Shift + I — Launch Chrome DevTools for live CSS & mobile QA'
     ],
-    metrics: { 'Speed Boost': 95, 'Daily Usage': 98, 'Ease of Use': 88, 'Enterprise Value': 99 }
+    metrics: { 'Speed Boost': 96, 'Daily Usage': 99, 'Ease of Use': 90, 'Enterprise Value': 99 }
   },
   {
     id: 'tool-terminal',
+    modelType: 'terminalCube',
     name: 'PowerShell, CMD & Linux Bash',
     shortLabel: 'POWERSHELL',
     category: 'SYSTEM CLI & DIAGNOSTICS',
-    stack: 'PowerShell 7 · Windows CMD · Zsh / Bash · SSH',
+    stack: 'PowerShell 7 · Windows CMD · Zsh / Bash · OpenSSH',
     accent: '#3ddc84',
     icon: 'assets/holograms/tool-terminal.svg',
     angleDeg: 80,
-    radiusX: 200,
-    radiusY: 128,
+    radiusX: 210,
+    radiusY: 126,
     sampleTicket: 'Windows PC DNS flush ipconfig and PowerShell Print Spooler restart',
-    summary: 'Pinakamabilis na paraan para ayusin ang network, services, Active Directory, at OS corruption nang hindi naghahanap sa Control Panel.',
+    summary: 'The fastest way to diagnose network faults, restart broken services, query Active Directory, and repair OS corruption without GUI menus.',
     uses: [
-      'Instant network diagnostics (`ipconfig`, `ping`, `tracert`, `nslookup`, `netsh winsock reset`).',
-      'One-line service fixes (`Restart-Service Spooler`, `sfc /scannow`, `gpupdate /force`, `systemctl restart`).',
-      'Automated bulk tasks: pag-check ng 50+ PCs, disk space alerts, at pag-export ng CSV audit logs.'
+      'Execute instant network diagnostics (ipconfig, ping, tracert, nslookup, Test-NetConnection, netsh).',
+      'Run one-line remediation commands (Restart-Service Spooler, sfc /scannow, gpupdate /force, systemctl restart).',
+      'Automate repetitive L1/L2 endpoint checks and log collection across Windows, macOS, and Linux fleets.'
     ],
     shortcuts: [
-      'Win + X then A — Open Administrator PowerShell / Terminal',
-      'Get-EventLog -LogName System -Newest 15 — Quick error audit',
-      'sudo journalctl -xe — Inspect Linux service failures immediately'
+      'Win + X -> A — Launch Elevated Windows Terminal / PowerShell Admin',
+      'Ctrl + R — Reverse-search previous CLI command history instantly',
+      'Test-NetConnection <host> -Port 443 — Verify TCP firewall reachability'
     ],
-    metrics: { 'Speed Boost': 97, 'Daily Usage': 94, 'Ease of Use': 74, 'Enterprise Value': 99 }
+    metrics: { 'Speed Boost': 97, 'Daily Usage': 95, 'Ease of Use': 82, 'Enterprise Value': 100 }
   },
   {
     id: 'tool-itsm',
+    modelType: 'itsmGear',
     name: 'ServiceNow, Jira & Zendesk',
     shortLabel: 'ITSM DESK',
     category: 'L1 / L2 TICKETING & SLA OPS',
     stack: 'ServiceNow · Jira Service Management · Zendesk · Freshservice',
     accent: '#22d3ee',
     icon: 'assets/holograms/tool-itsm.svg',
-    angleDeg: 130,
-    radiusX: 205,
-    radiusY: 126,
-    sampleTicket: 'SLA 75 percent escalation internal ITSM work-note for European client ticket',
-    summary: 'Command center ng bawat remote L1/L2 IT Support Specialist para sa ticket prioritization, SLA compliance, at clean L2 escalations.',
+    angleDeg: 125,
+    radiusX: 222,
+    radiusY: 130,
+    sampleTicket: 'P2 SLA warning escalation work-notes and formal client update',
+    summary: 'Operational command center for every remote L1/L2 IT Support Specialist managing incident prioritization, SLA compliance, and L2 handoffs.',
     uses: [
-      'Categorize P1–P4 incidents, track 75% SLA warning thresholds, at iwasan ang breach penalties sa EU clients.',
-      'Log structured Internal Work-Notes (Scope, Steps Taken, Logs Attached, Workaround) bago mag-escalate sa L2.',
-      'Build reusable Knowledge Base (KB) articles at formal email macros para bumilis ang First Contact Resolution (FCR).'
+      'Categorize P1–P4 incidents, monitor 75% SLA warning thresholds, and prevent contract breach penalties for EU clients.',
+      'Log structured Internal Work-Notes (Scope, Verification, L1 Actions, Logs Attached, Next Step) before escalating.',
+      'Build reusable Knowledge Base (KB) articles and formal email macros to boost First Contact Resolution (FCR).'
     ],
     shortcuts: [
       'Work-Note Formula: [Issue] -> [Verification] -> [L1 Actions] -> [Logs/Next Step]',
-      'Escalate BEFORE 75% SLA elapsed if admin rights / L2 access is needed',
-      'Always verify user identity before resetting passwords or MFA'
+      'Escalate BEFORE 75% SLA elapses whenever admin privileges or L2 access is required',
+      'Always verify caller identity before performing password or MFA resets'
     ],
-    metrics: { 'Speed Boost': 90, 'Daily Usage': 99, 'Ease of Use': 86, 'Enterprise Value': 98 }
+    metrics: { 'Speed Boost': 93, 'Daily Usage': 99, 'Ease of Use': 91, 'Enterprise Value': 100 }
   },
   {
     id: 'tool-mdm',
+    modelType: 'identityPyramid',
     name: 'Active Directory, Intune & Jamf',
     shortLabel: 'AD / MDM',
-    category: 'IDENTITY & FLEET MANAGEMENT',
+    category: 'IDENTITY & ENDPOINT FLEET',
     stack: 'Active Directory · Microsoft Entra ID · Intune · Jamf Pro',
-    accent: '#60a5fa',
+    accent: '#c084fc',
     icon: 'assets/holograms/tool-mdm.svg',
-    angleDeg: 175,
-    radiusX: 195,
-    radiusY: 122,
-    sampleTicket: 'User account locked out in Active Directory Event ID 4740 MFA and Jamf Keychain',
-    summary: 'Centralized tools para i-manage ang libo-libong corporate Windows PCs, MacBooks, iPhones, at Android work profiles.',
+    angleDeg: 170,
+    radiusX: 214,
+    radiusY: 124,
+    sampleTicket: 'User account locked out in Active Directory Event ID 4740 MFA issue',
+    summary: 'Unified identity governance and endpoint management across corporate Windows laptops, MacBooks, iPhones, and Android Work Profiles.',
     uses: [
-      'Account unlocks, password/MFA resets, security group permissions, at pag-trace ng Event ID 4740 lockouts.',
-      'Remote software push, Wi-Fi/VPN certificate deployment, at BitLocker/FileVault recovery key retrieval.',
-      'Zero-touch onboarding ng bagong laptops at instant remote wipe kung manakaw ang company device.'
+      'Unlock domain accounts, trace Event ID 4740 lockout sources, and manage Entra ID Conditional Access & MFA.',
+      'Push security compliance policies, BitLocker/FileVault encryption, and silent app deployments remotely.',
+      'Execute zero-touch onboarding and instant remote wipe for lost or offboarded employee hardware.'
     ],
     shortcuts: [
-      'ADUC (dsa.msc) — Active Directory Users & Computers console',
-      'Entra Sign-in Logs — Spot failed MFA & foreign IP brute-force attacks',
-      'Jamf Self Service — Repair corporate profiles & certs on MacBooks'
+      'dsa.msc — Launch Active Directory Users and Computers (ADUC) console',
+      'dsregcmd /status — Inspect Hybrid Azure AD / Entra device join telemetry',
+      'Intune Sync — Force immediate endpoint compliance check-in'
     ],
-    metrics: { 'Speed Boost': 93, 'Daily Usage': 95, 'Ease of Use': 78, 'Enterprise Value': 100 }
+    metrics: { 'Speed Boost': 94, 'Daily Usage': 92, 'Ease of Use': 84, 'Enterprise Value': 100 }
   },
   {
     id: 'tool-devops',
-    name: 'Docker, Wireshark & PingPlotter',
+    modelType: 'dockerStack',
+    name: 'Docker, Wireshark & Cloud Ops',
     shortLabel: 'DOCKER / NET',
-    category: 'NETWORK & CONTAINER DIAGNOSTICS',
-    stack: 'Docker · Wireshark · PingPlotter · Postman · Nmap',
-    accent: '#818cf8',
+    category: 'CONTAINERS & PACKET TELEMETRY',
+    stack: 'Docker · Kubernetes · Wireshark · Postman · Cloudflare',
+    accent: '#06b6d4',
     icon: 'assets/holograms/tool-devops.svg',
-    angleDeg: 220,
-    radiusX: 205,
-    radiusY: 125,
-    sampleTicket: 'Docker container crashloop and VPN packet loss latency investigation',
-    summary: 'Deep-dive L2/L3 engineering utilities para makita kung saan nagda-drop ang packets, nagta-timeout ang API, o nagka-crash ang containers.',
+    angleDeg: 215,
+    radiusX: 222,
+    radiusY: 132,
+    sampleTicket: 'Linux nginx service failed in Docker container and packet timeout',
+    summary: 'Deep infrastructure toolkit for inspecting live network packets, testing REST APIs, and orchestrating containerized microservices.',
     uses: [
-      'Wireshark & PingPlotter: i-visualize ang live latency spikes, DNS failures, at exact router hops na may packet loss.',
-      'Docker: magpatakbo ng isolated test environments at web services nang walang "works on my machine" issues.',
-      'Postman & curl: i-test ang REST APIs, webhooks, HTTP 401/403/500 errors, at SSL certificates.'
+      'Spin up isolated Linux, web server, and database test labs locally in seconds using Docker Compose.',
+      'Capture and filter TCP/DNS/TLS handshakes in Wireshark to pinpoint intermittent VPN and firewall drops.',
+      'Validate REST/Webhook API payloads, status codes, and bearer tokens via Postman or curl.'
     ],
     shortcuts: [
-      'Wireshark Filter: dns || tcp.flags.reset == 1 || http.response.code >= 400',
-      'docker compose up -d && docker logs -f <container>',
-      'curl -Iv https://domain.com — Inspect TLS handshake & headers'
+      'docker compose up -d — Launch multi-container stack in detached mode',
+      'Wireshark Filter: dns || tcp.flags.reset == 1 — Catch failed handshakes',
+      'curl -vI https://domain.com — Inspect TLS certificate chain and headers'
     ],
-    metrics: { 'Speed Boost': 92, 'Daily Usage': 84, 'Ease of Use': 70, 'Enterprise Value': 97 }
+    metrics: { 'Speed Boost': 92, 'Daily Usage': 86, 'Ease of Use': 80, 'Enterprise Value': 98 }
   },
   {
     id: 'tool-remote',
+    modelType: 'remoteTunnel',
     name: 'AnyDesk, TeamViewer & RDP',
     shortLabel: 'REMOTE DESK',
-    category: 'LIVE CLIENT REMOTE SUPPORT',
-    stack: 'AnyDesk · TeamViewer · Microsoft Quick Assist · RustDesk · RDP',
-    accent: '#2dd4bf',
+    category: 'REMOTE SUPPORT & TELEMETRY',
+    stack: 'AnyDesk · TeamViewer · Windows RDP · Quick Assist · BeyondTrust',
+    accent: '#f43f5e',
     icon: 'assets/holograms/tool-remote.svg',
-    angleDeg: 268,
-    radiusX: 195,
-    radiusY: 120,
-    sampleTicket: 'Remote desktop support session needed to fix Windows printer spooler and Outlook',
-    summary: 'Secure remote screen-control tools para maayos agad ang problema ng client kahit nasa Europe o ibang bansa sila.',
+    angleDeg: 260,
+    radiusX: 210,
+    radiusY: 126,
+    sampleTicket: 'Remote desktop session needed to fix Windows printer spooler and VPN',
+    summary: 'Encrypted remote-access utilities allowing L1/L2 engineers to guide end users, elevate UAC prompts, and resolve issues worldwide.',
     uses: [
-      'Direct visual troubleshooting ng Office/Outlook errors, printer drivers, VPN clients, at software installs.',
-      'Built-in file transfer, clipboard sync, multi-monitor switching, at UAC elevation para sa Admin fixes.',
-      'Quick Assist (built-in sa Windows 10/11) at RustDesk bilang lightweight fallback kapag blocked ang third-party tools.'
+      'Establish consent-based screen-sharing sessions with European and international clients in under 30 seconds.',
+      'Transfer diagnostic scripts, collect zipped event logs, and operate elevated UAC admin prompts seamlessly.',
+      'Maintain strict GDPR privacy standards by requesting explicit verbal/written consent before taking control.'
     ],
     shortcuts: [
-      'Ctrl + Win + Q — Launch Windows Quick Assist instantly',
-      'mstsc — Open Windows Remote Desktop Connection (RDP)',
-      'Always request explicit user consent before taking remote control'
+      'mstsc — Launch native Windows Remote Desktop Connection (RDP)',
+      'Ctrl + Win + Q — Open built-in Microsoft Quick Assist on Windows 11',
+      'Privacy Rule: Never view sensitive client banking or HR tabs unattended'
     ],
-    metrics: { 'Speed Boost': 96, 'Daily Usage': 97, 'Ease of Use': 95, 'Enterprise Value': 96 }
+    metrics: { 'Speed Boost': 96, 'Daily Usage': 97, 'Ease of Use': 95, 'Enterprise Value': 98 }
   },
   {
     id: 'tool-creative',
-    name: 'Office, Canva & REAPER Studio',
+    modelType: 'mediaEqualizer',
+    name: 'M365, Analytics & Media Suite',
     shortLabel: 'OFFICE / MEDIA',
-    category: 'PRODUCTIVITY & CREATIVE SUITE',
-    stack: 'Microsoft 365 · PowerPoint · Excel · Canva · REAPER DAW',
-    accent: '#f472b6',
+    category: 'PRODUCTIVITY & DIGITAL OPS',
+    stack: 'Microsoft 365 · Excel · REAPER DAW · OBS · Social Analytics',
+    accent: '#fb923c',
     icon: 'assets/holograms/tool-creative.svg',
-    angleDeg: 315,
-    radiusX: 205,
+    angleDeg: 305,
+    radiusX: 214,
     radiusY: 124,
-    sampleTicket: 'PowerPoint crashing and Outlook OST sync issue plus Canva export settings',
-    summary: 'Essential everyday tools para sa business presentations, spreadsheets, social media graphics, at studio audio mixing.',
+    sampleTicket: 'Microsoft Outlook Teams sync issue and Excel macro troubleshooting',
+    summary: 'Essential business productivity, SLA reporting, audio engineering, and screen-recording stack for documentation and client enablement.',
     uses: [
-      'Microsoft 365 (Outlook, Teams, Excel, PowerPoint): pinakamaraming L1 support tickets sa corporate environments.',
-      'Canva: mabilisang layout ng thumbnails, banners, resumes, at infographics nang walang heavy Photoshop setup.',
-      'REAPER DAW: ultra-lightweight pro audio recording, vocal pitch/reverb balancing, at SFX/music mastering.'
+      'Troubleshoot Microsoft 365 apps (Outlook OST rebuilds, Teams audio/cache resets, OneDrive sync conflicts).',
+      'Build SLA performance dashboards, ticket trend reports, and clean technical walkthrough recordings via OBS.',
+      'Deliver studio-grade audio cleanup, vocal leveling, and media asset polishing using REAPER DAW.'
     ],
     shortcuts: [
-      'outlook.exe /safe — Launch Outlook without broken add-ins',
-      'SCANPST.EXE — Repair corrupted Outlook PST/OST data files',
-      'REAPER: Ctrl + Alt + R — Render clean WAV/MP3 master mix'
+      'Outlook Safe Mode: outlook.exe /safe — Isolate broken COM add-ins',
+      'Teams Cache Reset: Clear %LocalAppData%\\Packages\\MSTeams cache',
+      'Win + Shift + S — Capture annotated technical screenshots for KB guides'
     ],
-    metrics: { 'Speed Boost': 89, 'Daily Usage': 93, 'Ease of Use': 94, 'Enterprise Value': 91 }
+    metrics: { 'Speed Boost': 91, 'Daily Usage': 94, 'Ease of Use': 93, 'Enterprise Value': 95 }
   }
 ];

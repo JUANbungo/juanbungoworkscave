@@ -1,9 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <circle cx="60" cy="60" r="52" fill="#0d1616" stroke="#22d3ee" stroke-width="2" stroke-opacity="0.7"/>
-  <rect x="38" y="24" width="44" height="20" rx="2" fill="#101818" stroke="#22d3ee" stroke-width="2"/>
-  <rect x="24" y="44" width="72" height="30" rx="5" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-width="2.3"/>
-  <circle cx="82" cy="54" r="3" fill="#a855f7"/>
-  <rect x="38" y="66" width="44" height="26" rx="2" fill="#101818" stroke="#e2e8f0" stroke-width="2"/>
-  <line x1="46" y1="76" x2="74" y2="76" stroke="#a855f7" stroke-width="2"/>
-  <line x1="46" y1="83" x2="66" y2="83" stroke="#22d3ee" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+  <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#fb923c"/>
+    <stop offset="50%" stop-color="#22d3ee"/>
+    <stop offset="100%" stop-color="#e879f9"/>
+  </linearGradient>
+  <radialGradient id="core" cx="35%" cy="28%" r="70%">
+    <stop offset="0%" stop-color="#103040" stop-opacity="0.96"/>
+    <stop offset="55%" stop-color="#051426" stop-opacity="0.96"/>
+    <stop offset="100%" stop-color="#020810" stop-opacity="0.98"/>
+  </radialGradient>
+  <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+    <stop offset="68%" stop-color="#fb923c" stop-opacity="0"/>
+    <stop offset="88%" stop-color="#fb923c" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#e879f9" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="clipCore"><circle cx="64" cy="64" r="49"/></clipPath>
+  <linearGradient id="glassSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/>
+    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" fill="#38bdf8" opacity="0.09"/>
+  </pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowSoft" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="1.8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="gPrt" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="#fb923c" stop-opacity="0.35"/>
+  </linearGradient>
+</defs>
+  <circle cx="64" cy="64" r="62" fill="url(#aura)"/>
+  <circle cx="64" cy="64" r="54" fill="url(#core)" stroke="url(#rim)" stroke-width="3" filter="url(#glowSoft)"/>
+  <circle cx="64" cy="64" r="49" fill="none" stroke="#fb923c" stroke-width="0.9" stroke-opacity="0.45"/>
+  <g transform="translate(64 64)">
+    <g>
+      <circle r="58.5" fill="none" stroke="url(#rim)" stroke-width="1.3" stroke-dasharray="14 9 3 9" stroke-linecap="round" opacity="0.88"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <circle r="44.5" fill="none" stroke="#fb923c" stroke-width="1" stroke-dasharray="2 7" opacity="0.62"/>
+      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="26s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <g clip-path="url(#clipCore)">
+    <rect x="14" y="14" width="100" height="100" fill="url(#scanlines)"/>
+    <ellipse cx="48" cy="28" rx="38" ry="18" fill="url(#glassSheen)" transform="rotate(-18 48 28)" opacity="0.45"/>
+  </g>
+  <circle cx="64" cy="10" r="2.1" fill="#fb923c" filter="url(#glow)"/>
+  <circle cx="118" cy="64" r="2.1" fill="#e879f9" filter="url(#glow)"/>
+  <circle cx="64" cy="118" r="2.1" fill="#22d3ee" filter="url(#glow)"/>
+  <circle cx="10" cy="64" r="2.1" fill="#fb923c" filter="url(#glow)"/>
+  <g filter="url(#glow)">
+    <rect x="42" y="26" width="44" height="24" rx="3" fill="#091e30" stroke="#7dd3fc" stroke-width="2"/>
+    <rect x="24" y="48" width="80" height="32" rx="8" fill="url(#gPrt)" stroke="#e0f2fe" stroke-width="2.2"/>
+    <circle cx="91" cy="59" r="3.4" fill="#e879f9"/>
+    <circle cx="81" cy="59" r="2.6" fill="#34d399"/>
+    <rect x="40" y="68" width="48" height="34" rx="4" fill="#061626" stroke="#22d3ee" stroke-width="2.2"/>
+    <line x1="49" y1="78" x2="79" y2="78" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="49" y1="86" x2="72" y2="86" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="49" y1="94" x2="66" y2="94" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
 </svg>

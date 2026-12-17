@@ -12,7 +12,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials|getContext|pointer|not implemented/i.test(e.message)) errors.push(e.message); });
 
 const BUNDLE = fs.readFileSync(path.join(root, 'dist', 'bundle.js'), 'utf8');
-const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-glue.js'];
+const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js'];
 
 function bootApp(url, storage) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: url || 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
@@ -69,6 +69,21 @@ const { w, d } = bootApp();
 check('v12 lock screen shown on load (workspace locked)', !!d.getElementById('lock-screen') && !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked'));
 check('holo boot/loading intro overlay shown on fresh visit', !!d.getElementById('gate-boot-overlay') && !d.getElementById('gate-boot-overlay').classList.contains('hidden') && !!d.getElementById('gate-boot-fill'));
 check('v15 surfaces (denied banner, radial gauge, ripple host, holo loaders, burst ring)', !!d.getElementById('denied-alert-banner') && !!d.getElementById('bio-gauge-arc') && !!d.getElementById('bio-ripple-host') && !!d.getElementById('bio-burst-ring') && !!d.getElementById('city-holo-loader') && !!d.getElementById('tools-holo-loader') && typeof w.workscaveAccessDenied === 'function' && typeof w.workscavePlayHoloBoot === 'function');
+check('holo girl color API: 6 presets, cycle + labels + HUD buttons + localStorage persist', (() => {
+  try {
+    const presetKeys = Object.keys(w.WORKSCAVE_HOLO_COLOR_PRESETS || {});
+    if (presetKeys.length !== 6) return false;
+    if (!d.getElementById('holo-color-btn') || !d.getElementById('tools-color-btn')) return false;
+    if (typeof w.workscaveSetHoloColors !== 'function' || typeof w.workscaveSetHoloColorPreset !== 'function') return false;
+    const p = w.workscaveSetHoloColorPreset('matrix');
+    if (!p || p.label !== 'Matrix Green') return false;
+    if (w.localStorage.getItem('workscaveHoloColorPreset') !== 'matrix') return false;
+    const p2 = w.workscaveCycleHoloColor();
+    if (!p2 || p2.label !== 'Red Alert' || w.workscaveGetHoloColorPreset() !== 'crimson') return false;
+    w.workscaveSetHoloColorPreset('gold');
+    return w.workscaveGetHoloColorLabel() === 'Cyber Gold';
+  } catch (e) { errors1.push('color: ' + e.message); return false; }
+})());
 check('all legacy pages still present (home, agent, analyzer, academy, guides + 2 holo views)', ['home', 'agent', 'analyzer', 'academy', 'guides', 'view-holograms', 'view-tools'].every(id => !!d.getElementById(id)));
 check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);

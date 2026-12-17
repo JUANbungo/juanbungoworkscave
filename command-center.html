@@ -54,6 +54,19 @@
     <p class="lock-sub">Touch &amp; hold biometric scanner or enter passcode</p>
 
     <div class="bio-wrapper">
+      <div class="bio-ripple-host" id="bio-ripple-host" aria-hidden="true"></div>
+      <div class="bio-burst-ring" id="bio-burst-ring" aria-hidden="true"></div>
+      <svg class="bio-gauge-svg" viewBox="0 0 180 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="bioGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="55%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#f0abfc"/>
+          </linearGradient>
+        </defs>
+        <circle class="bio-gauge-track" cx="90" cy="90" r="81"/>
+        <circle class="bio-gauge-arc" id="bio-gauge-arc" cx="90" cy="90" r="81"/>
+      </svg>
       <div class="bio-arc-outer"></div>
       <div class="bio-ring"></div>
       <div class="bio-ring-2"></div>
@@ -70,6 +83,10 @@
       </div>
     </div>
 
+    <div class="denied-alert-banner" id="denied-alert-banner" role="alert">
+      <span class="denied-icon">&#9888;</span>
+      <span>WARNING: ACCESS DENIED!</span>
+    </div>
     <div class="status-line" id="status-line">Hold biometric pad to initialize 3D matrix</div>
     <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
 
@@ -267,6 +284,19 @@
       <div id="holo-city-host" class="holo-canvas-host"></div>
       <div id="holo-city-labels" class="holo-labels-layer"></div>
 
+      <div id="city-holo-loader" class="holo-loader-overlay">
+        <div class="holo-loader-card">
+          <div class="holo-loader-spinner">
+            <span class="hl-ring hl-r1"></span>
+            <span class="hl-ring hl-r2"></span>
+            <span class="hl-pct" id="city-holo-load-pct">0%</span>
+          </div>
+          <div class="hl-title">PROJECTING 3D OS HOLOGRAM CITY</div>
+          <div class="hl-status" id="city-holo-load-status">INITIALIZING 3D QUANTUM HOLOGRAM EMITTER...</div>
+          <div class="hl-bar-wrap"><div class="hl-bar-fill" id="city-holo-load-fill"></div></div>
+        </div>
+      </div>
+
       <div class="holo-hud-top">
         <div class="hud-left-badges">
           <span class="hud-badge" id="city-renderer-badge">QUANTUM 3D METROPOLIS // 8 ARCHITECTURES</span>
@@ -313,6 +343,19 @@
     <div class="holo-viewport-wrap" id="tools-viewport-wrap">
       <div id="tools-holo-host" class="holo-canvas-host"></div>
       <div id="tools-holo-labels" class="holo-labels-layer"></div>
+
+      <div id="tools-holo-loader" class="holo-loader-overlay">
+        <div class="holo-loader-card">
+          <div class="holo-loader-spinner">
+            <span class="hl-ring hl-r1"></span>
+            <span class="hl-ring hl-r2"></span>
+            <span class="hl-pct" id="tools-holo-load-pct">0%</span>
+          </div>
+          <div class="hl-title">PROJECTING 3D TOOLS HOLOGRAM HUB</div>
+          <div class="hl-status" id="tools-holo-load-status">LINKING VOLUMETRIC AVATAR PROJECTOR...</div>
+          <div class="hl-bar-wrap"><div class="hl-bar-fill" id="tools-holo-load-fill"></div></div>
+        </div>
+      </div>
 
       <div class="holo-hud-top">
         <div class="hud-left-badges">

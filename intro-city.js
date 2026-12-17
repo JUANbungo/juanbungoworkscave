@@ -29,7 +29,9 @@
     constructor(hostEl) {
       this.host = hostEl;
       this.active = true;
-      this.mode = 'cruise'; // cruise | scanning | warp
+      this.mode = 'cruise'; // cruise | scanning | warp | denied
+      this.deniedFlash = 0;
+      this.scanProgress = 0; // 0..1 continuous dramatic ramp
       this.speed = 92;
       this.targetSpeed = 92;
       this.fov = 56;
@@ -349,14 +351,32 @@
     setMode(mode) {
       this.mode = mode;
       if (mode === 'cruise') {
+        this.scanProgress = 0;
         this.targetSpeed = 92;
         this.targetFov = 56;
       } else if (mode === 'scanning') {
-        this.targetSpeed = 260;
-        this.targetFov = 64;
+        this.setScanProgress(this.scanProgress);
       } else if (mode === 'warp') {
-        this.targetSpeed = 1580;
-        this.targetFov = 95;
+        this.scanProgress = 1;
+        this.targetSpeed = 1850;
+        this.targetFov = 98;
+      } else if (mode === 'denied') {
+        this.scanProgress = 0;
+        this.deniedFlash = 1.0;
+        this.targetSpeed = 18;
+        this.targetFov = 52;
+      }
+    }
+
+    setScanProgress(p) {
+      const clamped = Math.max(0, Math.min(1, p || 0));
+      this.scanProgress = clamped;
+      if (this.mode !== 'warp') {
+        this.mode = clamped > 0 ? 'scanning' : 'cruise';
+        // Quadratic curve: starts slow & smooth, accelerates intensely near 100%
+        const curve = clamped * clamped;
+        this.targetSpeed = 92 + clamped * 160 + curve * 520;
+        this.targetFov = 56 + clamped * 10 + curve * 16;
       }
     }
 
@@ -410,8 +430,20 @@
           this.camera.fov = this.fov;
           this.camera.updateProjectionMatrix();
         }
-        // Subtle cinematic camera glide & warp shake
-        const shake = this.mode === 'warp' ? (this.speed / 1580) * 1.4 : 0;
+        // Progressive camera rumble during intense biometric charge (>55%) + full warp shake
+        const scanShake = (this.mode === 'scanning' && this.scanProgress > 0.55)
+          ? Math.pow((this.scanProgress - 0.55) / 0.45, 2) * 0.95
+          : 0;
+        const deniedShake = this.deniedFlash > 0.02 ? this.deniedFlash * 2.4 : 0;
+        const shake = this.mode === 'warp' ? (this.speed / 1850) * 1.75 : Math.max(scanShake, deniedShake);
+        if (this.deniedFlash > 0) {
+          this.deniedFlash = Math.max(0, this.deniedFlash - dt * 0.72);
+          const normalBg = new THREE.Color(0x060312);
+          const alertBg = new THREE.Color(0x3a0510);
+          const mixCol = normalBg.lerp(alertBg, this.deniedFlash * 0.85);
+          this.scene.background.copy(mixCol);
+          if (this.scene.fog) this.scene.fog.color.copy(mixCol);
+        }
         this.camera.position.x = Math.sin(this.time * 0.55) * 4.5 + (Math.random() - 0.5) * shake;
         this.camera.position.y = 34 + Math.cos(this.time * 0.7) * 2.2 + (Math.random() - 0.5) * shake;
 
@@ -444,12 +476,15 @@
         sPos.needsUpdate = true;
 
         // Advance building slices
-        const warpBoost = this.mode === 'warp' ? (1 + (this.speed / 1580) * 0.85) : 1;
+        const warpBoost = this.mode === 'warp'
+          ? (1 + (this.speed / 1850) * 0.95)
+          : (1 + this.scanProgress * this.scanProgress * 0.32);
         this.roadMat.size = 5.2 * warpBoost;
+        const bSize = this.mode === 'warp' ? 1.4 : (1 + this.scanProgress * 0.22);
         this.buildingGroups.forEach(b => {
           b.group.position.z += dz;
           if (b.group.position.z > this.zMax) b.group.position.z -= this.zSpan;
-          b.mat.size = 3.6 * (this.mode === 'warp' ? 1.35 : 1.0);
+          b.mat.size = 3.6 * bSize;
         });
 
         this.renderer.render(this.scene, this.camera);

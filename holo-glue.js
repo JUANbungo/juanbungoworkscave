@@ -428,8 +428,6 @@
 
   /* ---------- v12 Quantum Lock Screen: biometric hold, passcode, warp entry, relock ---------- */
   var lockRefs = {};
-  var scanInterval = null;
-  var scanProgress = 0;
   var isUnlocking = false;
   var sfxOn = true;
 
@@ -450,6 +448,252 @@
     playToneL(140, 0.95, 'sawtooth', 0.032, 960);
     setTimeout(function () { playToneL(260, 0.72, 'sine', 0.04, 1420); }, 140);
   }
+  function playHoloBoot() {
+    ensureAudio();
+    playToneL(220, 0.35, 'sine', 0.032, 520);
+    setTimeout(function () { playToneL(520, 0.28, 'triangle', 0.025, 780); }, 180);
+  }
+  function playHoloReady() {
+    ensureAudio();
+    playToneL(659.25, 0.14, 'sine', 0.035, 880);
+    setTimeout(function () { playToneL(987.77, 0.22, 'triangle', 0.038, 1318.51); }, 95);
+  }
+  window.workscavePlayHoloBoot = playHoloBoot;
+  window.workscavePlayHoloReady = playHoloReady;
+
+  var GAUGE_CIRCUMFERENCE = 509;
+
+  var BioChargeAudio = (function () {
+    var active = false;
+    var subOsc = null, subGain = null, synthA = null, synthB = null, filter = null, synthGain = null;
+
+    function stopImmediate() {
+      active = false;
+      [subOsc, synthA, synthB].forEach(function (o) { if (o) { try { o.stop(); o.disconnect(); } catch (e) {} } });
+      [subGain, synthGain, filter].forEach(function (n) { if (n) { try { n.disconnect(); } catch (e) {} } });
+      subOsc = subGain = synthA = synthB = filter = synthGain = null;
+    }
+
+    function start() {
+      var ctx = ensureAudio();
+      stopImmediate();
+      if (!ctx) return;
+      try {
+      var now = ctx.currentTime;
+      active = true;
+      subOsc = ctx.createOscillator(); subGain = ctx.createGain();
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(46, now);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.linearRampToValueAtTime(0.065, now + 0.18);
+      subOsc.connect(subGain); subGain.connect(ctx.destination);
+      subOsc.start(now);
+      synthA = ctx.createOscillator(); synthB = ctx.createOscillator();
+      filter = ctx.createBiquadFilter(); synthGain = ctx.createGain();
+      synthA.type = 'sawtooth'; synthB.type = 'triangle';
+      synthA.frequency.setValueAtTime(92, now);
+      synthB.frequency.setValueAtTime(138.5, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(210, now);
+      filter.Q.setValueAtTime(4.8, now);
+      synthGain.gain.setValueAtTime(0.0008, now);
+      synthGain.gain.linearRampToValueAtTime(0.022, now + 0.25);
+      synthA.connect(filter); synthB.connect(filter);
+      filter.connect(synthGain); synthGain.connect(ctx.destination);
+      synthA.start(now); synthB.start(now);
+      } catch (e) {}
+    }
+
+    function update(p) {
+      if (!active || !audioCtx) return;
+      var now = audioCtx.currentTime;
+      var curve = p * p;
+      try {
+        if (subOsc && subGain) {
+          subOsc.frequency.setTargetAtTime(46 + p * 34 + curve * 28, now, 0.04);
+          subGain.gain.setTargetAtTime(0.065 + curve * 0.085, now, 0.05);
+        }
+        if (synthA && synthB && filter && synthGain) {
+          var baseF = 92 + p * 120 + curve * 240;
+          synthA.frequency.setTargetAtTime(baseF, now, 0.04);
+          synthB.frequency.setTargetAtTime(baseF * 1.504, now, 0.04);
+          filter.frequency.setTargetAtTime(210 + p * 850 + curve * 2400, now, 0.05);
+          filter.Q.setTargetAtTime(4.8 + p * 4.5, now, 0.05);
+          synthGain.gain.setTargetAtTime(0.020 + curve * 0.038, now, 0.05);
+        }
+      } catch (e) {}
+    }
+
+    function pulse(p) {
+      var ctx = ensureAudio();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      var curve = p * p;
+      try {
+        var kick = ctx.createOscillator(); var kGain = ctx.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(112 + p * 45, now);
+        kick.frequency.exponentialRampToValueAtTime(36, now + 0.11);
+        kGain.gain.setValueAtTime(0.075 + curve * 0.08, now);
+        kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        kick.connect(kGain); kGain.connect(ctx.destination);
+        kick.start(now); kick.stop(now + 0.13);
+
+        var ping = ctx.createOscillator(); var pGain = ctx.createGain();
+        ping.type = p > 0.65 ? 'triangle' : 'sine';
+        var startHz = 360 + p * 540 + curve * 580;
+        ping.frequency.setValueAtTime(startHz, now);
+        ping.frequency.exponentialRampToValueAtTime(startHz * 1.18, now + 0.055);
+        pGain.gain.setValueAtTime(0.025 + curve * 0.032, now);
+        pGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        ping.connect(pGain); pGain.connect(ctx.destination);
+        ping.start(now); ping.stop(now + 0.07);
+      } catch (e) {}
+    }
+
+    function abort() {
+      if (!active || !audioCtx) { stopImmediate(); return; }
+      active = false;
+      var now = audioCtx.currentTime;
+      try {
+        if (subOsc && subGain) {
+          subOsc.frequency.exponentialRampToValueAtTime(30, now + 0.28);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.29);
+          subOsc.stop(now + 0.30);
+        }
+        if (synthA && synthB && filter && synthGain) {
+          synthA.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+          synthB.frequency.exponentialRampToValueAtTime(64, now + 0.28);
+          filter.frequency.exponentialRampToValueAtTime(120, now + 0.28);
+          synthGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.29);
+          synthA.stop(now + 0.30); synthB.stop(now + 0.30);
+        }
+      } catch (e) {}
+      subOsc = subGain = synthA = synthB = filter = synthGain = null;
+    }
+
+    function burstUnlock() {
+      stopImmediate();
+      var ctx = ensureAudio();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      try {
+        var boom = ctx.createOscillator(); var bGain = ctx.createGain();
+        boom.type = 'sine';
+        boom.frequency.setValueAtTime(140, now);
+        boom.frequency.exponentialRampToValueAtTime(30, now + 0.65);
+        bGain.gain.setValueAtTime(0.24, now);
+        bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+        boom.connect(bGain); bGain.connect(ctx.destination);
+        boom.start(now); boom.stop(now + 0.80);
+      } catch (e) {}
+      playToneL(1850, 0.055, 'square', 0.032, 920);
+
+      var padFilter, padMaster;
+      try {
+        padFilter = ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.setValueAtTime(420, now);
+        padFilter.frequency.exponentialRampToValueAtTime(2600, now + 1.15);
+        padFilter.frequency.exponentialRampToValueAtTime(680, now + 2.65);
+        padMaster = ctx.createGain();
+        padMaster.gain.setValueAtTime(0.001, now);
+        padMaster.gain.linearRampToValueAtTime(0.048, now + 0.22);
+        padMaster.gain.setValueAtTime(0.046, now + 1.35);
+        padMaster.gain.exponentialRampToValueAtTime(0.0001, now + 2.85);
+        padFilter.connect(padMaster); padMaster.connect(ctx.destination);
+        [220, 277.18, 329.63, 440.8].forEach(function (f) {
+          var osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(padFilter);
+          osc.start(now); osc.stop(now + 2.9);
+        });
+      } catch (e) {}
+
+      [440, 554.37, 659.25, 880, 1108.73, 1318.51].forEach(function (freq, idx) {
+        setTimeout(function () { playToneL(freq, 0.34, idx % 2 === 0 ? 'triangle' : 'sine', 0.052, freq * 1.015); }, idx * 62);
+      });
+      setTimeout(function () { playWarpWhoosh(); }, 160);
+      setTimeout(function () {
+        playToneL(880, 0.16, 'sine', 0.052, 1174.66);
+        setTimeout(function () { playToneL(1318.51, 0.32, 'triangle', 0.056, 1760); }, 110);
+        [1046, 1318, 1568, 1760, 2093].forEach(function (hz, k) {
+          setTimeout(function () { playToneL(hz, 0.09, 'sine', 0.018); }, 240 + k * 90);
+        });
+      }, 1180);
+    }
+
+    function playDeniedAlarm() {
+      stopImmediate();
+      var ctx = ensureAudio();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      [0, 0.24, 0.48].forEach(function (offset) {
+        var t = now + offset;
+        try {
+          var horn = ctx.createOscillator(); var hGain = ctx.createGain();
+          horn.type = 'sawtooth';
+          horn.frequency.setValueAtTime(165, t);
+          horn.frequency.exponentialRampToValueAtTime(112, t + 0.19);
+          hGain.gain.setValueAtTime(0.095, t);
+          hGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.20);
+          horn.connect(hGain); hGain.connect(ctx.destination);
+          horn.start(t); horn.stop(t + 0.21);
+
+          var klaxon = ctx.createOscillator(); var kGain = ctx.createGain();
+          klaxon.type = 'square';
+          klaxon.frequency.setValueAtTime(620, t);
+          klaxon.frequency.setValueAtTime(465, t + 0.09);
+          kGain.gain.setValueAtTime(0.042, t);
+          kGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+          klaxon.connect(kGain); kGain.connect(ctx.destination);
+          klaxon.start(t); klaxon.stop(t + 0.20);
+        } catch (e) {}
+      });
+    }
+
+    return { start: start, update: update, pulse: pulse, abort: abort, burstUnlock: burstUnlock, playDeniedAlarm: playDeniedAlarm, stopImmediate: stopImmediate };
+  })();
+
+  function spawnBioRipple(intense) {
+    var host = lockEl('bio-ripple-host');
+    if (!host) return;
+    var r = document.createElement('span');
+    r.className = 'bio-ripple' + (intense ? ' intense' : '');
+    host.appendChild(r);
+    setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 840);
+  }
+
+  function setBiometricVisuals(pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    var p = clamped / 100;
+    var progressFill = lockEl('progress-fill');
+    if (progressFill) progressFill.style.width = clamped.toFixed(1) + '%';
+    var bioPct = lockEl('bio-pct');
+    if (bioPct) bioPct.textContent = Math.round(clamped) + '%';
+    var gaugeArc = lockEl('bio-gauge-arc');
+    if (gaugeArc) gaugeArc.style.strokeDashoffset = (GAUGE_CIRCUMFERENCE * (1 - p)).toFixed(1);
+    var lockScreenEl = lockEl('lock-screen');
+    var lockCard = lockScreenEl ? lockScreenEl.querySelector('.lock-card') : null;
+    if (lockCard) {
+      lockCard.style.setProperty('--scan-p', p.toFixed(3));
+      lockCard.classList.toggle('is-scanning', p > 0 && lockScreenEl && !lockScreenEl.classList.contains('unlocked'));
+      lockCard.classList.toggle('charging-intense', p >= 0.62 && p < 1);
+    }
+    if (window.workscaveIntroCity && !isUnlocking) {
+      if (typeof window.workscaveIntroCity.setScanProgress === 'function') window.workscaveIntroCity.setScanProgress(p);
+      else if (window.workscaveIntroCity.setMode) window.workscaveIntroCity.setMode(p > 0 ? 'scanning' : 'cruise');
+    }
+  }
+
+  function getScanPhaseStatus(pct) {
+    if (pct < 25) return '[PHASE 1/4] Reading dermal ridge topology... hold steady';
+    if (pct < 50) return '[PHASE 2/4] Decrypting quantum neural signature...';
+    if (pct < 75) return '[PHASE 3/4] Synchronizing 3D Hologram Core...';
+    if (pct < 100) return '[PHASE 4/4] CRITICAL CHARGE — Engaging hyper-warp...';
+    return 'IDENTITY VERIFIED // QUANTUM WARP ENGAGED!';
+  }
 
   function unlockCinematic() {
     var lockScreen = lockEl('lock-screen');
@@ -457,13 +701,16 @@
     var progressFill = lockEl('progress-fill');
     if (!lockScreen || isUnlocking || lockScreen.classList.contains('unlocked')) return;
     isUnlocking = true;
-    playUnlockChime();
-    playWarpWhoosh();
+    BioChargeAudio.burstUnlock();
     if (navigator.vibrate) navigator.vibrate([40, 30, 70]);
-    if (statusLine) statusLine.textContent = 'Access granted. Engaging Quantum Warp Entry...';
+    if (statusLine) statusLine.textContent = 'IDENTITY VERIFIED // QUANTUM WARP ENGAGED!';
     if (progressFill) progressFill.style.width = '100%';
     var bioPct = lockEl('bio-pct');
     if (bioPct) bioPct.textContent = '100%';
+    var gaugeArc = lockEl('bio-gauge-arc');
+    if (gaugeArc) gaugeArc.style.strokeDashoffset = '0';
+    var burstRing = lockEl('bio-burst-ring');
+    if (burstRing) { burstRing.classList.remove('burst'); void burstRing.offsetWidth; burstRing.classList.add('burst'); }
 
     lockScreen.classList.add('warping');
     if (window.workscaveIntroCity) window.workscaveIntroCity.setMode('warp');
@@ -481,72 +728,160 @@
         window.workscaveHoloInstance.resize();
       }
       if (window.workscaveToolsHoloInstance && window.workscaveToolsHoloInstance.resize) window.workscaveToolsHoloInstance.resize();
+      var triggerHoloLoader = function () {
+        var activeTools = document.getElementById('view-tools') && document.getElementById('view-tools').classList.contains('active');
+        if (activeTools && window.workscaveToolsHoloInstance && window.workscaveToolsHoloInstance.startHoloLoading) {
+          window.workscaveToolsHoloInstance.startHoloLoading();
+        } else if (window.workscaveHoloInstance && window.workscaveHoloInstance.startHoloLoading) {
+          window.workscaveHoloInstance.startHoloLoading();
+        }
+      };
       if (window.workscavePlayMatrixWelcome) {
         window.workscavePlayMatrixWelcome(function () { isUnlocking = false; });
+        setTimeout(triggerHoloLoader, 2150);
       } else {
         isUnlocking = false;
+        setTimeout(triggerHoloLoader, 60);
       }
       speakFemaleAI("Access granted. Welcome to Juan Bungo's Workscave. Three-D hologram matrix, animated AI guide, and all workspaces are now online.", false);
     }, 1160);
   }
   window.workscaveUnlockCinematic = unlockCinematic;
 
+  var scanRafId = null;
+  var scanProgress = 0;
+  var scanStartTime = 0;
+  var lastPulseTime = 0;
+  var isScanning = false;
+
+  function runDramaticChargeLoop(durationMs) {
+    cancelAnimationFrame(scanRafId);
+    isScanning = true;
+    scanProgress = 0;
+    scanStartTime = performance.now ? performance.now() : Date.now();
+    lastPulseTime = 0;
+
+    var bioPad = lockEl('bio-pad');
+    var statusLine = lockEl('status-line');
+    if (bioPad) bioPad.classList.add('scanning');
+    BioChargeAudio.start();
+    BioChargeAudio.pulse(0);
+    spawnBioRipple(false);
+
+    function frame(now) {
+      if (!isScanning || isUnlocking) return;
+      var elapsed = now - scanStartTime;
+      var linear = Math.min(1, elapsed / durationMs);
+      var curved = linear < 0.55
+        ? (linear / 0.55) * 0.42
+        : 0.42 + Math.pow((linear - 0.55) / 0.45, 1.35) * 0.58;
+
+      scanProgress = Math.min(100, curved * 100);
+      var p = scanProgress / 100;
+
+      setBiometricVisuals(scanProgress);
+      if (statusLine) statusLine.textContent = getScanPhaseStatus(scanProgress);
+      BioChargeAudio.update(p);
+
+      var pulseGap = Math.max(68, 360 - Math.pow(p, 0.85) * 292);
+      if (now - lastPulseTime >= pulseGap) {
+        lastPulseTime = now;
+        BioChargeAudio.pulse(p);
+        spawnBioRipple(p > 0.58);
+        if (navigator.vibrate && p > 0.45) navigator.vibrate(12);
+      }
+
+      if (linear >= 1) {
+        isScanning = false;
+        if (bioPad) bioPad.classList.remove('scanning');
+        if (typeof window.gateAttemptScan === 'function') window.gateAttemptScan();
+        return;
+      }
+      scanRafId = requestAnimationFrame(frame);
+    }
+    scanRafId = requestAnimationFrame(frame);
+  }
+
   function startScan(e) {
     if (e && e.preventDefault) e.preventDefault();
     var lockScreen = lockEl('lock-screen');
     var bioPad = lockEl('bio-pad');
-    var statusLine = lockEl('status-line');
-    var progressFill = lockEl('progress-fill');
-    if (!lockScreen || !bioPad || lockScreen.classList.contains('unlocked')) return;
-    bioPad.classList.add('scanning');
-    if (window.workscaveIntroCity) window.workscaveIntroCity.setMode('scanning');
-    if (statusLine) statusLine.textContent = 'Scanning biometric signature... hold steady';
-    playToneL(300, 0.18, 'sine', 0.04, 420);
-    scanProgress = 0;
-    clearInterval(scanInterval);
-    scanInterval = setInterval(function () {
-      scanProgress += 6;
-      var pctVal = Math.min(scanProgress, 100);
-      if (progressFill) progressFill.style.width = pctVal + '%';
-      var bioPct = lockEl('bio-pct');
-      if (bioPct) bioPct.textContent = pctVal + '%';
-      if (scanProgress % 24 === 0) playToneL(340 + scanProgress * 3.5, 0.05, 'sine', 0.03);
-      if (scanProgress >= 100) {
-        clearInterval(scanInterval);
-        bioPad.classList.remove('scanning');
-        if (typeof window.gateAttemptScan === 'function') window.gateAttemptScan();
-      }
-    }, 58);
+    if (!lockScreen || !bioPad || isUnlocking || lockScreen.classList.contains('unlocked')) return;
+    runDramaticChargeLoop(2250);
   }
 
   function stopScan() {
-    clearInterval(scanInterval);
+    if (!isScanning || isUnlocking) return;
+    isScanning = false;
+    cancelAnimationFrame(scanRafId);
     var bioPad = lockEl('bio-pad');
     var statusLine = lockEl('status-line');
-    var progressFill = lockEl('progress-fill');
     var lockScreen = lockEl('lock-screen');
     if (bioPad) bioPad.classList.remove('scanning');
     if (lockScreen && lockScreen.classList.contains('unlocked')) return;
     if (scanProgress < 100) {
+      BioChargeAudio.abort();
       scanProgress = 0;
-      if (progressFill) progressFill.style.width = '0%';
-      var bioPct = lockEl('bio-pct');
-      if (bioPct) bioPct.textContent = '0%';
-      if (statusLine) statusLine.textContent = 'Scan interrupted. Touch & hold again.';
-      if (window.workscaveIntroCity) window.workscaveIntroCity.setMode('cruise');
+      setBiometricVisuals(0);
+      if (statusLine) statusLine.textContent = 'Scan interrupted. Touch & hold steady to charge.';
+      if (window.workscaveIntroCity && window.workscaveIntroCity.setMode) window.workscaveIntroCity.setMode('cruise');
     }
   }
 
-  function resetLockUi() {
-    isUnlocking = false;
-    scanProgress = 0;
-    clearInterval(scanInterval);
-    var progressFill = lockEl('progress-fill');
-    var bioPct = lockEl('bio-pct');
+  var deniedResetTimer = null;
+  window.workscaveAccessDenied = function (reasonText) {
+    var lockScreen = lockEl('lock-screen');
     var statusLine = lockEl('status-line');
     var passInput = lockEl('passcode-input');
-    if (progressFill) progressFill.style.width = '0%';
-    if (bioPct) bioPct.textContent = '0%';
+    if (!lockScreen || isUnlocking || lockScreen.classList.contains('unlocked')) return;
+    clearTimeout(deniedResetTimer);
+    BioChargeAudio.playDeniedAlarm();
+    if (navigator.vibrate) navigator.vibrate([110, 55, 110, 55, 180]);
+
+    lockScreen.classList.remove('access-denied');
+    void lockScreen.offsetWidth;
+    lockScreen.classList.add('access-denied');
+
+    var sysPill = lockScreen.querySelector('.lock-sys-pill');
+    if (sysPill) sysPill.innerHTML = '<span class="dot-live"></span> SECURITY ALERT // DENIED';
+    if (statusLine) statusLine.textContent = reasonText || '\u26a0 WARNING: ACCESS DENIED // INVALID PASSCODE';
+    if (window.workscaveIntroCity && window.workscaveIntroCity.setMode) window.workscaveIntroCity.setMode('denied');
+    speakFemaleAI('Warning! Access denied. Invalid security passcode.', false);
+
+    if (passInput) { passInput.value = ''; try { passInput.focus(); } catch (err) {} }
+
+    deniedResetTimer = setTimeout(function () {
+      var ls = lockEl('lock-screen');
+      if (!ls) return;
+      ls.classList.remove('access-denied');
+      var sp = ls.querySelector('.lock-sys-pill');
+      if (sp) sp.innerHTML = '<span class="dot-live"></span> QUANTUM LINK // SECURE';
+      if (!isScanning && !isUnlocking && !ls.classList.contains('unlocked')) {
+        var st = lockEl('status-line');
+        if (st) st.textContent = 'Hold biometric pad to initialize 3D matrix';
+        if (window.workscaveIntroCity && window.workscaveIntroCity.setMode) window.workscaveIntroCity.setMode('cruise');
+      }
+    }, 1900);
+  };
+
+  function resetLockUi() {
+    isUnlocking = false;
+    isScanning = false;
+    scanProgress = 0;
+    cancelAnimationFrame(scanRafId);
+    clearTimeout(deniedResetTimer);
+    BioChargeAudio.stopImmediate();
+    var lockScreen = lockEl('lock-screen');
+    if (lockScreen) {
+      lockScreen.classList.remove('access-denied');
+      var sp = lockScreen.querySelector('.lock-sys-pill');
+      if (sp) sp.innerHTML = '<span class="dot-live"></span> QUANTUM LINK // SECURE';
+    }
+    setBiometricVisuals(0);
+    var burstRing = lockEl('bio-burst-ring');
+    if (burstRing) burstRing.classList.remove('burst');
+    var statusLine = lockEl('status-line');
+    var passInput = lockEl('passcode-input');
     if (statusLine) statusLine.textContent = 'Hold biometric pad to initialize 3D matrix';
     if (passInput) passInput.value = '';
   }

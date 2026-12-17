@@ -172,6 +172,13 @@ function showPage(target) {
     link.classList.toggle('active', link.getAttribute('data-target') === target);
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
+  var cleanUrl = location.pathname + location.search;
+  if (target === 'home') {
+    if (location.hash) {
+      try { history.replaceState(null, '', cleanUrl); } catch (err) { location.hash = ''; }
+    }
+    return;
+  }
   var wanted = '#' + target;
   if (location.hash !== wanted) {
     try { history.replaceState(null, '', wanted); } catch (err) { location.hash = wanted; }
@@ -185,8 +192,12 @@ document.querySelectorAll('.sidebar-link').forEach(function(link) {
   });
 });
 (function() {
-  var initial = location.hash.replace('#', '');
-  showPage(PAGE_IDS.indexOf(initial) !== -1 ? initial : 'home');
+  try {
+    if (location.hash || location.search) history.replaceState(null, '', location.pathname + location.search);
+  } catch (err) {
+    location.hash = '';
+  }
+  showPage('home');
 })();
 
 /* ================= HOME UPDATE LOG ================= */
@@ -441,11 +452,13 @@ async function gateAttemptCode(): Promise<void> {
       var hex = Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
       if (hex === GATE_CODE_SHA256) { gateComplete('Access code accepted.'); return; }
       gateError('Invalid passcode. Access denied.');
+      if ((window as any).workscaveAccessDenied) (window as any).workscaveAccessDenied('\u26a0 WARNING: ACCESS DENIED // INVALID PASSCODE');
       return;
     }
   } catch (e) { /* fall through to plain check */ }
   if (value === 'satan1206666') { gateComplete('Access code accepted.'); return; }
   gateError('Invalid passcode. Access denied.');
+  if ((window as any).workscaveAccessDenied) (window as any).workscaveAccessDenied('\u26a0 WARNING: ACCESS DENIED // INVALID PASSCODE');
 }
 
 function workscaveRelock(): void {

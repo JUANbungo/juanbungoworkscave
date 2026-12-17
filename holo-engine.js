@@ -187,8 +187,10 @@
 
       this.camera = new THREE.PerspectiveCamera(42, this.width / this.height, 1, 3200);
       this.baseCamDist = 560;
-      this.zoom = 1.0;
-      this.targetZoom = 1.0;
+      this.defaultZoom = 0.72; // Wide zoomed-out panoramic framing
+      this.zoom = 0.36;
+      this.targetZoom = 0.42;
+      this.isHoloLoading = false;
       this.panX = 0;
       this.panY = 26;
       this.targetPanX = 0;
@@ -958,6 +960,60 @@
       if (btn) btn.textContent = labels[next];
     }
 
+    startHoloLoading() {
+      const overlay = document.getElementById('city-holo-loader');
+      const fill = document.getElementById('city-holo-load-fill');
+      const pctEl = document.getElementById('city-holo-load-pct');
+      const statusEl = document.getElementById('city-holo-load-status');
+
+      this.isHoloLoading = true;
+      this.riseProgress = 0.02;
+      this.zoom = 0.36;
+      this.targetZoom = 0.44;
+      this.targetPanX = 0;
+      this.targetPanY = 26;
+      this.targetQuat.copy(this.defaultQuat);
+      this.resize();
+
+      if (window.workscavePlayHoloBoot) window.workscavePlayHoloBoot();
+      if (!overlay) {
+        this.isHoloLoading = false;
+        this.targetZoom = this.defaultZoom;
+        return;
+      }
+
+      overlay.classList.remove('done');
+      overlay.classList.add('active');
+      clearInterval(this._loadTimer);
+      let pct = 0;
+      this._loadTimer = setInterval(() => {
+        pct = Math.min(100, pct + 5);
+        if (fill) fill.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (statusEl) {
+          if (pct < 35) statusEl.textContent = 'INITIALIZING 3D QUANTUM HOLOGRAM EMITTER...';
+          else if (pct < 70) statusEl.textContent = 'CALIBRATING 12 ARCHITECTURAL TOWERS...';
+          else if (pct < 100) statusEl.textContent = 'LOCKING WIDE-ANGLE PANORAMIC PROJECTION...';
+          else statusEl.textContent = '3D HOLOGRAM METROPOLIS ONLINE';
+        }
+        // Slowly begin rising & easing from ultra-wide zoom-out during final 25%
+        if (pct >= 75) {
+          this.riseProgress = Math.min(0.45, ((pct - 75) / 25) * 0.45);
+          this.targetZoom = 0.44 + ((pct - 75) / 25) * 0.14;
+        }
+        if (pct >= 100) {
+          clearInterval(this._loadTimer);
+          setTimeout(() => {
+            overlay.classList.add('done');
+            overlay.classList.remove('active');
+            this.isHoloLoading = false;
+            this.targetZoom = this.defaultZoom; // Settle at clean zoomed-out panoramic framing
+            if (window.workscavePlayHoloReady) window.workscavePlayHoloReady();
+          }, 220);
+        }
+      }, 42);
+    }
+
     initUI() {
       const chipsWrap = document.getElementById('holo-node-chips');
       if (chipsWrap) {
@@ -985,7 +1041,7 @@
       bind('holo-rot-left', () => this.rotateFree(-0.38, 0));
       bind('holo-rot-right', () => this.rotateFree(0.38, 0));
       bind('holo-zoom-in', () => { this.targetZoom = Math.min(2.2, this.targetZoom + 0.16); });
-      bind('holo-zoom-out', () => { this.targetZoom = Math.max(0.55, this.targetZoom - 0.16); });
+      bind('holo-zoom-out', () => { this.targetZoom = Math.max(0.42, this.targetZoom - 0.14); });
 
       const girlBtn = document.getElementById('holo-girl-btn');
       if (girlBtn) girlBtn.addEventListener('click', () => {
@@ -1012,7 +1068,7 @@
       if (resetBtn) resetBtn.addEventListener('click', () => {
         if (window.workscavePlayClick) window.workscavePlayClick();
         this.targetQuat.copy(this.defaultQuat);
-        this.targetZoom = 1.0;
+        this.targetZoom = this.defaultZoom;
         this.targetPanX = 0;
         this.targetPanY = 26;
         this.closeScreen();
@@ -1122,7 +1178,7 @@
       dom.addEventListener('wheel', e => {
         e.preventDefault();
         const delta = e.deltaY > 0 ? -0.1 : 0.1;
-        this.targetZoom = Math.max(0.55, Math.min(2.3, this.targetZoom + delta));
+        this.targetZoom = Math.max(0.42, Math.min(2.3, this.targetZoom + delta));
       }, { passive: false });
     }
 
@@ -1358,7 +1414,7 @@
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
       this.time += dt;
-      this.riseProgress = Math.min(1, this.riseProgress + dt * 1.15);
+      if (!this.isHoloLoading) { this.riseProgress = Math.min(1, this.riseProgress + dt * 0.92); }
 
       if (this.glitchMode === 'AUTO') {
         if (this.time >= this.nextGlitchAt) {

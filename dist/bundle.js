@@ -3619,11 +3619,6 @@ function gateInit() {
     var lockScreen = document.getElementById('lock-screen');
     if (!lockScreen)
         return;
-    if (gateIsUnlocked()) {
-        document.body.classList.remove('gate-locked');
-        renderWelcome();
-        return;
-    }
     document.body.classList.add('gate-locked');
     var bootOverlay = document.getElementById('gate-boot-overlay');
     var revealLock = function () {

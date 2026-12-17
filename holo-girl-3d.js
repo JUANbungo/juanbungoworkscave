@@ -237,6 +237,36 @@
     });
   }
 
+  function validateGeometry(geo) {
+    if (!geo || !geo.attributes || !geo.attributes.position) return null;
+    var pos = geo.attributes.position.array;
+    if (!pos || pos.length < 9) return null;
+    for (var i = 0; i < pos.length; i++) {
+      if (!isFinite(pos[i])) return null;
+    }
+    return geo;
+  }
+
+  var cachedModelGeometry = null;
+  var cachedModelUrl = null;
+  var pendingModelFetch = null;
+
+  function getModelGeometry(onDone) {
+    if (cachedModelGeometry) { onDone(cachedModelGeometry, cachedModelUrl); return; }
+    if (pendingModelFetch) { pendingModelFetch.push(onDone); return; }
+    pendingModelFetch = [onDone];
+    var deliver = function (geo, url) {
+      cachedModelGeometry = geo;
+      cachedModelUrl = url;
+      var waiters = pendingModelFetch;
+      pendingModelFetch = null;
+      waiters.forEach(function (fn) { fn(geo, url); });
+    };
+    fetchGeometry(['./model.glb', './model.obj', './model.stl'], function (geo, url) {
+      deliver(validateGeometry(geo), url);
+    });
+  }
+
   /* ---------------- Rig ---------------- */
 
   function normalizeGeometry(geo, targetHeight) {
@@ -317,10 +347,11 @@
     var baseY = opts.position ? opts.position.y : 0;
     instances.push(state);
 
-    fetchGeometry(['./model.glb', './model.obj', './model.stl'], function (geo, url) {
+    getModelGeometry(function (geo, url) {
       if (!geo || typeof THREE === 'undefined') return;
-      normalizeGeometry(geo, opts.height || 216);
-      var mesh = new THREE.Mesh(geo, mat);
+      var instanceGeo = geo.clone ? geo.clone() : geo;
+      normalizeGeometry(instanceGeo, opts.height || 216);
+      var mesh = new THREE.Mesh(instanceGeo, mat);
       group.remove(fallback);
       group.add(mesh);
       state.loaded = true;

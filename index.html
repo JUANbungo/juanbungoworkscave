@@ -60,9 +60,7 @@
   .sb-link:hover { background:#1d2717; border-color:#3f5233; color:#cfe0c0; box-shadow:none; }
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .25s cubic-bezier(0.4,0,0.2,1), width .2s ease; background:var(--olive-1); }
   body.sb-desktop #sidebar { transform:translateX(-100%); }
-  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; transition: margin-left .25s cubic-bezier(0.4,0,0.2,1); }
-  body.sb-desktop.sb-pinned .site-main, body.sb-desktop.sb-pinned > header,
-  body.sb-desktop.sb-hover-open .site-main, body.sb-desktop.sb-hover-open > header { margin-left:248px; }
+  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.65); }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { z-index:999; }
   #sb-edge { position:fixed; left:0; top:0; bottom:0; width:14px; z-index:999; display:none; }
@@ -99,7 +97,6 @@
   @keyframes hudScanline { 0% { background-position:0 -100%; } 100% { background-position:0 200%; } }
   .agent-frame { border-radius:9999px; }
   .hero-scanline { position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(to bottom, transparent 0%, rgba(168,85,247,0.08) 50%, transparent 100%); background-size:100% 220px; animation:hudScanline 5s linear infinite; }
-  #sec-hero { position:relative; overflow:hidden; }
 
   #matrix-layer { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0.72; transition:opacity .4s ease; }
   #matrix-layer img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -206,17 +203,34 @@
 <div id="sidebar-ov" class="hidden fixed inset-0 bg-black/60 z-30 xl:hidden" onclick="toggleSidebar()"></div>
 <aside id="sidebar" class="fixed left-0 top-0 h-full z-30 border-r border-edge overflow-y-auto">
   <div class="p-3 pt-[72px] space-y-4">
+    <div class="flex items-center gap-2.5 px-1">
+      <span class="relative avatar-wrap avatar-click w-11 h-11" onclick="openAvatarZoom(event)" title="Click to enlarge avatar">
+        <span class="agent-svg block w-11 h-11 rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
+        <img class="agent-img hidden w-11 h-11 rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="">
+        <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+      </span>
+      <div class="leading-tight">
+        <div class="text-xs font-bold text-slate-200">Agent Bungo</div>
+        <div class="text-[10px] text-slate-400">Admin &middot; L1/L2 Lead</div>
+      </div>
+    </div>
+    <div class="space-y-1 sb-wide">
+      <label class="sb-link preset-btn w-full text-left cursor-pointer">&#128247; Upload / Set Reference Avatar
+        <input id="avatar-file" type="file" accept="image/*" class="hidden">
+      </label>
+      <button onclick="useSvgAvatar()" class="sb-link preset-btn w-full text-left">&#9998; Use SVG avatar</button>
+      <button onclick="restorePortrait()" class="sb-link preset-btn w-full text-left">&#8634; Default portrait</button>
+    </div>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
       <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="text-[#e3c987] font-mono">00</span><span class="sb-label">Home &amp; Updates</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-hero" data-target="hero" href="#hero"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
-      <a class="sb-link sidebar-link" data-sec="solution-card" data-target="playbook" href="#playbook"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
-      <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-email" data-target="responder" href="#responder"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">EU Email Responder</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">ITSM Work Notes</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Learn Academy</span></a>
-      <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="text-[#e3c987] font-mono">08</span><span class="sb-label">Visual Guides Library</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
+      <a class="sb-link sidebar-link" data-sec="solution-card" data-target="agent" href="#agent"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Agent — L1 &amp; Plan B</span></a>
+      <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-email" data-target="responder" href="#responder"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">ITSM Work Notes</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Visual Guides Library</span></a>
     </nav>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
     <div class="space-y-1 sb-wide">
@@ -229,6 +243,7 @@
     <div class="sb-wide space-y-1.5 text-xs">
       <div id="sb-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</div>
       <button onclick="toggleDrawer(true)" class="sb-link w-full text-left"><img src="./icons/icon-ticket-queue.svg" class="ic">Active Tickets: <span id="sb-tickets" class="text-[#e3c987] font-bold">0</span></button>
+      <div class="pill rounded-lg px-3 py-1.5 text-slate-400">Engine: <span id="hero-engine" class="text-slate-300">offline</span></div>
     </div>
   </div>
 </aside>
@@ -248,42 +263,12 @@
     <section class="card rounded-xl p-5">
       <div class="flex flex-wrap items-center gap-2 mb-1">
         <h2 class="font-bold text-sm text-sky-300">HOME &amp; UPDATE LOG</h2>
-        <span class="pill rounded px-2 py-0.5 text-[11px] font-bold" style="color:#e5c158;border:1px solid #4a4024">BUILD v1.5 &middot; Dec 17, 2026</span>
+        <span class="pill rounded px-2 py-0.5 text-[11px] font-bold" style="color:#e5c158;border:1px solid #4a4024">BUILD v1.7 &middot; Dec 17, 2026</span>
         <span class="ml-auto text-[11px] text-slate-500">juanbungo.github.io/juanbungoworkscave</span>
       </div>
       <p class="text-xs text-slate-400 mb-3">L1 &amp; L2 Service Desk Triage workspace. Every update and patch shipped to this app, newest first — use the sidebar to jump to any tool.</p>
       <div id="changelog" class="space-y-3"></div>
     </section>
-  </div>
-
-  <div id="hero" class="page-section xl:col-span-12">
-  <!-- ============ AGENT COMMAND HERO ============ -->
-  <section id="sec-hero" class="xl:col-span-12 card rounded-xl p-5">
-    <div class="hero-scanline"></div>
-    <div class="flex flex-wrap items-center gap-4">
-      <div class="relative avatar-wrap avatar-click w-16 h-16" onclick="openAvatarZoom(event)" title="Click to enlarge avatar">
-        <span class="agent-svg agent-frame block w-16 h-16 rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
-        <img class="agent-img agent-frame hidden w-16 h-16 rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="Agent portrait">
-      </div>
-      <div class="flex-1 min-w-[240px]">
-        <div class="text-lg font-bold leading-tight">Agent Bungo</div>
-        <div class="text-xs text-slate-400 mt-0.5">Admin</div>
-      </div>
-      <div class="flex flex-col gap-2 text-xs">
-        <label class="btn-gold rounded-lg px-3 py-1.5 text-center cursor-pointer">
-          📷 Upload / Set Reference Avatar
-          <input id="avatar-file" type="file" accept="image/*" class="hidden">
-        </label>
-        <button onclick="useSvgAvatar()" class="pill rounded-lg px-3 py-1.5 text-slate-400">✏ Use SVG avatar</button>
-        <button onclick="restorePortrait()" class="pill rounded-lg px-3 py-1.5 text-slate-400">↺ Default portrait</button>
-      </div>
-      <div class="w-full border-t border-[#2f3b26] my-1"></div>
-      <div class="flex flex-wrap gap-2 text-xs w-full">
-        <span id="hero-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</span>
-        <button onclick="toggleDrawer(true)" class="pill rounded-lg px-3 py-1.5"><img src="./icons/icon-ticket-queue.svg" class="ic">Queue: <span id="hero-tickets" class="text-[#e3c987] font-bold">0</span></button>
-        <span class="pill rounded-lg px-3 py-1.5 text-slate-400">Engine: <span id="hero-engine" class="text-slate-300">offline</span></span>
-      </div>
-    </div>
   </div>
 
   <div id="analyzer" class="page-section xl:col-span-12">
@@ -345,9 +330,22 @@
   </div>
   </div>
 
-  <div id="playbook" class="page-section xl:col-span-12">
+  <div id="agent" class="page-section xl:col-span-12">
   <div class="space-y-5">
-    <p id="playbook-placeholder" class="text-xs text-slate-500">No analysis yet — open <b>02 · Problem Analyzer &amp; SLA</b> and click Analyze &amp; Solve Problem to populate this playbook.</p>
+    <section class="card rounded-xl p-5">
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="relative avatar-wrap avatar-click w-14 h-14" onclick="openAvatarZoom(event)" title="Click to enlarge avatar">
+          <span class="agent-svg agent-frame block w-14 h-14 rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
+          <img class="agent-img agent-frame hidden w-14 h-14 rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="Agent portrait">
+        </span>
+        <div class="leading-tight">
+          <div class="text-base font-bold">Agent</div>
+          <div class="text-xs text-slate-400 mt-0.5">L1 &amp; Plan B Playbook &middot; populated live from the Problem Analyzer</div>
+        </div>
+        <span class="ml-auto pill rounded-lg px-3 py-1.5 text-xs text-slate-400">Engine: <span id="agent-engine" class="text-slate-300">offline</span></span>
+      </div>
+    </section>
+    <p id="agent-placeholder" class="text-xs text-slate-500">No analysis yet — open <b>01 · Problem Analyzer &amp; SLA</b> and click Analyze &amp; Solve Problem to populate this playbook.</p>
     <!-- SOLUTION OUTPUT -->
     <div id="solution-card" class="card rounded-xl p-5 hidden">
       <div class="flex flex-wrap items-center gap-2 mb-3">
@@ -483,7 +481,8 @@
       <span class="text-[11px] text-slate-500">10 animated troubleshooting guides — click any card to open it full size</span>
       <span id="guides-lib-chevron" class="ml-auto pill rounded px-2 py-1 text-[11px]">Hide ▴</span>
     </button>
-    <div id="guides-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+    <div id="guides-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+  </section>
   </div>
 
   <div id="academy" class="page-section xl:col-span-12">
@@ -628,6 +627,12 @@
     <input id="chat-input" class="flex-1 rounded-lg p-2 text-xs" placeholder="Ask the triage agent… (works offline too)" onkeydown="if(event.key==='Enter'){event.preventDefault();chatSend();}">
     <button onclick="chatSend()" class="btn-blood rounded-lg px-3 py-2 text-xs"><img src="./icons/icon-email-send.svg" class="ic">Send</button>
   </div>
+</div>
+
+<div id="guide-lightbox" class="fixed inset-0 z-[80] items-center justify-center bg-black/85 p-6" style="display:none" onclick="closeGuideLightbox()">
+  <button class="absolute top-4 right-4 pill rounded px-3 py-1.5 text-xs" onclick="closeGuideLightbox()">&#10005; Close (Esc)</button>
+  <img id="guide-lightbox-img" src="" alt="Animated guide (enlarged)" class="max-w-[92vw] max-h-[86vh] rounded-xl" style="border:1px solid #4a4024;box-shadow:0 0 60px rgba(168,85,247,.25)" onclick="event.stopPropagation()">
+  <div id="guide-lightbox-title" class="absolute bottom-5 left-1/2 -translate-x-1/2 text-xs text-slate-300"></div>
 </div>
 
 <div id="toast" class="toast hidden bg-emerald-500 text-slate-950 font-bold text-sm rounded-lg px-4 py-2 shadow-lg"></div>
@@ -1328,6 +1333,16 @@ function guideObj(key) {
 /* All 10 guides for the Visual Guides Library grid (batches 1 + 2) */
 var GUIDE_LIBRARY = ['printers','mobile','network_ip','vpn','powerpoint_office','windows_pc','active_directory','linux','video_editing','cybersecurity'];
 
+function openGuideLightbox(src, title) {
+  document.getElementById('guide-lightbox-img').src = src;
+  document.getElementById('guide-lightbox-title').textContent = title || '';
+  document.getElementById('guide-lightbox').style.display = 'flex';
+}
+function closeGuideLightbox() {
+  document.getElementById('guide-lightbox').style.display = 'none';
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeGuideLightbox(); });
+
 function renderGuidesLibrary() {
   var grid = document.getElementById('guides-grid');
   if (!grid) return;
@@ -1336,7 +1351,7 @@ function renderGuidesLibrary() {
     return '<figure class="rounded-lg overflow-hidden" style="border:1px solid #4a4024;background:#11100c">'
       + '<img src="' + src + '" alt="' + esc(title) + '" loading="lazy" title="Open full size in a new tab" '
       + 'style="width:100%;border-radius:8px;border:1px solid #4a4024;cursor:pointer;display:block" '
-      + 'onclick="window.open(\'' + src + '\', \'_blank\')">'
+      + 'onclick="openGuideLightbox(\'' + src + '\', \'' + esc(title) + '\')">'
       + '<figcaption class="px-2.5 py-2 text-[11px] text-slate-400">' + esc(title) + '</figcaption></figure>';
   }).join('');
 }
@@ -1352,7 +1367,7 @@ function guideChipHtml(guide) {
   return '<div class="mt-2 rounded-lg overflow-hidden" style="border:1px solid #4a4024;background:#11100c">'
     + '<img src="' + guide.src + '" alt="' + esc(guide.title) + '" loading="lazy" title="Open full size in a new tab" '
     + 'style="width:100%;border-radius:8px;border:1px solid #4a4024;cursor:pointer;display:block" '
-    + 'onclick="window.open(\'' + guide.src + '\', \'_blank\')">'
+    + 'onclick="openGuideLightbox(\'' + guide.src + '\', \'' + esc(guide.title) + '\')">'
     + '<div class="px-2 py-1.5 text-[10px] text-slate-400">Visual guide: ' + esc(guide.title) + ' — click to open full size</div></div>';
 }
 
@@ -1507,7 +1522,7 @@ async function analyzeProblem() {
 
 function renderSolution(result) {
   document.getElementById('solution-card').classList.remove('hidden');
-  var pp = document.getElementById('playbook-placeholder'); if (pp) pp.classList.add('hidden');
+  var pp = document.getElementById('agent-placeholder'); if (pp) pp.classList.add('hidden');
   document.getElementById('l1-steps').innerHTML = state.l1.map(function(s) { return '<li>' + esc(s) + '</li>'; }).join('');
   var planb = state.planb.slice();
   if (state.dataToGather) planb.push('Diagnostic data to gather before escalating: ' + state.dataToGather);
@@ -2267,7 +2282,7 @@ function dismissChatTip(ev) {
 
 /* ================= SPA PAGE SWITCHER ================= */
 
-var PAGE_IDS = ['home', 'hero', 'analyzer', 'playbook', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
+var PAGE_IDS = ['home', 'agent', 'analyzer', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
 function showPage(target) {
   if (PAGE_IDS.indexOf(target) === -1) target = 'home';
   document.querySelectorAll('.page-section').forEach(function(sec) {
@@ -2296,6 +2311,17 @@ document.querySelectorAll('.sidebar-link').forEach(function(link) {
 /* ================= HOME UPDATE LOG ================= */
 
 var CHANGELOG = [
+  { v:'v1.7', date:'Dec 17, 2026', title:'In-page guide viewer, Agent page & auto-hover sidebar', items:[
+    'Guides now enlarge in a lightbox on the page itself (Esc or click to close) instead of opening a new tab',
+    'New Agent page (02) combines the agent profile with the L1 & Plan B Playbook',
+    'Guides grid is now an even 5-column layout — no more uneven last row',
+    'Auto-hover sidebar restored: it slides in from the left edge and the page stays centred'
+  ]},
+  { v:'v1.6', date:'Dec 17, 2026', title:'Hero page merged into the sidebar', items:[
+    'Removed the Agent Command Hero page — the app now opens straight into Home',
+    'Agent identity, avatar upload controls and the engine indicator moved into the left sidebar',
+    'Fixed two unclosed <section> tags left by the SPA refactor (hero and guides sections)'
+  ]},
   { v:'v1.5', date:'Dec 17, 2026', title:'Home dashboard, fixed sidebar layout & clean link styling', items:[
     'New Home page with this update log, set as the default view',
     'Sidebar is pinned open on desktop and the content shifts right — nothing is covered anymore',
@@ -2343,7 +2369,6 @@ function layoutSidebar() {
   var b = document.body;
   if (isDesktop()) {
     b.classList.add('sb-desktop');
-    b.classList.add('sb-pinned');
     document.getElementById('sidebar').classList.remove('sb-mobile-open');
     document.getElementById('sidebar-ov').classList.add('hidden');
   } else {
@@ -3803,10 +3828,10 @@ if (localStorage.getItem('itscc_matrix') === '0') {
 setInterval(function() {
   var h = document.getElementById('eu-hours-badge').textContent;
   document.getElementById('sb-hours').textContent = h;
-  document.getElementById('hero-hours').textContent = h;
   document.getElementById('sb-tickets').textContent = document.getElementById('ticket-count').textContent;
-  document.getElementById('hero-tickets').textContent = document.getElementById('ticket-count').textContent;
-  document.getElementById('hero-engine').textContent = localStorage.getItem('mistral_api_key') ? ('Mistral ' + (localStorage.getItem('mistral_model') || 'mistral-small-latest')) : 'offline';
+  var eng = localStorage.getItem('mistral_api_key') ? ('Mistral ' + (localStorage.getItem('mistral_model') || 'mistral-small-latest')) : 'offline';
+  var he = document.getElementById('hero-engine'); if (he) he.textContent = eng;
+  var ae = document.getElementById('agent-engine'); if (ae) ae.textContent = eng;
 }, 1000);
 </script>
 </body>

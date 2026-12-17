@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v12';
+var CACHE = 'itscc-v13';
 var CORE = [
   './',
   './command-center.html',
@@ -19,6 +19,7 @@ var CORE = [
   './assets/holograms/holo-girl-hologram.png',
   './vendor/three.min.js',
   './holo-avatars-data.js',
+  './holo-girl-3d.js',
   './holo-glue.js'
 ];
 

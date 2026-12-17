@@ -177,6 +177,16 @@
       this.girlSprite.position.set(0, -4, 0);
       this.stageRoot.add(this.girlSprite);
 
+      // 3D Fresnel Hologram Girl (model.glb/obj/stl override or procedural rig)
+      if (window.WorkscaveHoloGirl3D) {
+        this.holoGirl = window.WorkscaveHoloGirl3D.create({
+          parent: this.stageRoot,
+          position: new THREE.Vector3(0, -156, 0),
+          height: 304
+        });
+        if (this.holoGirl && this.girlSprite) this.girlSprite.visible = false;
+      }
+
       // Glowing Phone Emitter Core
       this.phoneAnchor = new THREE.Vector3(46, 36, 18);
       const glowTex = createGlowTex('rgba(34,211,238,0.9)', 'rgba(232,121,249,0.4)');
@@ -431,6 +441,16 @@
         });
       }
 
+      const toolsColorBtn = document.getElementById('tools-color-btn');
+      if (toolsColorBtn) {
+        if (window.workscaveGetHoloColorLabel) toolsColorBtn.textContent = 'Color: ' + window.workscaveGetHoloColorLabel();
+        toolsColorBtn.addEventListener('click', () => {
+          if (window.workscavePlayClick) window.workscavePlayClick();
+          const p = window.workscaveCycleHoloColor && window.workscaveCycleHoloColor();
+          if (p) toolsColorBtn.textContent = 'Color: ' + p.label;
+        });
+      }
+
       const orbitBtn = document.getElementById('tools-orbit-btn');
       if (orbitBtn) {
         orbitBtn.addEventListener('click', () => {
@@ -654,6 +674,7 @@
       this.lastFrame = now;
       this.time += dt;
 
+      if (this.holoGirl && this.holoGirl.update) this.holoGirl.update(dt, this.time);
       if (!this.isDragging && (Math.abs(this.velX) > 0.0001 || Math.abs(this.velY) > 0.0001)) {
         this.rotateFree(this.velY, this.velX);
         this.velX *= 0.91;

@@ -362,6 +362,16 @@
       this.centerGroup.add(auraSprite);
 
       this.cityRoot.add(this.centerGroup);
+
+      // 3D Fresnel Hologram Girl (model.glb/obj/stl override or procedural rig)
+      if (window.WorkscaveHoloGirl3D) {
+        this.holoGirl = window.WorkscaveHoloGirl3D.create({
+          parent: this.centerGroup,
+          position: new THREE.Vector3(0, 14, 0),
+          height: 216
+        });
+        if (this.holoGirl && this.centerGirlSprite) this.centerGirlSprite.visible = false;
+      }
     }
 
     initAmbientCity() {
@@ -1049,6 +1059,16 @@
         this.cycleAvatar();
       });
 
+      const colorBtn = document.getElementById('holo-color-btn');
+      if (colorBtn) {
+        if (window.workscaveGetHoloColorLabel) colorBtn.textContent = 'Color: ' + window.workscaveGetHoloColorLabel();
+        colorBtn.addEventListener('click', () => {
+          if (window.workscavePlayClick) window.workscavePlayClick();
+          const p = window.workscaveCycleHoloColor && window.workscaveCycleHoloColor();
+          if (p) colorBtn.textContent = 'Color: ' + p.label;
+        });
+      }
+
       const glitchBtn = document.getElementById('holo-glitch-btn');
       if (glitchBtn) glitchBtn.addEventListener('click', () => {
         if (window.workscavePlayClick) window.workscavePlayClick();
@@ -1451,6 +1471,7 @@
       this.camera.lookAt(this.panX, this.panY - 12, 0);
 
       // Animate central talking hologram girl sprite
+      if (this.holoGirl && this.holoGirl.update) this.holoGirl.update(dt, this.time);
       if (this.centerGirlSprite && this.avatarSets) {
         const speaking = !!window.workscaveIsSpeaking;
         const set = this.avatarSets[this.avatarMode] || this.avatarSets.cyber;

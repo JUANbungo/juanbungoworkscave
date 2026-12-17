@@ -143,8 +143,7 @@ setTimeout(() => {
   // ---- Boot 2: trusted device (gateUntil in future) -> straight in, no lock ----
   const t2 = bootApp('https://juanbungo.github.io/juanbungoworkscave/', { gateUntil: String(Date.now() + 60000) });
   setTimeout(() => {
-    check('trusted reload: skips lock, welcome banner straight away', !t2.d.body.classList.contains('gate-locked') && !t2.d.getElementById('welcome-banner').classList.contains('hidden'));
-    check('trusted reload: boot/loading overlay skipped too', t2.d.getElementById('gate-boot-overlay').classList.contains('hidden'));
+    check('every visit replays the intro: boot overlay + lock shown even for trusted device', t2.d.body.classList.contains('gate-locked') && !t2.d.getElementById('gate-boot-overlay').classList.contains('hidden') && !t2.d.getElementById('lock-screen').classList.contains('unlocked'));
 
     // ---- Boot 3: refresh always lands on Home (hash cleared) ----
     const t3 = bootApp('https://juanbungo.github.io/juanbungoworkscave/#view-tools', { gateUntil: String(Date.now() + 60000) });

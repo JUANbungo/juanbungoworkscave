@@ -1,0 +1,374 @@
+/*
+ * router.ts — UI shell and application boot.
+ * SPA hash router and page switcher, sidebar with hover/open behaviour and
+ * scroll-spy, top bar auto-hide, drawer + modals, agent identity/avatar,
+ * home update log, edge hint pills, keyboard shortcuts and the INIT sequence.
+ */
+
+/* ================= DRAWER, MODAL, MISC ================= */
+function toggleDrawer(forceOpen) {
+  var d = document.getElementById('drawer'), o = document.getElementById('drawer-overlay');
+  var open = forceOpen !== undefined ? forceOpen : d.classList.contains('translate-x-full');
+  d.classList.toggle('translate-x-full', !open);
+  o.classList.toggle('hidden', !open);
+  if (open) renderTickets();
+}
+function openApiModal() {
+  document.getElementById('api-key-input').value = localStorage.getItem('mistral_api_key') || '';
+  document.getElementById('api-model').value = localStorage.getItem('mistral_model') || 'mistral-small-latest';
+  document.getElementById('api-modal').classList.remove('hidden');
+}
+function closeApiModal() { document.getElementById('api-modal').classList.add('hidden'); }
+function saveApiSettings() {
+  var k = document.getElementById('api-key-input').value.trim();
+  if (k) localStorage.setItem('mistral_api_key', k);
+  localStorage.setItem('mistral_model', document.getElementById('api-model').value);
+  updateEngineStatus();
+  closeApiModal();
+  toast(k ? 'Mistral API settings saved' : 'Model saved — offline engine still active (no key)');
+}
+function clearApiSettings() {
+  localStorage.removeItem('mistral_api_key');
+  updateEngineStatus();
+  closeApiModal();
+  toast('API key removed — offline engine active');
+}
+function updateEngineStatus() {
+  var el = document.getElementById('engine-status');
+  if (localStorage.getItem('mistral_api_key')) {
+    el.textContent = 'Mistral ' + (localStorage.getItem('mistral_model') || 'mistral-small-latest') + ' (offline fallback ready)';
+    el.className = 'pill rounded-lg px-3 py-1.5 text-emerald-300';
+  } else {
+    el.textContent = 'Smart Offline Engine (no API key)';
+    el.className = 'pill rounded-lg px-3 py-1.5 text-amber-300';
+  }
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+  return Promise.resolve();
+}
+function copyText(id, msg) {
+  copyToClipboard(document.getElementById(id).value);
+  toast(msg);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.add('hidden'); }, 2600);
+}
+
+/* ================= AGENT IDENTITY & AVATAR ================= */
+function warnAssets() {
+  if (document.getElementById('asset-warn')) return;
+  var d = document.createElement('div');
+  d.id = 'asset-warn';
+  d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;max-width:360px;background:#241a33;border:1px solid #a855f7;color:#e7efe0;font:12px/1.5 ui-monospace,monospace;padding:10px 12px;border-radius:8px;box-shadow:0 0 16px rgba(168,85,247,.35)';
+  d.innerHTML = '<b style="color:#c084fc">HUD assets hindi nakita.</b> Para lumabas ang animated background at mga HUD assets, buksan ang app sa GitHub Pages: <a href="https://juanbungo.github.io/juanbungoworkscave/" style="color:#cbb06a;text-decoration:underline">juanbungo.github.io/juanbungoworkscave</a> &mdash; o tiyaking katabi ng HTML ang mga folder (backgrounds/, hud/, icons/, buttons/, sidebars/).';
+  document.body.appendChild(d);
+}
+function applyAssets() {
+  var fav = document.getElementById('favicon'); if (fav) fav.href = './icons/icon-crest.svg';
+  var logo = document.getElementById('logo-img');
+  if (logo) { logo.src = './icons/icon-crest.svg';
+    logo.onerror = function() { this.onerror = function() { warnAssets(); }; this.src = './icons/icon-crest.png'; }; }
+}
+
+
+function agentName() { return localStorage.getItem('itscc_agent_name') || 'Agent Bungo'; }
+function agentRole() {
+  var r = localStorage.getItem('itscc_agent_role');
+  if (!r || r === 'Senior L1/L2 European Support Specialist') { r = 'Admin'; localStorage.setItem('itscc_agent_role', r); }
+  return r;
+}
+function applyAgentIdentity() {
+  var cpn = document.getElementById('chat-pill-name');
+  if (cpn) cpn.textContent = agentName();
+  document.getElementById('chat-head-name').textContent = agentName();
+  document.getElementById('chat-head-role').textContent = agentRole();
+}
+function currentAvatar() {
+  if (localStorage.getItem('itscc_agent_avatar_svg') === '1') return null;
+  return localStorage.getItem('itscc_agent_avatar') || './assets/agent-avatar.png';
+}
+function applyAvatar() {
+  var saved = currentAvatar();
+  document.querySelectorAll('.agent-img').forEach(function(el) {
+    el.classList.toggle('hidden', !saved);
+    el.onerror = function() {
+      el.classList.add('hidden');
+      var svg = el.parentElement ? el.parentElement.querySelector('.agent-svg') : null;
+      if (svg) { svg.classList.remove('hidden'); svg.innerHTML = AVATAR_SVG; }
+    };
+    if (saved) el.src = saved;
+  });
+document.querySelectorAll('.agent-svg').forEach(function(el) { el.classList.toggle('hidden', !!saved); el.innerHTML = AVATAR_SVG; });
+}
+var avatarZoomEl = document.getElementById('avatar-zoom');
+function openAvatarZoom(ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  var saved = currentAvatar();
+  var im = document.getElementById('avatar-zoom-img');
+  var svg = document.getElementById('avatar-zoom-svg');
+  if (saved) { im.src = saved; im.classList.remove('hidden'); svg.classList.add('hidden'); }
+  else { svg.innerHTML = AVATAR_SVG; svg.classList.remove('hidden'); im.classList.add('hidden'); }
+  avatarZoomEl.classList.add('open');
+}
+function closeAvatarZoom() { avatarZoomEl.classList.remove('open'); }
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAvatarZoom(); });
+document.getElementById('avatar-file').addEventListener('change', function() {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    localStorage.removeItem('itscc_agent_avatar_svg');
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement('canvas');
+      var s = Math.min(1, 256 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      try { localStorage.setItem('itscc_agent_avatar', c.toDataURL('image/jpeg', 0.85)); }
+      catch (e) { toast('Image too large for browser storage'); return; }
+      applyAvatar();
+      toast('Agent avatar saved');
+    };
+    img.src = reader.result as string;
+  };
+  reader.readAsDataURL(f);
+});
+function useSvgAvatar() { localStorage.setItem('itscc_agent_avatar_svg', '1'); applyAvatar(); toast('SVG avatar restored'); }
+function restorePortrait() { localStorage.removeItem('itscc_agent_avatar_svg'); applyAvatar(); toast('Default portrait restored'); }
+
+(function() {
+  try { var saved = JSON.parse(localStorage.getItem('itscc_chat_log') || '[]'); if (Array.isArray(saved)) chatLog = saved.slice(-20); } catch (e) {}
+  var fab = document.getElementById('chat-pill');
+  if (fab) fab.classList.remove('hidden');
+  if (!localStorage.getItem('itscc_chat_tip_dismissed')) document.getElementById('chat-tip').classList.remove('hidden');
+})();
+function dismissChatTip(ev) {
+  if (ev) ev.stopPropagation();
+  document.getElementById('chat-tip').classList.add('hidden');
+  localStorage.setItem('itscc_chat_tip_dismissed', '1');
+}
+
+/* ================= SPA PAGE SWITCHER ================= */
+function showPage(target) {
+  if (PAGE_IDS.indexOf(target) === -1) target = 'home';
+  document.querySelectorAll('.page-section').forEach(function(sec) {
+    sec.classList.toggle('active-page', sec.id === target);
+  });
+  document.querySelectorAll('.sidebar-link').forEach(function(link) {
+    link.classList.toggle('active', link.getAttribute('data-target') === target);
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  var wanted = '#' + target;
+  if (location.hash !== wanted) {
+    try { history.replaceState(null, '', wanted); } catch (err) { location.hash = wanted; }
+  }
+}
+document.querySelectorAll('.sidebar-link').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    showPage(link.getAttribute('data-target'));
+  });
+});
+(function() {
+  var initial = location.hash.replace('#', '');
+  showPage(PAGE_IDS.indexOf(initial) !== -1 ? initial : 'home');
+})();
+
+/* ================= HOME UPDATE LOG ================= */
+function renderChangelog() {
+  var box = document.getElementById('changelog');
+  if (!box) return;
+  box.innerHTML = CHANGELOG.map(function(e) {
+    return '<div class="rounded-lg p-3" style="border:1px solid #2f3b26;background:#0d1209">'
+      + '<div class="flex flex-wrap items-center gap-2 mb-1">'
+      + '<span class="pill rounded px-2 py-0.5 text-[11px] font-bold" style="color:#e5c158;border:1px solid #4a4024">' + e.v + '</span>'
+      + '<b class="text-xs text-slate-200">' + esc(e.title) + '</b>'
+      + '<span class="ml-auto text-[10px] text-slate-500">' + esc(e.date) + '</span>'
+      + '</div>'
+      + '<ul class="list-disc list-inside text-xs text-slate-400 space-y-0.5">'
+      + e.items.map(function(i) { return '<li>' + esc(i) + '</li>'; }).join('')
+      + '</ul></div>';
+  }).join('');
+}
+
+/* ================= SIDEBAR & SCROLL-SPY ================= */
+function isDesktop() { return window.innerWidth >= 1280; }
+function layoutSidebar() {
+  var b = document.body;
+  if (isDesktop()) {
+    b.classList.add('sb-desktop');
+    document.getElementById('sidebar').classList.remove('sb-mobile-open');
+    document.getElementById('sidebar-ov').classList.add('hidden');
+  } else {
+    b.classList.remove('sb-desktop', 'sb-mini', 'sb-hover-open', 'sb-pinned');
+  }
+}
+function toggleSidebar() {
+  var b = document.body;
+  if (isDesktop()) {
+    b.classList.toggle('sb-pinned');
+    b.classList.remove('sb-hover-open');
+  } else {
+    var open = document.getElementById('sidebar').classList.toggle('sb-mobile-open');
+    document.getElementById('sidebar-ov').classList.toggle('hidden', !open);
+  }
+}
+(function() {
+  var edge = document.createElement('div');
+  edge.id = 'sb-edge';
+  document.body.appendChild(edge);
+  function openHover() { if (isDesktop() && !document.body.classList.contains('sb-pinned')) document.body.classList.add('sb-hover-open'); }
+  function closeHover() { document.body.classList.remove('sb-hover-open'); }
+  edge.addEventListener('mouseenter', openHover);
+  edge.addEventListener('mouseleave', closeHover);
+  var sb = document.getElementById('sidebar');
+  sb.addEventListener('mouseenter', openHover);
+  sb.addEventListener('mouseleave', closeHover);
+})();
+
+function toggleContact(open) {
+  document.getElementById('contact-modal').classList.toggle('hidden', !open);
+  document.getElementById('contact-overlay').classList.toggle('hidden', !open);
+}
+
+window.addEventListener('resize', layoutSidebar);
+(function() {
+  var locked = false, t;
+  window.addEventListener('scroll', function() {
+    if (!locked) { locked = true; document.body.style.pointerEvents = 'none'; }
+    clearTimeout(t);
+    t = setTimeout(function() { document.body.style.pointerEvents = ''; locked = false; }, 120);
+  }, { passive:true });
+})();
+
+/* ================= INIT ================= */
+tickClocks();
+setInterval(tickClocks, 1000);
+setInterval(function() { tickSlaTimer(); }, 1000);
+setInterval(function() { if (!document.getElementById('drawer').classList.contains('translate-x-full')) renderTickets(); }, 1000);
+updateEngineStatus();
+renderTickets();
+state.ticketRef = autoTicketRef();
+document.getElementById('ticket-ref').value = state.ticketRef;
+renderWorkNote();
+applyAgentIdentity();
+applyAvatar();
+
+/* ================= TOP BAR AUTO-HIDE + PIN ================= */
+function toggleTopPin() {
+  var on = document.body.classList.toggle('top-pinned');
+  var btn = document.getElementById('top-pin');
+  if (btn) { btn.classList.toggle('on', on); btn.title = on ? 'Header pinned — click to unpin' : 'Pin header visible'; }
+  toast(on ? 'Header pinned visible' : 'Header auto-hide restored');
+}
+(function() {
+  var edge = document.createElement('div');
+  edge.id = 'top-edge';
+  document.body.appendChild(edge);
+  function open() {
+    document.body.classList.add('top-hover');
+    var h = document.getElementById('edge-hint-top');
+    if (h) { h.classList.add('hidden'); }
+    localStorage.setItem('itscc_hint_top', '1');
+  }
+  function close() {
+    if (document.getElementById('contact-modal') && !document.getElementById('contact-modal').classList.contains('hidden')) return;
+    document.body.classList.remove('top-hover');
+  }
+  edge.addEventListener('mouseenter', open);
+  var bar = document.querySelector('body > header');
+  if (bar) {
+    bar.addEventListener('mouseenter', function() { document.body.classList.add('top-hover'); });
+    bar.addEventListener('mouseleave', close);
+  }
+})();
+
+/* ================= ABOUT PROJECT MODAL ================= */
+function toggleAbout(open) {
+  document.getElementById('about-modal').classList.toggle('hidden', !open);
+  document.getElementById('about-overlay').classList.toggle('hidden', !open);
+}
+
+/* ================= EDGE HINT PILLS ================= */
+(function() {
+  function make(id, text, side) {
+    var el = document.createElement('div');
+    el.id = id;
+    el.textContent = text;
+    document.body.appendChild(el);
+  }
+  if (!localStorage.getItem('itscc_hint_top')) make('edge-hint-top', '\u25BE TOP BAR', 'top');
+  if (!localStorage.getItem('itscc_hint_left')) make('edge-hint-left', '\u2630 SECTIONS', 'left');
+  var sbEdge = document.getElementById('sb-edge');
+  if (sbEdge) sbEdge.addEventListener('mouseenter', function() {
+    var h = document.getElementById('edge-hint-left');
+    if (h) { h.classList.add('hidden'); localStorage.setItem('itscc_hint_left', '1'); }
+  }, { once:true });
+})();
+
+/* ================= KEYBOARD SHORTCUTS ================= */
+document.addEventListener('keydown', function(e) {
+  var tag = ((e.target as HTMLElement) && (e.target as HTMLElement).tagName) || '';
+  var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    analyzeProblem();
+    return;
+  }
+  if (typing || e.ctrlKey || e.metaKey) return;
+  if (e.altKey && e.key >= '0' && e.key <= '9') {
+    e.preventDefault();
+    var links = document.querySelectorAll('.sidebar-link');
+    var link = links[parseInt(e.key, 10)];
+    if (link) showPage(link.getAttribute('data-target'));
+    return;
+  }
+  if (e.altKey && (e.key === 'e' || e.key === 'E')) {
+    e.preventDefault();
+    copyToClipboard(document.getElementById('email-body').value || document.getElementById('worknote-output').value || '');
+    toast('Email copied (Alt+E)');
+    return;
+  }
+  if (e.altKey && (e.key === 'n' || e.key === 'N')) {
+    e.preventDefault();
+    queueNew();
+  }
+});
+
+renderQueueStrip();
+renderMacros();
+renderGuidesLibrary();
+renderChangelog();
+if (!localStorage.getItem('itscc_visited')) {
+  localStorage.setItem('itscc_visited', '1');
+  runDemoTicket();
+}
+applyAssets();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(function () {});
+}
+layoutSidebar();
+if (localStorage.getItem('itscc_matrix') === '0') {
+  document.body.classList.add('matrix-off');
+  document.getElementById('matrix-state').textContent = 'OFF';
+}
+setInterval(function() {
+  var h = document.getElementById('eu-hours-badge').textContent;
+  document.getElementById('sb-hours').textContent = h;
+  document.getElementById('sb-tickets').textContent = document.getElementById('ticket-count').textContent;
+  var eng = localStorage.getItem('mistral_api_key') ? ('Mistral ' + (localStorage.getItem('mistral_model') || 'mistral-small-latest')) : 'offline';
+  var he = document.getElementById('hero-engine'); if (he) he.textContent = eng;
+  var ae = document.getElementById('agent-engine'); if (ae) ae.textContent = eng;
+}, 1000);

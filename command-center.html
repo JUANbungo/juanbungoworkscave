@@ -96,6 +96,7 @@
       <a href="./" class="pill rounded-lg px-3 py-1.5">Home</a>
       <button onclick="toggleContact(true)" class="pill rounded-lg px-3 py-1.5">Contact Us</button>
       <button onclick="toggleAbout(true)" class="pill rounded-lg px-3 py-1.5">About Project</button>
+      <button id="lock-btn" class="pill rounded-lg px-3 py-1.5" title="Lock the workspace">&#128274; Lock Workspace</button>
       <button id="top-pin" onclick="toggleTopPin()" class="pill rounded-lg px-2 py-1.5" title="Pin header visible">📌</button>
     </nav>
     <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -137,17 +138,16 @@
     </div>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
-      <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="text-[#e3c987] font-mono">00</span><span class="sb-label">Home &amp; Updates</span></a>
-      <a class="sb-link sidebar-link" data-target="view-holograms" href="#view-holograms"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">3D OS City</span></a>
-      <a class="sb-link sidebar-link" data-target="view-tools" href="#view-tools"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Tools Hologram</span></a>
-      <button id="lock-btn" class="sb-link preset-btn w-full text-left" title="Lock the workspace">&#128274; Lock Workspace</button>
-      <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
-      <a class="sb-link sidebar-link" data-sec="solution-card" data-target="agent" href="#agent"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Agent — L1 &amp; Plan B</span></a>
-      <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-email" data-target="responder" href="#responder"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">EU Email Responder</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">ITSM Work Notes</span></a>
-      <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">Learn Academy</span></a>
-      <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Visual Guides Library</span></a>
+      <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="sb-label">Home &amp; Updates</span></a>
+      <a class="sb-link sidebar-link" data-target="view-holograms" href="#view-holograms"><span class="sb-label">3D OS City</span></a>
+      <a class="sb-link sidebar-link" data-target="view-tools" href="#view-tools"><span class="sb-label">Tools Hologram</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
+      <a class="sb-link sidebar-link" data-sec="solution-card" data-target="agent" href="#agent"><span class="sb-label">Agent — L1 &amp; Plan B</span></a>
+      <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="sb-label">L2 Diagnostic Toolkit</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-email" data-target="responder" href="#responder"><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="sb-label">ITSM Work Notes</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="sb-label">Visual Guides Library</span></a>
     </nav>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
     <div class="space-y-1 sb-wide">

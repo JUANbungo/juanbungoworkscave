@@ -60,7 +60,9 @@
   .sb-link:hover { background:#1d2717; border-color:#3f5233; color:#cfe0c0; box-shadow:none; }
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .25s cubic-bezier(0.4,0,0.2,1), width .2s ease; background:var(--olive-1); }
   body.sb-desktop #sidebar { transform:translateX(-100%); }
-  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; }
+  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; transition: margin-left .25s cubic-bezier(0.4,0,0.2,1); }
+  body.sb-desktop.sb-pinned .site-main, body.sb-desktop.sb-pinned > header,
+  body.sb-desktop.sb-hover-open .site-main, body.sb-desktop.sb-hover-open > header { margin-left:248px; }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.65); }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { z-index:999; }
   #sb-edge { position:fixed; left:0; top:0; bottom:0; width:14px; z-index:999; display:none; }
@@ -113,7 +115,7 @@
   body { padding-top:24px; }
   @media (max-width:899px) { body > header { transform:none; } #top-edge, #edge-hint-top { display:none; } body { padding-top:64px; } }
   body > header .pill { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-  #sidebar { background-color:var(--olive-1); background-image:url('./sidebars/sidebar-panel-bg.png'); background-size:248px auto; background-repeat:repeat-y; }
+  #sidebar { background-color:var(--olive-1); }
   .avatar-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; flex-shrink:0; }
   .avatar-wrap .agent-img { width:100%; height:100%; max-width:100%; max-height:100%; object-fit:cover; border-radius:50%; display:block; }
   .avatar-click { cursor:zoom-in; }
@@ -206,7 +208,8 @@
   <div class="p-3 pt-[72px] space-y-4">
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
-      <a class="sb-link sidebar-link active" data-sec="sec-hero" data-target="hero" href="#hero"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
+      <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="text-[#e3c987] font-mono">00</span><span class="sb-label">Home &amp; Updates</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-hero" data-target="hero" href="#hero"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
       <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
       <a class="sb-link sidebar-link" data-sec="solution-card" data-target="playbook" href="#playbook"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
       <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
@@ -241,7 +244,19 @@
 
 <main class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-  <div id="hero" class="page-section active-page xl:col-span-12">
+  <div id="home" class="page-section active-page xl:col-span-12">
+    <section class="card rounded-xl p-5">
+      <div class="flex flex-wrap items-center gap-2 mb-1">
+        <h2 class="font-bold text-sm text-sky-300">HOME &amp; UPDATE LOG</h2>
+        <span class="pill rounded px-2 py-0.5 text-[11px] font-bold" style="color:#e5c158;border:1px solid #4a4024">BUILD v1.5 &middot; Dec 17, 2026</span>
+        <span class="ml-auto text-[11px] text-slate-500">juanbungo.github.io/juanbungoworkscave</span>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">L1 &amp; L2 Service Desk Triage workspace. Every update and patch shipped to this app, newest first — use the sidebar to jump to any tool.</p>
+      <div id="changelog" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <div id="hero" class="page-section xl:col-span-12">
   <!-- ============ AGENT COMMAND HERO ============ -->
   <section id="sec-hero" class="xl:col-span-12 card rounded-xl p-5">
     <div class="hero-scanline"></div>
@@ -490,7 +505,7 @@
 
 <footer class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 pb-6 text-[11px] text-slate-500 space-y-1">
   <p class="text-[#9cb389] font-semibold">Juan Bungo’s Work Cave • Built by John Albert Datu (Juan Bungo) • L1 &amp; L2 Service Desk Operations</p>
-  <p><span class="text-slate-400">Shortcuts:</span> <b>Ctrl+Enter</b> analyze &amp; solve · <b>Alt+1–7</b> jump to sections · <b>Alt+E</b> copy email · <b>Alt+N</b> new ticket</p>
+  <p><span class="text-slate-400">Shortcuts:</span> <b>Ctrl+Enter</b> analyze &amp; solve · <b>Alt+0–9</b> switch pages · <b>Alt+E</b> copy email · <b>Alt+N</b> new ticket</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Security &amp; privacy:</span> all tickets, notes and drafts stay in your browser's localStorage — nothing is uploaded anywhere. The only outbound connections are the Mistral API (only if you set a key) and the Gmail/Yahoo compose windows you open yourself. All displayed content is HTML-escaped to block script injection, and outbound emails are validated against header injection.</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Safe by design:</span> every command shown is a standard read-only diagnostic or a documented fix — nothing executes automatically, nothing touches the network without your action. Revoke your Mistral API key in the modal when you are done on a shared machine.</p>
 </footer>
@@ -2252,9 +2267,9 @@ function dismissChatTip(ev) {
 
 /* ================= SPA PAGE SWITCHER ================= */
 
-var PAGE_IDS = ['hero', 'analyzer', 'playbook', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
+var PAGE_IDS = ['home', 'hero', 'analyzer', 'playbook', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
 function showPage(target) {
-  if (PAGE_IDS.indexOf(target) === -1) target = 'hero';
+  if (PAGE_IDS.indexOf(target) === -1) target = 'home';
   document.querySelectorAll('.page-section').forEach(function(sec) {
     sec.classList.toggle('active-page', sec.id === target);
   });
@@ -2275,8 +2290,51 @@ document.querySelectorAll('.sidebar-link').forEach(function(link) {
 });
 (function() {
   var initial = location.hash.replace('#', '');
-  showPage(PAGE_IDS.indexOf(initial) !== -1 ? initial : 'hero');
+  showPage(PAGE_IDS.indexOf(initial) !== -1 ? initial : 'home');
 })();
+
+/* ================= HOME UPDATE LOG ================= */
+
+var CHANGELOG = [
+  { v:'v1.5', date:'Dec 17, 2026', title:'Home dashboard, fixed sidebar layout & clean link styling', items:[
+    'New Home page with this update log, set as the default view',
+    'Sidebar is pinned open on desktop and the content shifts right — nothing is covered anymore',
+    'Removed the tiled sidebar background image that painted purple bars under the navigation items',
+    'Sidebar links and quick-ticket presets: purple tint + gold text on hover only (0.18s); active tab is gold text only',
+    'Removed the moon emoji from the After-Hours / On-Call badge; service worker cache bumped to itscc-v3'
+  ]},
+  { v:'v1.4', date:'Dec 17, 2026', title:'SPA sidebar tab views', items:[
+    'Sidebar navigation now switches page views instead of scrolling down one long page',
+    'URL hash memory (#home, #analyzer, …) restored on load; Alt+0–9 shortcuts switch views'
+  ]},
+  { v:'v1.3', date:'Dec 17, 2026', title:'Visual Guides Library centered', items:[
+    'Guides Library moved to its own full-width section above the Learn Academy, expanded by default'
+  ]},
+  { v:'v1.2', date:'Dec 17, 2026', title:'Cache fix', items:[
+    'Service worker cache bumped so returning visitors receive fresh files; command-center.html synced'
+  ]},
+  { v:'v1.1', date:'Dec 17, 2026', title:'Animated SVG guides integrated', items:[
+    '10 animated troubleshooting guides wired into the Problem Analyzer, the Smart Triage chat and a Visual Guides Library'
+  ]},
+  { v:'v1.0', date:'Dec 17, 2026', title:'Initial release', items:[
+    'Command Center: L1/L2 triage engine, SLA timers, ticket queue, EU email responder, ITSM work notes, Learn Academy'
+  ]}
+];
+function renderChangelog() {
+  var box = document.getElementById('changelog');
+  if (!box) return;
+  box.innerHTML = CHANGELOG.map(function(e) {
+    return '<div class="rounded-lg p-3" style="border:1px solid #2f3b26;background:#0d1209">'
+      + '<div class="flex flex-wrap items-center gap-2 mb-1">'
+      + '<span class="pill rounded px-2 py-0.5 text-[11px] font-bold" style="color:#e5c158;border:1px solid #4a4024">' + e.v + '</span>'
+      + '<b class="text-xs text-slate-200">' + esc(e.title) + '</b>'
+      + '<span class="ml-auto text-[10px] text-slate-500">' + esc(e.date) + '</span>'
+      + '</div>'
+      + '<ul class="list-disc list-inside text-xs text-slate-400 space-y-0.5">'
+      + e.items.map(function(i) { return '<li>' + esc(i) + '</li>'; }).join('')
+      + '</ul></div>';
+  }).join('');
+}
 
 /* ================= SIDEBAR & SCROLL-SPY ================= */
 
@@ -2285,6 +2343,7 @@ function layoutSidebar() {
   var b = document.body;
   if (isDesktop()) {
     b.classList.add('sb-desktop');
+    b.classList.add('sb-pinned');
     document.getElementById('sidebar').classList.remove('sb-mobile-open');
     document.getElementById('sidebar-ov').classList.add('hidden');
   } else {
@@ -3705,10 +3764,10 @@ document.addEventListener('keydown', function(e) {
     return;
   }
   if (typing || e.ctrlKey || e.metaKey) return;
-  if (e.altKey && e.key >= '1' && e.key <= '7') {
+  if (e.altKey && e.key >= '0' && e.key <= '9') {
     e.preventDefault();
     var links = document.querySelectorAll('.sidebar-link');
-    var link = links[parseInt(e.key, 10) - 1];
+    var link = links[parseInt(e.key, 10)];
     if (link) showPage(link.getAttribute('data-target'));
     return;
   }
@@ -3727,6 +3786,7 @@ document.addEventListener('keydown', function(e) {
 renderQueueStrip();
 renderMacros();
 renderGuidesLibrary();
+renderChangelog();
 if (!localStorage.getItem('itscc_visited')) {
   localStorage.setItem('itscc_visited', '1');
   runDemoTicket();

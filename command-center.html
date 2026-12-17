@@ -60,7 +60,6 @@
   .sb-link:hover { background:#1d2717; border-color:#3f5233; color:#cfe0c0; box-shadow:none; }
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .25s cubic-bezier(0.4,0,0.2,1), width .2s ease; background:var(--olive-1); }
   body.sb-desktop #sidebar { transform:translateX(-100%); }
-  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.65); }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { z-index:999; }
   #sb-edge { position:fixed; left:0; top:0; bottom:0; width:14px; z-index:999; display:none; }
@@ -103,6 +102,23 @@
   #matrix-layer img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   body.matrix-off #matrix-layer { opacity:0; visibility:hidden; }
   .site-main { position:relative; z-index:10; }
+  /* === Critical centering: works even if the Tailwind CDN fails to load === */
+  body > header > div:first-of-type,
+  #api-bar,
+  main.site-main,
+  footer.site-main {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  main.site-main { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  @media (min-width: 1280px) {
+    main.site-main { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    main.site-main > section { grid-column: 1 / -1; }
+    main.site-main > section:nth-of-type(2) { grid-column: span 8; }
+    main.site-main > section:nth-of-type(3) { grid-column: span 4; }
+  }
   body > header { background:linear-gradient(180deg, rgba(23,31,19,.97), rgba(16,21,13,.98)); }
   body > header { transform:translateY(-100%); transition:transform .25s cubic-bezier(0.4,0,0.2,1); }
   body.top-hover > header, body.top-pinned > header { transform:translateY(0); }
@@ -220,7 +236,7 @@
 </aside>
 
 <!-- AI / API bar -->
-<div class="w-full max-w-[1200px] mx-auto px-4 md:px-8 pt-3 flex flex-wrap items-center gap-2 text-xs">
+<div id="api-bar" class="w-full max-w-[1200px] mx-auto px-4 md:px-8 pt-3 flex flex-wrap items-center gap-2 text-xs">
   <span class="text-slate-400">Engine:</span>
   <span id="engine-status" class="pill rounded-lg px-3 py-1.5 text-amber-300">Smart Offline Engine (no API key)</span>
   <button onclick="toggleMatrix()" class="pill rounded-lg px-3 py-1.5"><img src="./icons/icon-matrix-rain.svg" class="ic"> Matrix Rain: <span id="matrix-state">ON</span></button>

@@ -75,6 +75,7 @@ check('holo girl color API: 6 presets, cycle + labels + HUD buttons + localStora
     if (presetKeys.length !== 6) return false;
     if (!d.getElementById('holo-color-btn') || !d.getElementById('tools-color-btn')) return false;
     if (typeof w.workscaveSetHoloColors !== 'function' || typeof w.workscaveSetHoloColorPreset !== 'function') return false;
+    if (!w.WorkscaveHoloModelParsers || typeof w.WorkscaveHoloModelParsers.parseGLB !== 'function') return false;
     const p = w.workscaveSetHoloColorPreset('matrix');
     if (!p || p.label !== 'Matrix Green') return false;
     if (w.localStorage.getItem('workscaveHoloColorPreset') !== 'matrix') return false;

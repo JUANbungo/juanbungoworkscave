@@ -29,6 +29,25 @@
   <img class="matrix-anim" src="./backgrounds/purple-matrix-animated.svg" alt="" onerror="this.style.display='none'">
 </div>
 
+<!-- ============ ACCESS GATE (BIOMETRICS / ACCESS CODE) ============ -->
+<div id="access-gate" class="gate-overlay">
+  <div class="gate-card">
+    <img class="gate-crest" src="./icons/icon-crest.svg" alt="" onerror="this.style.display='none'">
+    <div class="gate-kicker">RESTRICTED WORKSPACE</div>
+    <h2 class="gate-title">Juan Bungo&rsquo;s Work Cave</h2>
+    <p class="gate-sub">Authenticate to enter the triage workspace.</p>
+    <button id="gate-bio-btn" onclick="gateUnlockBiometric()" class="gate-btn gate-btn-primary">&#128274; <span id="gate-bio-label">Unlock with biometrics</span></button>
+    <div id="gate-bio-status" class="gate-status"></div>
+    <button id="gate-code-toggle" onclick="gateToggleCode()" class="gate-btn gate-btn-ghost">Use access code instead</button>
+    <div id="gate-code-row" class="hidden">
+      <input id="gate-code" type="password" autocomplete="off" autocapitalize="off" placeholder="Access code" class="gate-input">
+      <button onclick="gateUnlockCode()" class="gate-btn gate-btn-gold">Enter</button>
+    </div>
+    <div id="gate-error" class="gate-error"></div>
+    <div class="gate-foot">Biometric data never leaves this device &middot; WebAuthn platform authenticator</div>
+  </div>
+</div>
+
 <!-- ============ 1. EUROPEAN OPERATIONS HEADER & SLA CLOCKS ============ -->
 <header class="fixed top-0 left-0 right-0 z-[998] border-b border-edge bg-panel2/95 backdrop-blur py-2">
   <div class="w-full max-w-[1200px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-2 justify-between">
@@ -122,6 +141,13 @@
 <main class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
   <div id="home" class="page-section active-page xl:col-span-12">
+    <div id="welcome-banner" class="welcome-banner hidden">
+      <div class="wb-left">
+        <div id="welcome-greet" class="wb-greet">Welcome back</div>
+        <div id="welcome-sub" class="wb-sub"></div>
+      </div>
+      <div id="welcome-badge" class="wb-badge"></div>
+    </div>
     <section class="card rounded-xl p-5">
       <div class="flex flex-wrap items-center gap-2 mb-1">
         <h2 class="font-bold text-sm text-sky-300">HOME &amp; UPDATE LOG</h2>

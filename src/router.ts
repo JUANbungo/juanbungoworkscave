@@ -253,6 +253,169 @@ window.addEventListener('resize', layoutSidebar);
   }, { passive:true });
 })();
 
+/* ================= ACCESS GATE (BIOMETRICS + ACCESS CODE) ================= */
+
+var GATE_CODE_SHA256 = '8ed1b7daf35b597d795997c82541630eb031e3be596053614c112d721f2535c8';
+var GATE_TRUST_MS = 12 * 60 * 60 * 1000;
+var GATE_CRED_KEY = 'gateCredId';
+var GATE_UNTIL_KEY = 'gateUntil';
+
+function gateBiometricsSupported(): boolean {
+  return typeof (window as any).PublicKeyCredential !== 'undefined'
+    && !!(navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+}
+
+function gateIsUnlocked(): boolean {
+  var until = Number(localStorage.getItem(GATE_UNTIL_KEY) || 0);
+  return until > Date.now();
+}
+
+function gateError(msg: string): void {
+  var el = document.getElementById('gate-error');
+  if (el) el.textContent = msg || '';
+}
+
+function gateStatus(msg: string): void {
+  var el = document.getElementById('gate-bio-status');
+  if (el) el.textContent = msg || '';
+}
+
+function gateToggleCode(): void {
+  var row = document.getElementById('gate-code-row');
+  if (!row) return;
+  row.classList.toggle('hidden');
+  if (!row.classList.contains('hidden')) {
+    var input = document.getElementById('gate-code') as HTMLInputElement;
+    if (input) input.focus();
+  }
+}
+
+function gateBufToB64Url(buf: ArrayBuffer): string {
+  var bytes = new Uint8Array(buf);
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function gateB64UrlToBuf(b64: string): ArrayBuffer {
+  var std = b64.replace(/-/g, '+').replace(/_/g, '/');
+  while (std.length % 4) std += '=';
+  var bin = atob(std);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function gateRandomChallenge(): Uint8Array {
+  var arr = new Uint8Array(32);
+  crypto.getRandomValues(arr);
+  return arr;
+}
+
+async function gateUnlockBiometric(): Promise<void> {
+  if (!gateBiometricsSupported()) {
+    gateStatus('Biometrics not available on this device/browser — use the access code.');
+    gateToggleCode();
+    return;
+  }
+  var btn = document.getElementById('gate-bio-btn') as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
+  try {
+    var credId = localStorage.getItem(GATE_CRED_KEY);
+    if (!credId) {
+      gateStatus('Setting up biometrics — follow your phone prompt\u2026');
+      var cred = await navigator.credentials.create({ publicKey: {
+        challenge: gateRandomChallenge() as unknown as BufferSource,
+        rp: { id: location.hostname, name: 'Juan Bungo\u2019s Work Cave' },
+        user: { id: gateRandomChallenge() as unknown as BufferSource, name: 'agent-bungo', displayName: 'Agent Bungo' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+        timeout: 60000,
+        attestation: 'none'
+      } }) as PublicKeyCredential;
+      localStorage.setItem(GATE_CRED_KEY, gateBufToB64Url(cred.rawId));
+      gateComplete('Biometrics enrolled \u2014 welcome!');
+      return;
+    }
+    gateStatus('Waiting for biometrics\u2026');
+    const assertion = await navigator.credentials.get({ publicKey: {
+      challenge: gateRandomChallenge() as unknown as BufferSource,
+      rpId: location.hostname,
+      allowCredentials: [{ type: 'public-key', id: gateB64UrlToBuf(credId) }],
+      userVerification: 'required',
+      timeout: 60000
+    } });
+    if (assertion) gateComplete('Biometrics verified.');
+    else gateError('Verification cancelled.');
+  } catch (err: any) {
+    gateError(err && err.name === 'NotAllowedError'
+      ? 'Biometrics cancelled or timed out \u2014 use the access code.'
+      : 'Biometrics failed (' + ((err && err.name) || 'error') + ') \u2014 use the access code.');
+    gateToggleCode();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function gateUnlockCode(): Promise<void> {
+  var input = document.getElementById('gate-code') as HTMLInputElement | null;
+  var value = input ? input.value.trim() : '';
+  if (!value) { gateError('Enter the access code.'); return; }
+  try {
+    if (crypto && crypto.subtle) {
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+      var hex = Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      if (hex === GATE_CODE_SHA256) { gateComplete('Access code accepted.'); return; }
+      gateError('Wrong access code.');
+      return;
+    }
+  } catch (e) { /* fall through to plain check */ }
+  if (value === 'satan1206666') { gateComplete('Access code accepted.'); return; }
+  gateError('Wrong access code.');
+}
+
+function gateComplete(msg: string): void {
+  localStorage.setItem(GATE_UNTIL_KEY, String(Date.now() + GATE_TRUST_MS));
+  gateError('');
+  gateStatus(msg || 'Access granted.');
+  setTimeout(function () {
+    var gate = document.getElementById('access-gate');
+    if (gate) gate.classList.add('hidden');
+    document.body.classList.remove('gate-locked');
+    renderWelcome();
+  }, 450);
+}
+
+function renderWelcome(): void {
+  var banner = document.getElementById('welcome-banner');
+  if (!banner) return;
+  var h = new Date().getHours();
+  var greet = h < 5 ? 'Working the night shift?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  var greetEl = document.getElementById('welcome-greet');
+  var subEl = document.getElementById('welcome-sub');
+  var badgeEl = document.getElementById('welcome-badge');
+  if (greetEl) greetEl.textContent = greet + ', Agent Bungo';
+  if (subEl) subEl.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()) + ' \u00b7 ' + fmtTime('Europe/Berlin') + ' CET \u00b7 workspace unlocked';
+  if (badgeEl) badgeEl.textContent = 'AUTHENTICATED \u2713';
+  banner.classList.remove('hidden');
+}
+
+function gateInit(): void {
+  var gate = document.getElementById('access-gate');
+  if (!gate) return;
+  if (gateIsUnlocked()) {
+    gate.classList.add('hidden');
+    renderWelcome();
+    return;
+  }
+  gate.classList.remove('hidden');
+  document.body.classList.add('gate-locked');
+  var label = document.getElementById('gate-bio-label');
+  if (label) label.textContent = gateBiometricsSupported() && localStorage.getItem(GATE_CRED_KEY)
+    ? 'Unlock with biometrics'
+    : 'Set up biometrics (fingerprint / Face ID)';
+}
+
 /* ================= INIT ================= */
 tickClocks();
 setInterval(tickClocks, 1000);
@@ -265,6 +428,7 @@ document.getElementById('ticket-ref').value = state.ticketRef;
 renderWorkNote();
 applyAgentIdentity();
 applyAvatar();
+gateInit();
 
 /* ================= TOP BAR AUTO-HIDE + PIN ================= */
 function toggleTopPin() {

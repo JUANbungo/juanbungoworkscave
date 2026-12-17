@@ -142,3 +142,34 @@ main.site-main > * { width:100%; }
 main.site-main > .page-section.active-page { width:min(100% - 32px, 1180px); margin:0 auto; float:none; }
 footer.site-main { width:100%; margin-left:auto; margin-right:auto; float:none; }
 
+
+/* ACCESS GATE — biometric (WebAuthn) / access-code lock screen */
+.gate-overlay { position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; background:rgba(8,11,6,.92); backdrop-filter:blur(8px); transition:opacity .3s ease, visibility .3s ease; }
+.gate-overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+.gate-card { width:min(92vw,380px); text-align:center; padding:28px 24px; border-radius:16px; border:1px solid #4a4024; background:linear-gradient(180deg,#141a0f 0%,#0d1209 100%); box-shadow:0 0 50px rgba(168,85,247,.18), inset 0 1px 0 rgba(203,176,106,.15); }
+.gate-crest { width:64px; height:64px; border-radius:16px; border:1px solid #4a4024; margin-bottom:10px; }
+.gate-kicker { font-size:10px; letter-spacing:.22em; color:#9cb389; margin-bottom:4px; }
+.gate-title { font-size:18px; font-weight:800; color:#e3c987; margin:0 0 6px; }
+.gate-sub { font-size:12px; color:#8fa07e; margin:0 0 16px; }
+.gate-btn { display:block; width:100%; min-height:44px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; transition:all .18s ease; }
+.gate-btn-primary { background:linear-gradient(135deg,#3b1d5e 0%,#1e162b 100%); border:1px solid #a855f7; color:#f3e8ff; box-shadow:0 0 16px rgba(168,85,247,.35); }
+.gate-btn-primary:hover { box-shadow:0 0 26px rgba(168,85,247,.55); }
+.gate-btn-gold { background:linear-gradient(180deg,#1d2717 0%,#11170d 100%); border:1px solid #cbb06a; color:#e3c987; }
+.gate-btn-gold:hover { box-shadow:0 0 16px rgba(203,176,106,.4); }
+.gate-btn-ghost { background:transparent; border:1px dashed #3f4f33; color:#9cb389; min-height:38px; font-size:12px; margin-top:10px; }
+.gate-btn-ghost:hover { color:#cfe0c0; border-color:#5d6e52; }
+.gate-input { width:100%; min-height:44px; border-radius:10px; border:1px solid #3f4f33; background:#0d1209; color:#e7efe0; padding:0 14px; font-size:14px; letter-spacing:.1em; }
+.gate-input:focus { outline:none; border-color:#cbb06a; box-shadow:0 0 12px rgba(203,176,106,.3); }
+#gate-code-row { display:flex; gap:8px; margin-top:10px; }
+#gate-code-row.hidden { display:none; }
+.gate-status { font-size:11px; color:#9cb389; min-height:16px; margin-top:8px; }
+.gate-error { font-size:11px; color:#f87171; min-height:16px; margin-top:8px; }
+.gate-foot { font-size:10px; color:#6b7a5c; margin-top:14px; letter-spacing:.04em; }
+body.gate-locked { overflow:hidden; }
+
+/* WELCOME BANNER (Home, shown after gate unlock) */
+.welcome-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border:1px solid #4a4024; border-radius:12px; padding:14px 18px; margin-bottom:12px; background:linear-gradient(120deg,rgba(59,29,94,.35) 0%,rgba(13,18,9,.9) 55%,rgba(29,39,23,.6) 100%); box-shadow:0 0 24px rgba(168,85,247,.15); animation:fadeIn .35s ease; }
+.welcome-banner.hidden { display:none; }
+.wb-greet { font-size:17px; font-weight:800; color:#e3c987; }
+.wb-sub { font-size:11px; color:#9cb389; margin-top:2px; }
+.wb-badge { font-size:10px; font-weight:700; letter-spacing:.14em; color:#9cb389; border:1px solid #3f4f33; border-radius:9999px; padding:5px 12px; background:#0d1209; }

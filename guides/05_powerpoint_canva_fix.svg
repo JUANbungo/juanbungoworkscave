@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <style>
+      .bg { fill: #11100c; }
+      .panel { fill: #1a1812; stroke: #4a4024; stroke-width: 1.5; }
+      .title { font: bold 22px system-ui, sans-serif; fill: #e5c158; }
+      .sub { font: 13px system-ui, sans-serif; fill: #a89f81; }
+      .step-num { font: bold 13px system-ui, sans-serif; fill: #11100c; }
+      .step-title { font: bold 14px system-ui, sans-serif; fill: #fff4d1; }
+      .step-desc { font: 12px system-ui, sans-serif; fill: #c7bfa5; }
+      .badge { fill: #e5c158; }
+      @keyframes slidePop {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      .slide { animation: slidePop 2.8s ease-in-out infinite; }
+    </style>
+  </defs>
+  <rect class="bg" width="800" height="450" rx="14"/>
+  <text x="32" y="42" class="title">POWERPOINT &amp; CANVA — LAG / EXPORT FIX</text>
+  <text x="32" y="64" class="sub">Office &amp; Creative Apps Triage • Juan Bungo's Work Cave</text>
+
+  <rect x="32" y="88" width="350" height="330" rx="10" class="panel"/>
+  <g class="slide">
+    <rect x="82" y="150" width="250" height="150" rx="8" fill="#26231b" stroke="#e5c158" stroke-width="2"/>
+    <rect x="102" y="172" width="120" height="14" rx="3" fill="#e5c158"/>
+    <rect x="102" y="198" width="180" height="8" rx="2" fill="#a89f81"/>
+    <rect x="102" y="214" width="160" height="8" rx="2" fill="#a89f81"/>
+    <rect x="102" y="238" width="90" height="42" rx="4" fill="#3b3214" stroke="#6e5c26"/>
+    <rect x="206" y="238" width="90" height="42" rx="4" fill="#3b3214" stroke="#6e5c26"/>
+  </g>
+  <text x="207" y="346" text-anchor="middle" class="step-title">Export Crisp PDF / PNG (300 DPI)</text>
+  <text x="207" y="368" text-anchor="middle" class="step-desc">Embed fonts &amp; compress large images</text>
+
+  <g transform="translate(405, 88)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">1</text>
+    <text x="54" y="30" class="step-title">PowerPoint Safe Mode</text>
+    <text x="54" y="50" class="step-desc">Run powerpnt /safe to isolate faulty add-ins.</text>
+  </g>
+  <g transform="translate(405, 174)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">2</text>
+    <text x="54" y="30" class="step-title">Embed Fonts &amp; Compress Media</text>
+    <text x="54" y="50" class="step-desc">File → Options → Save → Embed fonts (150 ppi).</text>
+  </g>
+  <g transform="translate(405, 260)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">3</text>
+    <text x="54" y="30" class="step-title">Clear Browser Cache for Canva</text>
+    <text x="54" y="50" class="step-desc">Test Incognito mode &amp; disable ad-blockers.</text>
+  </g>
+  <g transform="translate(405, 346)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">4</text>
+    <text x="54" y="30" class="step-title">Disable/Toggle Hardware Accel</text>
+    <text x="54" y="50" class="step-desc">Prevents rendering glitches &amp; blurry exports.</text>
+  </g>
+</svg>

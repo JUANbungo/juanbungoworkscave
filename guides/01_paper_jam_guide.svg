@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <style>
+      .bg { fill: #11100c; }
+      .panel { fill: #1a1812; stroke: #4a4024; stroke-width: 1.5; }
+      .title { font: bold 22px system-ui, sans-serif; fill: #e5c158; }
+      .sub { font: 13px system-ui, sans-serif; fill: #a89f81; }
+      .step-num { font: bold 13px system-ui, sans-serif; fill: #11100c; }
+      .step-title { font: bold 14px system-ui, sans-serif; fill: #fff4d1; }
+      .step-desc { font: 12px system-ui, sans-serif; fill: #c7bfa5; }
+      .badge { fill: #e5c158; }
+      .printer-body { fill: #26231b; stroke: #6e5c26; stroke-width: 2; }
+      .printer-dark { fill: #14120d; stroke: #4a4024; stroke-width: 1.5; }
+      .paper { fill: #f5f0dc; stroke: #c4b891; stroke-width: 1; }
+      .alert-dot { fill: #e05252; }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+      @keyframes jamPull {
+        0% { transform: translate(0px, 0px); }
+        35% { transform: translate(0px, -18px); }
+        55% { transform: translate(0px, -24px); }
+        80% { transform: translate(0px, -42px); opacity: 1; }
+        100% { transform: translate(0px, -48px); opacity: 0.15; }
+      }
+      @keyframes stepPulse {
+        0%, 100% { stroke: #4a4024; }
+        50% { stroke: #e5c158; }
+      }
+      .led { animation: blink 1s infinite; }
+      .jammed-sheet { animation: jamPull 3.6s ease-in-out infinite; }
+      .hl-1 { animation: stepPulse 4s infinite 0s; }
+      .hl-2 { animation: stepPulse 4s infinite 1s; }
+      .hl-3 { animation: stepPulse 4s infinite 2s; }
+      .hl-4 { animation: stepPulse 4s infinite 3s; }
+    </style>
+  </defs>
+  <rect class="bg" width="800" height="450" rx="14"/>
+  <text x="32" y="42" class="title">PRINTER PAPER JAM — VISUAL FIX GUIDE</text>
+  <text x="32" y="64" class="sub">L1 Troubleshooting Animation • Juan Bungo's Work Cave</text>
+
+  <!-- Illustration Area -->
+  <rect x="32" y="88" width="350" height="330" rx="10" class="panel"/>
+  <!-- Printer back tray -->
+  <rect x="115" y="135" width="184" height="58" rx="4" class="printer-dark"/>
+  <!-- Jammed animated paper -->
+  <g class="jammed-sheet">
+    <rect x="148" y="160" width="118" height="70" rx="2" class="paper"/>
+    <line x1="162" y1="178" x2="250" y2="178" stroke="#998f70" stroke-width="2"/>
+    <line x1="162" y1="190" x2="240" y2="190" stroke="#998f70" stroke-width="2"/>
+    <line x1="162" y1="202" x2="225" y2="202" stroke="#998f70" stroke-width="2"/>
+  </g>
+  <!-- Printer main body -->
+  <rect x="72" y="185" width="270" height="125" rx="10" class="printer-body"/>
+  <rect x="96" y="205" width="222" height="14" rx="4" class="printer-dark"/>
+  <!-- Front output tray -->
+  <rect x="108" y="268" width="198" height="52" rx="4" class="printer-dark"/>
+  <!-- Status LED -->
+  <circle cx="315" cy="238" r="7" class="alert-dot led"/>
+  <text x="207" y="362" text-anchor="middle" class="step-title" fill="#e5c158">Pull steadily with both hands</text>
+  <text x="207" y="382" text-anchor="middle" class="step-desc">Avoid tearing paper inside rollers</text>
+
+  <!-- Step Cards -->
+  <g transform="translate(405, 88)">
+    <rect width="363" height="72" rx="8" class="panel hl-1"/>
+    <circle cx="28" cy="36" r="14" class="badge"/>
+    <text x="28" y="41" text-anchor="middle" class="step-num">1</text>
+    <text x="54" y="30" class="step-title">Power Off &amp; Unplug Printer</text>
+    <text x="54" y="50" class="step-desc">Prevents roller injury &amp; resets jam sensors.</text>
+  </g>
+
+  <g transform="translate(405, 174)">
+    <rect width="363" height="72" rx="8" class="panel hl-2"/>
+    <circle cx="28" cy="36" r="14" class="badge"/>
+    <text x="28" y="41" text-anchor="middle" class="step-num">2</text>
+    <text x="54" y="30" class="step-title">Open Input / Rear Access Door</text>
+    <text x="54" y="50" class="step-desc">Check rear duplexer &amp; front toner bay.</text>
+  </g>
+
+  <g transform="translate(405, 260)">
+    <rect width="363" height="72" rx="8" class="panel hl-3"/>
+    <circle cx="28" cy="36" r="14" class="badge"/>
+    <text x="28" y="41" text-anchor="middle" class="step-num">3</text>
+    <text x="54" y="30" class="step-title">Pull Paper Slowly &amp; Straight</text>
+    <text x="54" y="50" class="step-desc">Use both hands; follow the paper path direction.</text>
+  </g>
+
+  <g transform="translate(405, 346)">
+    <rect width="363" height="72" rx="8" class="panel hl-4"/>
+    <circle cx="28" cy="36" r="14" class="badge"/>
+    <text x="28" y="41" text-anchor="middle" class="step-num">4</text>
+    <text x="54" y="30" class="step-title">Clear Queue &amp; Test Print</text>
+    <text x="54" y="50" class="step-desc">Restart Print Spooler &amp; run a single test page.</text>
+  </g>
+</svg>

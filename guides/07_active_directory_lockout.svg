@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <style>
+      .bg { fill: #11100c; }
+      .panel { fill: #1a1812; stroke: #4a4024; stroke-width: 1.5; }
+      .title { font: bold 22px system-ui, sans-serif; fill: #e5c158; }
+      .sub { font: 13px system-ui, sans-serif; fill: #a89f81; }
+      .step-num { font: bold 13px system-ui, sans-serif; fill: #11100c; }
+      .step-title { font: bold 14px system-ui, sans-serif; fill: #fff4d1; }
+      .step-desc { font: 12px system-ui, sans-serif; fill: #c7bfa5; }
+      .badge { fill: #e5c158; }
+      @keyframes lockPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.06); }
+      }
+      @keyframes keyUnlock {
+        0%, 40% { fill: #e05252; }
+        60%, 100% { fill: #6ee7b7; }
+      }
+      .lock-group { transform-origin: 207px 215px; animation: lockPulse 2.4s ease-in-out infinite; }
+      .status-ring { animation: keyUnlock 3.2s infinite; }
+    </style>
+  </defs>
+  <rect class="bg" width="800" height="450" rx="14"/>
+  <text x="32" y="42" class="title">ACTIVE DIRECTORY — LOCKOUT &amp; GPO FIX</text>
+  <text x="32" y="64" class="sub">L1/L2 IAM Troubleshooting • Juan Bungo's Work Cave</text>
+
+  <!-- Illustration Area -->
+  <rect x="32" y="88" width="350" height="330" rx="10" class="panel"/>
+  <g class="lock-group">
+    <path d="M177 205 L177 175 C177 152 237 152 237 175 L237 205" fill="none" stroke="#e5c158" stroke-width="10" stroke-linecap="round"/>
+    <rect x="155" y="200" width="104" height="82" rx="10" fill="#26231b" stroke="#e5c158" stroke-width="3"/>
+    <circle cx="207" cy="236" r="10" class="status-ring"/>
+    <rect x="203" y="242" width="8" height="20" rx="2" fill="#e5c158"/>
+  </g>
+  <rect x="82" y="308" width="250" height="58" rx="6" fill="#0b0a07" stroke="#4a4024"/>
+  <text x="207" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#e5c158">Event ID: 4740 (Lockout)</text>
+  <text x="207" y="352" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#6ee7b7">dsa.msc • gpupdate /force</text>
+
+  <!-- Step Cards -->
+  <g transform="translate(405, 88)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">1</text>
+    <text x="54" y="30" class="step-title">Verify Identity &amp; Unlock in AD</text>
+    <text x="54" y="50" class="step-desc">Open dsa.msc → Account → Unlock account.</text>
+  </g>
+  <g transform="translate(405, 174)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">2</text>
+    <text x="54" y="30" class="step-title">Clear Cached Credentials</text>
+    <text x="54" y="50" class="step-desc">Windows Credential Manager + sign out mobile apps.</text>
+  </g>
+  <g transform="translate(405, 260)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">3</text>
+    <text x="54" y="30" class="step-title">Trace Event ID 4740 on PDC</text>
+    <text x="54" y="50" class="step-desc">Find exact PC or device causing repeat lockouts.</text>
+  </g>
+  <g transform="translate(405, 346)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">4</text>
+    <text x="54" y="30" class="step-title">Fix Trust / Group Policy</text>
+    <text x="54" y="50" class="step-desc">Run gpupdate /force or Test-ComputerSecureChannel.</text>
+  </g>
+</svg>

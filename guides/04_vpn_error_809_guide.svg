@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <style>
+      .bg { fill: #11100c; }
+      .panel { fill: #1a1812; stroke: #4a4024; stroke-width: 1.5; }
+      .title { font: bold 22px system-ui, sans-serif; fill: #e5c158; }
+      .sub { font: 13px system-ui, sans-serif; fill: #a89f81; }
+      .step-num { font: bold 13px system-ui, sans-serif; fill: #11100c; }
+      .step-title { font: bold 14px system-ui, sans-serif; fill: #fff4d1; }
+      .step-desc { font: 12px system-ui, sans-serif; fill: #c7bfa5; }
+      .badge { fill: #e5c158; }
+      @keyframes packetMove {
+        0% { transform: translateX(0px); opacity: 0; }
+        20% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { transform: translateX(170px); opacity: 0; }
+      }
+      .packet { animation: packetMove 2.2s linear infinite; }
+    </style>
+  </defs>
+  <rect class="bg" width="800" height="450" rx="14"/>
+  <text x="32" y="42" class="title">VPN ERROR 809 / TIMEOUT — FIX GUIDE</text>
+  <text x="32" y="64" class="sub">Remote Access Triage • Juan Bungo's Work Cave</text>
+
+  <rect x="32" y="88" width="350" height="330" rx="10" class="panel"/>
+  <!-- Client Node -->
+  <rect x="64" y="210" width="68" height="58" rx="8" fill="#26231b" stroke="#e5c158" stroke-width="2"/>
+  <text x="98" y="244" text-anchor="middle" class="step-title">PC</text>
+  <!-- Tunnel Line -->
+  <line x1="132" y1="239" x2="292" y2="239" stroke="#4a4024" stroke-width="4" stroke-dasharray="8 6"/>
+  <circle cx="136" cy="239" r="7" fill="#6ee7b7" class="packet"/>
+  <!-- Lock icon center -->
+  <rect x="195" y="196" width="34" height="26" rx="4" fill="#2e2816" stroke="#e5c158" stroke-width="2"/>
+  <text x="212" y="185" text-anchor="middle" class="step-desc" fill="#e5c158">UDP 500 / 4500</text>
+  <!-- VPN Server Node -->
+  <rect x="292" y="210" width="68" height="58" rx="8" fill="#26231b" stroke="#6ee7b7" stroke-width="2"/>
+  <text x="326" y="244" text-anchor="middle" class="step-title">VPN</text>
+  <text x="207" y="330" text-anchor="middle" class="step-desc">Encrypted Tunnel Handshake</text>
+
+  <g transform="translate(405, 88)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">1</text>
+    <text x="54" y="30" class="step-title">Verify Time Sync &amp; MFA</text>
+    <text x="54" y="50" class="step-desc">Clock skew breaks VPN certs &amp; 2FA tokens.</text>
+  </g>
+  <g transform="translate(405, 174)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">2</text>
+    <text x="54" y="30" class="step-title">Test on Mobile Hotspot</text>
+    <text x="54" y="50" class="step-desc">Confirms if home ISP/router blocks UDP 500/4500.</text>
+  </g>
+  <g transform="translate(405, 260)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">3</text>
+    <text x="54" y="30" class="step-title">Check Firewall &amp; WAN Miniport</text>
+    <text x="54" y="50" class="step-desc">Allow VPN app; reinstall TAP/Miniport driver.</text>
+  </g>
+  <g transform="translate(405, 346)">
+    <rect width="363" height="72" rx="8" class="panel"/>
+    <circle cx="28" cy="36" r="14" class="badge"/><text x="28" y="41" text-anchor="middle" class="step-num">4</text>
+    <text x="54" y="30" class="step-title">L3 Escalation if Error Persists</text>
+    <text x="54" y="50" class="step-desc">Send timestamp + username for RADIUS/NPS logs.</text>
+  </g>
+</svg>

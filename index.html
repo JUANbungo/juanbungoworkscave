@@ -1,416 +1,794 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Juan Bungo's Workscave v12 — 3D Quantum Hologram Suite</title>
-  <link rel="stylesheet" href="styles.css?v=12" />
-  <script>
-    // Clear any stale legacy GitHub Pages Service Worker cache so live site always matches v12
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
-    }
-    if ('caches' in window) {
-      caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
-    }
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; connect-src https://api.mistral.ai; img-src 'self' data:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link id="favicon" rel="icon" type="image/svg+xml" href="./icons/icon-crest.svg">
+<link rel="alternate icon" type="image/png" href="./icons/icon-crest.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#10150d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="canonical" href="https://juanbungo.github.io/juanbungoworkscave/">
+<meta property="og:title" content="Juan Bungo’s Work Cave">
+<meta property="og:url" content="https://juanbungo.github.io/juanbungoworkscave/">
+<meta property="og:type" content="website">
+<meta property="og:description" content="L1 &amp; L2 Service Desk Triage • SLA &amp; Client Response Workspace">
+<title>Juan Bungo’s Work Cave — L1 &amp; L2 Service Desk Workspace</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="./style.css">
+
 </head>
-<body>
-  <!-- QUANTUM BIOMETRIC LOCK SCREEN (v11 MODERN HOLOGRAPHIC HUD) -->
-  <div id="lock-screen">
-    <div id="lock-city-host" class="lock-city-host" aria-hidden="true"></div>
-    <div class="lock-vignette" aria-hidden="true"></div>
-    <div class="lock-ambient-glow"></div>
-    <div class="lock-card">
-      <i class="hud-corner hud-c-tl" aria-hidden="true"></i>
-      <i class="hud-corner hud-c-tr" aria-hidden="true"></i>
-      <i class="hud-corner hud-c-bl" aria-hidden="true"></i>
-      <i class="hud-corner hud-c-br" aria-hidden="true"></i>
+<body class="text-slate-200 min-h-screen">
 
-      <div class="lock-sys-bar">
-        <span class="lock-sys-pill"><span class="dot-live"></span> QUANTUM LINK // SECURE</span>
-        <span class="lock-sys-code">NODE: BATAAN-L1/L2</span>
+<div id="matrix-layer" aria-hidden="true">
+  <img class="matrix-fallback" src="./backgrounds/purple-matrix-bg-1920x1080.png" alt="" onerror="window.warnAssets&&warnAssets()">
+  <img class="matrix-anim" src="./backgrounds/purple-matrix-animated.svg" alt="" onerror="this.style.display='none'">
+</div>
+
+<!-- ============ ACCESS GATE (LOADING -> BIOMETRICS / ACCESS CODE) ============ -->
+<div id="lock-screen">
+  <div id="lock-city-host" class="lock-city-host" aria-hidden="true"></div>
+  <div class="lock-vignette" aria-hidden="true"></div>
+  <div class="lock-ambient-glow"></div>
+  <div class="lock-card">
+    <i class="hud-corner hud-c-tl" aria-hidden="true"></i>
+    <i class="hud-corner hud-c-tr" aria-hidden="true"></i>
+    <i class="hud-corner hud-c-bl" aria-hidden="true"></i>
+    <i class="hud-corner hud-c-br" aria-hidden="true"></i>
+
+    <div class="lock-sys-bar">
+      <span class="lock-sys-pill"><span class="dot-live"></span> QUANTUM LINK // SECURE</span>
+      <span class="lock-sys-code">NODE: BATAAN-L1/L2</span>
+    </div>
+
+    <div class="lock-emblem-wrap">
+      <div class="lock-emblem-ring"></div>
+      <img src="./assets/holograms/icon-workscave-logo.svg" alt="Workscave Emblem" class="lock-logo">
+    </div>
+    <div class="brand-tag">L1 / L2 Operations Command Center</div>
+    <h1 class="lock-title">JUAN BUNGO'S WORKSCAVE</h1>
+    <p class="lock-sub">Touch &amp; hold biometric scanner or enter passcode</p>
+
+    <div class="bio-wrapper">
+      <div class="bio-arc-outer"></div>
+      <div class="bio-ring"></div>
+      <div class="bio-ring-2"></div>
+      <div class="bio-pad" id="bio-pad" role="button" tabindex="0" aria-label="Touch and hold fingerprint scanner">
+        <div class="bio-holo-grid"></div>
+        <div class="scan-bar"></div>
+        <svg class="bio-fp-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 11a4 4 0 0 0-4 4c0 1.5.5 3 1.5 4.5M12 11a4 4 0 0 1 4 4c0 1-.2 2-.6 3"/>
+          <path d="M12 7a8 8 0 0 0-8 8c0 1.2.2 2.4.6 3.5M12 7a8 8 0 0 1 8 8c0 .8-.1 1.6-.3 2.4"/>
+          <path d="M12 3a12 12 0 0 0-9.5 4.7M12 3a12 12 0 0 1 9.5 4.7"/>
+          <path d="M12 15v5"/>
+        </svg>
+        <span class="bio-pct" id="bio-pct">0%</span>
       </div>
+    </div>
 
-      <div class="lock-emblem-wrap">
-        <div class="lock-emblem-ring"></div>
-        <img src="assets/holograms/icon-workscave-logo.svg" alt="Workscave Emblem" class="lock-logo" />
+    <div class="status-line" id="status-line">Hold biometric pad to initialize 3D matrix</div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="divider">Or Enter Passcode</div>
+    <div class="pass-row">
+      <input type="password" id="passcode-input" placeholder="Enter passcode..." autocomplete="off">
+      <button class="btn" id="unlock-btn">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 1. EUROPEAN OPERATIONS HEADER & SLA CLOCKS ============ -->
+<header class="fixed top-0 left-0 right-0 z-[998] border-b border-edge bg-panel2/95 backdrop-blur py-2">
+  <div class="w-full max-w-[1200px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-2 justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center" title="Toggle navigation">☰</button>
+      <img id="logo-img" class="w-7 h-7 rounded-lg border border-purple-500/40 glow" alt="Juan Bungo’s Work Cave logo">
+      <div>
+        <h1 class="text-sm font-bold tracking-wide">JUAN BUNGO’S WORK CAVE</h1>
+        <p class="text-[11px] text-slate-400">L1 &amp; L2 Service Desk Triage &bull; SLA &amp; Client Response Workspace</p>
       </div>
-      <div class="brand-tag">L1 / L2 Operations Command Center</div>
-      <h1 class="lock-title">JUAN BUNGO'S WORKSCAVE</h1>
-      <p class="lock-sub">Touch &amp; hold biometric scanner or enter passcode</p>
+    </div>
+    <nav class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Main navigation">
+      <a href="./" class="pill rounded-lg px-3 py-1.5">Home</a>
+      <button onclick="toggleContact(true)" class="pill rounded-lg px-3 py-1.5">Contact Us</button>
+      <button onclick="toggleAbout(true)" class="pill rounded-lg px-3 py-1.5">About Project</button>
+      <button id="top-pin" onclick="toggleTopPin()" class="pill rounded-lg px-2 py-1.5" title="Pin header visible">📌</button>
+    </nav>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">GMT/BST London</span> <span id="clock-london" class="font-mono text-sky-300">--:--:--</span></div>
+      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">CET/CEST Berlin/Paris</span> <span id="clock-cet" class="font-mono text-sky-300">--:--:--</span></div>
+      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">PHT Manila</span> <span id="clock-manila" class="font-mono text-sky-300">--:--:--</span></div>
+      <div id="eu-hours-badge" class="rounded-lg px-3 py-1.5 font-semibold border border-edge bg-panel">…</div>
+    </div>
+  </div>
+</header>
 
-      <div class="bio-wrapper">
-        <div class="bio-arc-outer"></div>
-        <div class="bio-ring"></div>
-        <div class="bio-ring-2"></div>
-        <div class="bio-pad" id="bio-pad" role="button" tabindex="0" aria-label="Touch and hold fingerprint scanner">
-          <div class="bio-holo-grid"></div>
-          <div class="scan-bar"></div>
-          <svg class="bio-fp-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 11a4 4 0 0 0-4 4c0 1.5.5 3 1.5 4.5M12 11a4 4 0 0 1 4 4c0 1-.2 2-.6 3"/>
-            <path d="M12 7a8 8 0 0 0-8 8c0 1.2.2 2.4.6 3.5M12 7a8 8 0 0 1 8 8c0 .8-.1 1.6-.3 2.4"/>
-            <path d="M12 3a12 12 0 0 0-9.5 4.7M12 3a12 12 0 0 1 9.5 4.7"/>
-            <path d="M12 15v5"/>
-          </svg>
-          <span class="bio-pct" id="bio-pct">0%</span>
+<div id="demo-strip" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] card rounded-lg px-4 py-2 text-[11px] flex items-center gap-3" style="max-width:92vw">
+  <span><span class="text-[#e3c987] font-bold">LIVE DEMO MODE</span> • Pre-loaded with a sample Sev 2 VPN ticket. Edit the text or click any preset to test live triage.</span>
+  <button onclick="startBlankTicket()" class="pill rounded px-2 py-1">Clear / Start Blank Ticket</button>
+  <button onclick="dismissDemoStrip()" class="pill rounded px-2 py-1" aria-label="Dismiss">&times;</button>
+</div>
+
+<!-- ============ SIDEBAR NAVIGATION ============ -->
+<div id="sidebar-ov" class="hidden fixed inset-0 bg-black/60 z-30 xl:hidden" onclick="toggleSidebar()"></div>
+<aside id="sidebar" class="fixed left-0 top-0 h-full z-30 border-r border-edge overflow-y-auto">
+  <div class="p-3 pt-[72px] space-y-4">
+    <div class="flex items-center gap-2.5 px-1">
+      <span class="relative avatar-wrap avatar-click w-11 h-11" onclick="openAvatarZoom(event)" title="Click to enlarge avatar">
+        <span class="agent-svg block w-11 h-11 rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
+        <img class="agent-img hidden w-11 h-11 rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="">
+        <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+      </span>
+      <div class="leading-tight">
+        <div class="text-xs font-bold text-slate-200">Agent Bungo</div>
+        <div class="text-[10px] text-slate-400">Admin &middot; L1/L2 Lead</div>
+      </div>
+    </div>
+    <div class="space-y-1 sb-wide">
+      <label class="sb-link preset-btn w-full text-left cursor-pointer">&#128247; Upload / Set Reference Avatar
+        <input id="avatar-file" type="file" accept="image/*" class="hidden">
+      </label>
+      <button onclick="useSvgAvatar()" class="sb-link preset-btn w-full text-left">&#9998; Use SVG avatar</button>
+      <button onclick="restorePortrait()" class="sb-link preset-btn w-full text-left">&#8634; Default portrait</button>
+    </div>
+    <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
+    <nav class="space-y-1">
+      <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="text-[#e3c987] font-mono">00</span><span class="sb-label">Home &amp; Updates</span></a>
+      <a class="sb-link sidebar-link" data-target="view-holograms" href="#view-holograms"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">3D OS City</span></a>
+      <a class="sb-link sidebar-link" data-target="view-tools" href="#view-tools"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Tools Hologram</span></a>
+      <button id="lock-btn" class="sb-link preset-btn w-full text-left" title="Lock the workspace">&#128274; Lock Workspace</button>
+      <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
+      <a class="sb-link sidebar-link" data-sec="solution-card" data-target="agent" href="#agent"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Agent — L1 &amp; Plan B</span></a>
+      <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-email" data-target="responder" href="#responder"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">ITSM Work Notes</span></a>
+      <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Visual Guides Library</span></a>
+    </nav>
+    <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
+    <div class="space-y-1 sb-wide">
+      <button onclick="loadPreset('vpn809')" class="sb-link preset-btn w-full text-left">VPN Error 809 (Sev 2)</button>
+      <button onclick="loadPreset('mfa')" class="sb-link preset-btn w-full text-left">MFA Phone Replacement (Sev 3)</button>
+      <button onclick="loadPreset('outlook')" class="sb-link preset-btn w-full text-left">Outlook Sync Hang (Sev 3)</button>
+      <button onclick="loadPreset('bsod')" class="sb-link preset-btn w-full text-left">BSOD Crash (Sev 2)</button>
+    </div>
+    <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Shift Status</div>
+    <div class="sb-wide space-y-1.5 text-xs">
+      <div id="sb-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</div>
+      <button onclick="toggleDrawer(true)" class="sb-link w-full text-left"><img src="./icons/icon-ticket-queue.svg" class="ic">Active Tickets: <span id="sb-tickets" class="text-[#e3c987] font-bold">0</span></button>
+      <div class="pill rounded-lg px-3 py-1.5 text-slate-400">Engine: <span id="hero-engine" class="text-slate-300">offline</span></div>
+    </div>
+  </div>
+</aside>
+
+<!-- AI / API bar -->
+<div class="w-full max-w-[1200px] mx-auto px-4 md:px-8 pt-3 flex flex-wrap items-center gap-2 text-xs">
+  <span class="text-slate-400">Engine:</span>
+  <span id="engine-status" class="pill rounded-lg px-3 py-1.5 text-amber-300">Smart Offline Engine (no API key)</span>
+  <button onclick="toggleMatrix()" class="pill rounded-lg px-3 py-1.5"><img src="./icons/icon-matrix-rain.svg" class="ic"> Matrix Rain: <span id="matrix-state">ON</span></button>
+  <button onclick="openApiModal()" class="pill rounded-lg px-3 py-1.5 hover:border-sky-500"><img src="./icons/icon-settings-gear.svg" class="ic"> Mistral API Key</button>
+  <button onclick="toggleDrawer()" class="btn-gold rounded-lg px-3 py-1.5 ml-auto"><img src="./icons/icon-ticket-queue.svg" class="ic"> Active Tickets &amp; SLA Hold Tracker (<span id="ticket-count">0</span>)</button>
+</div>
+
+<main class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+  <div id="home" class="page-section active-page xl:col-span-12">
+    <div id="welcome-banner" class="welcome-banner hidden">
+      <div class="wb-left">
+        <div id="welcome-greet" class="wb-greet">Welcome back</div>
+        <div id="welcome-sub" class="wb-sub"></div>
+      </div>
+      <div id="welcome-badge" class="wb-badge"></div>
+    </div>
+    <section class="card rounded-xl p-5">
+      <div class="flex flex-wrap items-center gap-2 mb-1">
+        <h2 class="font-bold text-sm text-sky-300">HOME &amp; UPDATE LOG</h2>
+        <span class="pill rounded px-2 py-0.5 text-[11px] font-bold" style="color:#e5c158;border:1px solid #4a4024">BUILD v1.7 &middot; Dec 17, 2026</span>
+        <span class="ml-auto text-[11px] text-slate-500">juanbungo.github.io/juanbungoworkscave</span>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">L1 &amp; L2 Service Desk Triage workspace. Every update and patch shipped to this app, newest first — use the sidebar to jump to any tool.</p>
+      <div id="changelog" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <div id="analyzer" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <!-- 2. PROBLEM ANALYZER -->
+    <div id="sec-analyzer" class="card rounded-xl p-5">
+      <div id="queue-strip" class="flex flex-wrap items-center gap-1.5 text-[11px] mb-3"></div>
+      <h2 class="font-bold text-sm mb-3 text-sky-300">1 · CLIENT PROBLEM ANALYZER &amp; TROUBLESHOOTING ENGINE</h2>
+      <textarea id="problem-input" rows="4" class="w-full rounded-lg p-3 text-sm" placeholder="Paste the client's raw issue description here, e.g. 'Since this morning I cannot connect to the VPN from my Windows laptop, error 809. I have a board meeting at 14:00 CET.'"></textarea>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Severity (European SLA rules)</label>
+          <select id="sev-select" class="w-full rounded-lg p-2 text-sm">
+            <option value="1">Sev 1 — Critical / Outage · 15-min response / 1-h updates</option>
+            <option value="2">Sev 2 — High / Major Degradation · 30-min response / 2-h updates</option>
+            <option value="3" selected>Sev 3 — Normal / Single User · 2-h response / 4-h updates</option>
+            <option value="4">Sev 4 — Low / Service Request · 4-h response / Next business day</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Platform / Category</label>
+          <select id="platform-select" class="w-full rounded-lg p-2 text-sm">
+            <option value="auto" selected>Auto-Detect (Smart Triage)</option>
+            <option value="windows">Windows OS &amp; Endpoints</option>
+            <option value="mobile">Mobile (iOS / Android / MDM)</option>
+            <option value="identity">Identity, MFA &amp; Access</option>
+            <option value="vpn">VPN &amp; Network</option>
+            <option value="m365">M365, Outlook &amp; Teams</option>
+            <option value="hardware">Printers &amp; Hardware</option>
+            <option value="security">Security &amp; BitLocker</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 mt-3">
+        <button onclick="analyzeProblem()" class="btn-blood rounded-lg px-4 py-2 text-sm"><img src="./icons/icon-analyze-bolt.svg" class="ic"> Analyze &amp; Solve Problem</button>
+        <label class="flex items-center gap-1.5 text-xs text-slate-400"><input id="sound-toggle" type="checkbox" class="sr-only peer"> <span class="tskin"></span> Alert sound when SLA &lt;10 min</label>
+        <span id="sev-badge" class="hidden ml-auto"></span>
+      </div>
+      <div id="sla-timer-box" class="hidden mt-3 rounded-lg p-3 border border-edge bg-panel2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400">SLA Follow-Up Countdown</span>
+          <span id="sla-countdown" class="font-mono text-lg font-bold text-emerald-300">--:--:--</span>
+          <span id="sla-meta" class="text-slate-500"></span>
+          <button onclick="resetSlaTimer()" class="pill rounded px-2 py-1 ml-auto hover:border-sky-500"><img src="./icons/icon-sla-timer.svg" class="ic">Restart timer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENT PITCH SCRIPT (REMOTE INTERVIEWS & DISCOVERY CALLS) -->
+    <div class="card rounded-xl p-5">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <h2 class="font-bold text-sm text-sky-300">CLIENT PITCH SCRIPT (Remote Interviews &amp; Discovery Calls)</h2>
+        <button onclick="generatePitch()" class="ml-auto btn-blood rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-pitch-mic.svg" class="ic"> Generate Script</button>
+        <button onclick="copyPitch()" class="pill rounded-lg px-3 py-1.5 text-xs hover:border-sky-500">📋 Copy Script</button>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-2">Word-for-word script for live calls: opening, identity verification, discovery questions, remote-session pitch (uses the dropdown tool), SLA expectations and closing — tailored to the active ticket.</p>
+      <textarea id="pitch-output" readonly rows="16" class="w-full rounded-lg p-2 text-sm font-mono" placeholder="Click Generate Script — it uses the current ticket, severity and remote tool."></textarea>
+    </div>
+  </div>
+  </div>
+
+  <div id="view-holograms" class="page-section xl:col-span-12">
+    <header class="view-head">
+      <div>
+        <h1>Workscave // 3D Hologram Structure City</h1>
+        <p class="lead">8 custom architectural 3D tower styles &mdash; drag freely in 360&deg;, scroll to zoom, and click any glowing building to open its full command window.</p>
+      </div>
+      <span class="head-status">12 CUSTOM 3D STRUCTURES // 8 PNG RENDERS BUNDLED</span>
+    </header>
+
+    <div class="holo-viewport-wrap" id="city-viewport-wrap">
+      <div id="holo-city-host" class="holo-canvas-host"></div>
+      <div id="holo-city-labels" class="holo-labels-layer"></div>
+
+      <div class="holo-hud-top">
+        <div class="hud-left-badges">
+          <span class="hud-badge" id="city-renderer-badge">QUANTUM 3D METROPOLIS // 8 ARCHITECTURES</span>
+          <span class="ai-speak-badge">&#9679; AI VOICE EXPLAINING...</span>
+        </div>
+        <div class="hud-controls">
+          <button class="hud-btn" id="holo-tilt-up" title="Rotate Up">&#9650;</button>
+          <button class="hud-btn" id="holo-tilt-down" title="Rotate Down">&#9660;</button>
+          <button class="hud-btn" id="holo-rot-left" title="Rotate Left">&#9664;</button>
+          <button class="hud-btn" id="holo-rot-right" title="Rotate Right">&#9654;</button>
+          <button class="hud-btn" id="holo-zoom-in" title="Zoom In">+</button>
+          <button class="hud-btn" id="holo-zoom-out" title="Zoom Out">&minus;</button>
+          <button class="hud-btn" id="holo-girl-btn">Avatar: Cyber Girl</button>
+          <button class="hud-btn" id="holo-glitch-btn">Glitch: AUTO</button>
+          <button class="hud-btn" id="holo-orbit-btn">Orbit: ON</button>
+          <button class="hud-btn" id="city-fullscreen-btn" title="Toggle Fullscreen 3D View">&#x26F6; Fullscreen</button>
+          <button class="hud-btn" id="holo-reset-btn">Reset</button>
         </div>
       </div>
 
-      <div class="status-line" id="status-line">Hold biometric pad to initialize 3D matrix</div>
-      <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="holo-hud-bottom">
+        <div class="quick-chips" id="holo-node-chips"></div>
+      </div>
 
-      <div class="divider">Or Enter Passcode</div>
-      <div class="pass-row">
-        <input type="password" id="passcode-input" placeholder="Enter passcode..." autocomplete="off" />
-        <button class="btn" id="unlock-btn">Enter</button>
+      <div class="live-metrics-widget">
+        <div class="lmw-head">
+          <span>TICKET METRICS</span>
+          <span class="lmw-ok"><span class="dot-live"></span> SYS: OK</span>
+        </div>
+        <canvas id="live-telemetry-canvas" width="194" height="38"></canvas>
       </div>
     </div>
   </div>
 
-  <!-- MAIN QUANTUM WORKSCAVE SHELL -->
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <img src="assets/holograms/icon-workscave-logo.svg" alt="Logo" width="28" height="28" />
-        <span>Workscave</span>
-        <span class="brand-ver">v12 PRO</span>
+  <div id="view-tools" class="page-section xl:col-span-12">
+    <header class="view-head">
+      <div>
+        <h1>Workscave // 3D Hologram Programs &amp; IT Tools Hub</h1>
+        <p class="lead">Drag freely in 360&deg; around the animated avatar and click any orbiting 3D tool model to open its full command window.</p>
       </div>
+      <span class="head-status">PHONE PROJECTION LINKED // 8 ANIMATED 3D MODELS</span>
+    </header>
 
-      <button class="nav-btn active" data-target="view-holograms">
-        <span>3D OS City</span>
-        <span class="nav-wave"><i></i><i></i><i></i><i></i><i></i></span>
-      </button>
-      <button class="nav-btn" data-target="view-tools">
-        <span>Tools Hologram</span>
-        <span class="nav-stat">8 MODELS</span>
-      </button>
-      <button class="nav-btn" data-target="view-analyzer">
-        <span>Analyzer</span>
-        <span class="nav-stat">L1 / L2</span>
-      </button>
-      <button class="nav-btn" data-target="view-learnings">
-        <span>OS Matrix</span>
-        <span class="nav-stat">12 NODES</span>
-      </button>
-      <button class="nav-btn" id="sound-toggle">
-        <span>SFX: ON</span>
-        <span class="nav-wave"><i></i><i></i><i></i></span>
-      </button>
-      <button class="nav-btn" id="voice-toggle-btn">
-        <span>AI Voice: ON</span>
-        <span class="nav-stat">FEMALE</span>
-      </button>
-      <button class="nav-btn" id="voice-replay-btn">
-        <span>Replay Voice</span>
-        <span class="nav-stat">▶</span>
-      </button>
-      <button class="nav-btn" id="lock-btn">
-        <span>Lock</span>
-        <span class="nav-stat">SEC</span>
-      </button>
+    <div class="holo-viewport-wrap" id="tools-viewport-wrap">
+      <div id="tools-holo-host" class="holo-canvas-host"></div>
+      <div id="tools-holo-labels" class="holo-labels-layer"></div>
 
-      <div class="sidebar-footer">
-        <div class="engine-pill" id="engine-status-pill">
-          <span class="dot-live"></span>
-          <span id="engine-mode-text">WEBGL 3D QUANTUM: LIVE</span>
+      <div class="holo-hud-top">
+        <div class="hud-left-badges">
+          <span class="hud-badge">VOLUMETRIC AVATAR // 3D ANIMATED TOOL PODS</span>
+          <span class="ai-speak-badge">&#9679; AI VOICE EXPLAINING...</span>
         </div>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <!-- 1. TRUE 3D ISOMETRIC 360° QUANTUM HOLOGRAM METROPOLIS -->
-      <section id="view-holograms" class="view active">
-        <header class="view-head">
-          <div>
-            <h1>Workscave // 3D Hologram Structure City</h1>
-            <p class="lead">8 custom architectural 3D tower styles — drag freely in 360°, scroll to zoom, and click any glowing building to open its full command window.</p>
-          </div>
-          <span class="head-status">12 CUSTOM 3D STRUCTURES // 8 PNG RENDERS BUNDLED</span>
-        </header>
-
-        <div class="holo-viewport-wrap" id="city-viewport-wrap">
-          <div id="holo-city-host" class="holo-canvas-host"></div>
-          <div id="holo-city-labels" class="holo-labels-layer"></div>
-
-          <div class="holo-hud-top">
-            <div class="hud-left-badges">
-              <span class="hud-badge" id="city-renderer-badge">QUANTUM 3D METROPOLIS // 8 ARCHITECTURES</span>
-              <span class="ai-speak-badge">● AI VOICE EXPLAINING...</span>
-            </div>
-            <div class="hud-controls">
-              <button class="hud-btn" id="holo-tilt-up" title="Rotate Up">▲</button>
-              <button class="hud-btn" id="holo-tilt-down" title="Rotate Down">▼</button>
-              <button class="hud-btn" id="holo-rot-left" title="Rotate Left">◀</button>
-              <button class="hud-btn" id="holo-rot-right" title="Rotate Right">▶</button>
-              <button class="hud-btn" id="holo-zoom-in" title="Zoom In">+</button>
-              <button class="hud-btn" id="holo-zoom-out" title="Zoom Out">−</button>
-              <button class="hud-btn" id="holo-girl-btn">Avatar: Cyber Girl</button>
-              <button class="hud-btn" id="holo-glitch-btn">Glitch: AUTO</button>
-              <button class="hud-btn" id="holo-orbit-btn">Orbit: ON</button>
-              <button class="hud-btn" id="city-fullscreen-btn" title="Toggle Fullscreen 3D View">⛶ Fullscreen</button>
-              <button class="hud-btn" id="holo-reset-btn">Reset</button>
-            </div>
-          </div>
-
-          <div class="holo-hud-bottom">
-            <div class="quick-chips" id="holo-node-chips"></div>
-          </div>
-
-          <!-- Live Animated Mini Telemetry Widget -->
-          <div class="live-metrics-widget">
-            <div class="lmw-head">
-              <span>TICKET METRICS</span>
-              <span class="lmw-ok"><span class="dot-live"></span> SYS: OK</span>
-            </div>
-            <canvas id="live-telemetry-canvas" width="194" height="38"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. 3D HOLOGRAM GIRL HOLDING PHONE — 8 ANIMATED 3D TOOL MODELS -->
-      <section id="view-tools" class="view">
-        <header class="view-head">
-          <div>
-            <h1>Workscave // 3D Hologram Programs &amp; IT Tools Hub</h1>
-            <p class="lead">Drag freely in 360° around the animated avatar and click any orbiting 3D tool model to open its full command window.</p>
-          </div>
-          <span class="head-status">PHONE PROJECTION LINKED // 8 ANIMATED 3D MODELS</span>
-        </header>
-
-        <div class="holo-viewport-wrap" id="tools-viewport-wrap">
-          <div id="tools-holo-host" class="holo-canvas-host"></div>
-          <div id="tools-holo-labels" class="holo-labels-layer"></div>
-
-          <div class="holo-hud-top">
-            <div class="hud-left-badges">
-              <span class="hud-badge">VOLUMETRIC AVATAR // 3D ANIMATED TOOL PODS</span>
-              <span class="ai-speak-badge">● AI VOICE EXPLAINING...</span>
-            </div>
-            <div class="hud-controls">
-              <button class="hud-btn" id="tools-tilt-up" title="Rotate Up">▲</button>
-              <button class="hud-btn" id="tools-tilt-down" title="Rotate Down">▼</button>
-              <button class="hud-btn" id="tools-rot-left" title="Rotate Left">◀</button>
-              <button class="hud-btn" id="tools-rot-right" title="Rotate Right">▶</button>
-              <button class="hud-btn" id="tools-zoom-in" title="Zoom In">+</button>
-              <button class="hud-btn" id="tools-zoom-out" title="Zoom Out">−</button>
-              <button class="hud-btn" id="tools-style-btn">Avatar: Cyber Girl</button>
-              <button class="hud-btn" id="tools-orbit-btn">Orbit: ON</button>
-              <button class="hud-btn" id="tools-fullscreen-btn" title="Toggle Fullscreen 3D View">⛶ Fullscreen</button>
-              <button class="hud-btn" id="tools-reset-btn">Reset</button>
-            </div>
-          </div>
-
-          <div class="holo-hud-bottom">
-            <div class="quick-chips" id="tools-node-chips"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. CLIENT PROBLEM ANALYZER (AGENT L1 + PLAN B) -->
-      <section id="view-analyzer" class="view">
-        <header class="view-head">
-          <div>
-            <h1>Client Problem Analyzer</h1>
-            <p class="lead">Paste any client support ticket below. Both <strong>Agent L1</strong> and <strong>Plan B</strong> escalation macros operate directly inside this command center.</p>
-          </div>
-        </header>
-
-        <div id="sla-banner" class="sla-banner hidden">
-          <strong>75% SLA WARNING:</strong> Approaching response breach threshold. Prepare Plan B escalation and update ITSM work-notes immediately.
-        </div>
-
-        <div class="card">
-          <div class="quick-chips" style="margin-bottom: 10px;">
-            <button class="chip" data-sample="Wi-Fi connected on Windows PC but no internet and DNS error">Wi-Fi / DNS</button>
-            <button class="chip" data-sample="User account locked out in Active Directory Event ID 4740 MFA issue">AD Lockout</button>
-            <button class="chip" data-sample="MacBook Pro battery drain and Jamf Keychain keeps asking for password">MacBook / macOS</button>
-            <button class="chip" data-sample="Linux nginx service failed systemctl journalctl error">Linux Service</button>
-            <button class="chip" data-sample="Android HyperOS phone app crash and suspicious antivirus popup">Android / Phone</button>
-            <button class="chip" data-sample="iPhone Wi-Fi keeps disconnecting on iOS corporate email">iOS / iPhone</button>
-            <button class="chip" data-sample="Office printer paper jam and spooler offline">Printer Jam</button>
-            <button class="chip" data-sample="User clicked suspicious phishing email link and malware popup appeared">Cybersecurity</button>
-          </div>
-
-          <textarea id="issue-input" class="analyzer-input" placeholder="Describe or paste the client issue (e.g. VPN drops, BSOD, Event ID 4740, MacBook Keychain, Linux chmod, Android HyperOS)..."></textarea>
-
-          <div class="analyzer-actions">
-            <button class="btn" id="analyze-btn">Analyze Ticket</button>
-            <button class="btn" id="sla-toggle-btn">Toggle 75% SLA Alert</button>
-            <span class="match-meta" id="match-meta">Ready for triage</span>
-          </div>
-
-          <div class="mode-tabs">
-            <button class="mode-tab active" data-mode="l1">Agent L1 (Primary Fix)</button>
-            <button class="mode-tab" data-mode="planB">Plan B (Escalation &amp; ITSM)</button>
-            <button class="mode-tab" data-mode="email">EU/UK Client Email</button>
-          </div>
-
-          <pre class="agent-output" id="agent-output">Paste a ticket above or click a sample chip, then press "Analyze Ticket".</pre>
-        </div>
-      </section>
-
-      <!-- 4. OS COMPARISON & IT LEARNINGS MATRIX -->
-      <section id="view-learnings" class="view">
-        <header class="view-head">
-          <div>
-            <h1>OS Comparison &amp; IT Learnings Matrix</h1>
-            <p class="lead">Complete enterprise overview of Windows, MacBook, macOS, Linux, Android, iOS, ChromeOS, and IT Infrastructure — click any card to open its full command window.</p>
-          </div>
-        </header>
-
-        <div id="learnings-matrix-grid" class="grid-3"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- =========================================================
-       WINDOW SCREEN BAR #1: OS / BUILDING HOLOGRAM COMMAND WINDOW
-       (Mounted directly under <body> for zero overflow/transform clip!)
-       ========================================================= -->
-  <div id="holo-window-backdrop" class="holo-window-backdrop" aria-hidden="true">
-    <div id="holo-screen-overlay" class="holo-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="holo-scr-title">
-      <div class="holo-screen-scanlines"></div>
-
-      <!-- Full Window Title Bar -->
-      <div class="win-titlebar">
-        <div class="holo-screen-id">
-          <img id="holo-scr-logo" src="assets/holograms/logo-windows.svg" alt="Platform Logo" class="holo-scr-logo" />
-          <div>
-            <div class="win-title-row">
-              <h2 id="holo-scr-title">Windows 11 / PC</h2>
-              <span class="win-style-pill" id="holo-scr-style">CITADEL</span>
-              <span class="ai-speak-badge">● AI VOICE EXPLAINING...</span>
-            </div>
-            <div id="holo-scr-kernel" class="holo-scr-kernel">Kernel Info</div>
-          </div>
-        </div>
-        <div class="win-controls">
-          <button class="win-btn" id="holo-win-min" title="Minimize to Screen Bar">▁</button>
-          <button class="win-btn" id="holo-win-max" title="Maximize Full Window">🗖</button>
-          <button class="win-btn win-btn-pop" id="holo-win-popout" title="Open in New Browser Window">↗ New Window</button>
-          <button class="win-btn win-btn-close" id="holo-scr-close" title="Close Window (Esc)">✕</button>
+        <div class="hud-controls">
+          <button class="hud-btn" id="tools-tilt-up" title="Rotate Up">&#9650;</button>
+          <button class="hud-btn" id="tools-tilt-down" title="Rotate Down">&#9660;</button>
+          <button class="hud-btn" id="tools-rot-left" title="Rotate Left">&#9664;</button>
+          <button class="hud-btn" id="tools-rot-right" title="Rotate Right">&#9654;</button>
+          <button class="hud-btn" id="tools-zoom-in" title="Zoom In">+</button>
+          <button class="hud-btn" id="tools-zoom-out" title="Zoom Out">&minus;</button>
+          <button class="hud-btn" id="tools-style-btn">Avatar: Cyber Girl</button>
+          <button class="hud-btn" id="tools-orbit-btn">Orbit: ON</button>
+          <button class="hud-btn" id="tools-fullscreen-btn" title="Toggle Fullscreen 3D View">&#x26F6; Fullscreen</button>
+          <button class="hud-btn" id="tools-reset-btn">Reset</button>
         </div>
       </div>
 
-      <!-- Split Widescreen Window Content -->
-      <div class="win-body-grid">
-        <!-- Left Animated AI Guide Stage -->
-        <aside class="win-stage-pane">
-          <div class="win-avatar-frame">
-            <div class="win-avatar-halo"></div>
-            <img id="holo-win-avatar" src="assets/holograms/holo-cyber-idle.png" alt="Animated Cyber AI Hologram Guide" class="win-avatar-img" />
-          </div>
-          <div class="win-stage-meta">
-            <div class="win-stage-label" id="holo-win-avatar-label">CYBER GIRL // AI GUIDE</div>
-            <div class="win-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="win-stage-actions">
-            <button class="btn voice-explain-btn" id="holo-stage-explain">🔊 Explain Full</button>
-            <button class="btn voice-stop-btn" id="holo-stage-stop">⏹ Stop</button>
-            <button class="btn win-switch-btn" id="holo-stage-avatar-btn">↻ Switch Avatar</button>
-            <button class="btn win-view-btn" id="holo-stage-render-btn">🏢 View Building PNG</button>
-          </div>
-        </aside>
-
-        <!-- Right Scrollable Tabs & Specs Pane -->
-        <div class="win-content-pane">
-          <div class="holo-scr-tabs">
-            <button class="holo-scr-tab active" data-tab="overview">Features</button>
-            <button class="holo-scr-tab" data-tab="differences">Differences</button>
-            <button class="holo-scr-tab" data-tab="speed">Performance</button>
-            <button class="holo-scr-tab" data-tab="compare">Compare</button>
-            <button class="holo-scr-tab" data-tab="fix">L1 Fix &amp; Commands</button>
-          </div>
-          <div id="holo-scr-body" class="holo-scr-body"></div>
-        </div>
+      <div class="holo-hud-bottom">
+        <div class="quick-chips" id="tools-node-chips"></div>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       WINDOW SCREEN BAR #2: IT TOOLS HOLOGRAM COMMAND WINDOW
-       ========================================================= -->
-  <div id="tool-window-backdrop" class="holo-window-backdrop" aria-hidden="true">
-    <div id="tool-screen-overlay" class="holo-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="tool-scr-title">
-      <div class="holo-screen-scanlines"></div>
-
-      <div class="win-titlebar">
-        <div class="holo-screen-id">
-          <img id="tool-scr-logo" src="assets/holograms/tool-ai.svg" alt="Tool Icon" class="holo-scr-logo" />
-          <div>
-            <div class="win-title-row">
-              <h2 id="tool-scr-title">AI Copilots &amp; Voice Suite</h2>
-              <span class="win-style-pill" id="tool-scr-cat">TOOL MODULE</span>
-              <span class="ai-speak-badge">● AI VOICE EXPLAINING...</span>
-            </div>
-            <div id="tool-scr-stack" class="holo-scr-kernel">Gemini · Mistral · Claude</div>
-          </div>
+  <div id="agent" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <section class="card rounded-xl p-5">
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="relative avatar-wrap avatar-click w-14 h-14" onclick="openAvatarZoom(event)" title="Click to enlarge avatar">
+          <span class="agent-svg agent-frame block w-14 h-14 rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
+          <img class="agent-img agent-frame hidden w-14 h-14 rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="Agent portrait">
+        </span>
+        <div class="leading-tight">
+          <div class="text-base font-bold">Agent</div>
+          <div class="text-xs text-slate-400 mt-0.5">L1 &amp; Plan B Playbook &middot; populated live from the Problem Analyzer</div>
         </div>
-        <div class="win-controls">
-          <button class="win-btn" id="tool-win-min" title="Minimize to Screen Bar">▁</button>
-          <button class="win-btn" id="tool-win-max" title="Maximize Full Window">🗖</button>
-          <button class="win-btn win-btn-pop" id="tool-win-popout" title="Open in New Browser Window">↗ New Window</button>
-          <button class="win-btn win-btn-close" id="tool-scr-close" title="Close Window (Esc)">✕</button>
+        <span class="ml-auto pill rounded-lg px-3 py-1.5 text-xs text-slate-400">Engine: <span id="agent-engine" class="text-slate-300">offline</span></span>
+      </div>
+    </section>
+    <p id="agent-placeholder" class="text-xs text-slate-500">No analysis yet — open <b>01 · Problem Analyzer &amp; SLA</b> and click Analyze &amp; Solve Problem to populate this playbook.</p>
+    <!-- SOLUTION OUTPUT -->
+    <div id="solution-card" class="card rounded-xl p-5 hidden">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <h2 class="font-bold text-sm text-sky-300">ANALYSIS RESULT</h2>
+        <span id="estimate-badge" class="text-[11px] rounded px-2 py-0.5"></span>
+        <span id="result-engine" class="text-[11px] text-slate-500 ml-auto"></span>
+      </div>
+      <div id="result-match" class="text-[11px] text-slate-500 mb-3"></div>
+      <!-- GUIDE EMBED: animated SVG guide for the matched category (rendered by renderSolution) -->
+      <div id="guide-embed" class="hidden mb-3"></div>
+      <div id="root-cause" class="hidden text-xs text-slate-300 mb-3"></div>
+      <h3 class="text-xs font-bold text-emerald-300 mb-1">A) Primary Step-by-Step Solution (L1 Fix)</h3>
+      <ol id="l1-steps" class="list-decimal list-inside text-sm space-y-1 text-slate-300 mb-4"></ol>
+      <h3 class="text-xs font-bold text-amber-300 mb-1">B) Plan B / Fallback Method ("If Not Working")</h3>
+      <ul id="planb-steps" class="list-disc list-inside text-sm space-y-1 text-slate-300 mb-3"></ul>
+      <div id="planb-escalation" class="text-xs text-slate-400 border-l-2 border-amber-500/50 pl-3"></div>
+    </div>
+  </div>
+  </div>
+
+  <div id="toolkit" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <p id="toolkit-placeholder" class="text-xs text-slate-500">No analysis yet — recommended diagnostic tools appear here after you run an analysis.</p>
+    <!-- 3D. RECOMMENDED L2 DIAGNOSTIC & REMOTE TOOLKIT -->
+    <div id="toolkit-card" class="card rounded-xl p-5 hidden">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <h2 class="font-bold text-sm text-sky-300">RECOMMENDED L2 DIAGNOSTIC &amp; REMOTE TOOLKIT</h2>
+        <button onclick="copyCliCommands()" class="ml-auto pill rounded-lg px-3 py-1.5 text-xs hover:border-sky-500"><img src="./icons/icon-toolkit-terminal.svg" class="ic"> Copy Diagnostic CLI Commands</button>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-3">Auto-selected from the issue. Tick the tools you actually used — they are injected into the Plan B / L2 Escalation Handoff and the Internal Work Note.</p>
+      <div id="toolkit-panel" class="space-y-3"></div>
+    </div>
+  </div>
+  </div>
+
+  <div id="responder" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <!-- 3. EMAIL & REPLY GENERATOR -->
+    <div id="sec-email" class="card rounded-xl p-5">
+      <h2 class="font-bold text-sm mb-3 text-sky-300">2 · EMAIL &amp; REPLY GENERATOR (British/EU Enterprise)</h2>
+      <div class="grid grid-cols-1 gap-2 text-sm">
+        <input id="client-email" class="rounded-lg p-2" placeholder="Client email address (e.g. dan@corp.co.uk)">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="client-name" class="rounded-lg p-2" placeholder="Client name (optional)">
+          <input id="ticket-ref" class="rounded-lg p-2 font-mono" placeholder="Ticket ref (auto)">
+        </div>
+        <textarea id="custom-notes" rows="2" class="rounded-lg p-2" placeholder='Custom extra prompt / notes, e.g. "mention maintenance window at 18:00 CET"'></textarea>
+      </div>
+      <div class="mt-2">
+        <label class="text-[11px] text-slate-400 block mb-1">Reply Mode</label>
+        <div id="mode-pills" class="flex flex-wrap gap-1.5 text-[11px]">
+          <button data-mode="solution" class="pill on rounded-lg px-2.5 py-1.5">1 · Send Solution &amp; Explanation</button>
+          <button data-mode="planb" class="pill rounded-lg px-2.5 py-1.5">2 · Alternative / Diagnostic Follow-Up</button>
+          <button data-mode="hold" class="pill rounded-lg py-1.5 px-2.5">3 · Hold / SLA Update</button>
         </div>
       </div>
-
-      <div class="win-body-grid">
-        <aside class="win-stage-pane">
-          <div class="win-avatar-frame">
-            <div class="win-avatar-halo"></div>
-            <img id="tool-win-avatar" src="assets/holograms/holo-cyber-idle.png" alt="Animated Cyber AI Hologram Guide" class="win-avatar-img" />
-          </div>
-          <div class="win-stage-meta">
-            <div class="win-stage-label" id="tool-win-avatar-label">CYBER GIRL // AI GUIDE</div>
-            <div class="win-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="win-stage-actions">
-            <button class="btn voice-explain-btn" id="tool-stage-explain">🔊 Explain Full</button>
-            <button class="btn voice-stop-btn" id="tool-stage-stop">⏹ Stop</button>
-            <button class="btn win-switch-btn" id="tool-stage-avatar-btn">↻ Switch Avatar</button>
-          </div>
-        </aside>
-
-        <div class="win-content-pane">
-          <div id="tool-scr-body" class="holo-scr-body"></div>
+      <div class="flex items-center gap-2 mt-2">
+        <div id="remote-macro-box" class="flex items-center gap-1.5 text-[11px]">
+          <select id="remote-tool-select" class="rounded-lg p-1.5 text-[11px]">
+            <option>AnyDesk</option><option>TeamViewer</option><option>Splashtop</option><option>RDP</option>
+          </select>
+          <button onclick="insertRemoteMacro()" class="pill rounded-lg px-2.5 py-1.5 hover:border-sky-500"><img src="./icons/icon-remote-desktop.svg" class="ic"> Remote Desktop Request macro</button>
         </div>
+        <button onclick="generateEmail()" class="ml-auto btn-blood rounded-lg px-4 py-2 text-sm"><img src="./icons/icon-email-send.svg" class="ic"> Generate Email</button>
+      </div>
+      <div id="email-output" class="hidden mt-3">
+        <div class="flex items-center gap-1.5 mb-1">
+          <span class="text-[11px] text-slate-400">Subject</span>
+          <button onclick="copyText('email-subject','Subject copied')" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">Copy Subject</button>
+        </div>
+        <input id="email-subject" readonly class="w-full rounded-lg p-2 text-sm font-mono text-sky-300">
+        <div class="flex items-center gap-1.5 mt-2 mb-1">
+          <span class="text-[11px] text-slate-400">Body</span>
+          <button onclick="copyText('email-body','Email body copied')" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">Copy Email Body</button>
+          <button onclick="openMailto()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">✉ Mail app</button>
+          <button onclick="openGmail()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-red-500 text-red-300">G Gmail</button>
+          <button onclick="openYahoo()" class="pill rounded px-2 py-0.5 text-[11px] text-[#e3c987]">Y! Yahoo</button>
+        </div>
+        <textarea id="email-body" readonly rows="14" class="w-full rounded-lg p-2 text-sm font-mono"></textarea>
       </div>
     </div>
   </div>
-
-  <!-- MINIMIZED WINDOW TASKBAR SCREEN BAR -->
-  <div id="window-taskbar" class="window-taskbar" aria-label="Minimized Windows Bar"></div>
-
-  <!-- GLITCH CROSSFADE TRANSITION LAYER -->
-  <div id="intro-glitch-layer" class="intro-glitch-layer" aria-hidden="true">
-    <div class="glitch-flash"></div>
-    <div class="glitch-slice gs-1"></div>
-    <div class="glitch-slice gs-2"></div>
-    <div class="glitch-slice gs-3"></div>
   </div>
 
-  <!-- MATRIX "WELCOME TO WORKSCAVE!" AUTO-FADE OVERLAY -->
-  <div id="matrix-welcome-overlay" class="matrix-welcome-overlay" aria-live="polite">
-    <canvas id="matrix-rain-canvas" class="matrix-rain-canvas"></canvas>
-    <div class="matrix-welcome-card">
-      <div class="matrix-kicker">QUANTUM NEURAL LINK ESTABLISHED</div>
-      <h2 id="matrix-welcome-title" class="matrix-welcome-title" data-text="WELCOME TO WORKSCAVE!">WELCOME TO WORKSCAVE!</h2>
-      <div id="matrix-welcome-sub" class="matrix-welcome-sub">L1 / L2 OPERATIONS COMMAND CENTER // 3D HOLOGRAM SUITE ONLINE</div>
+  <div id="worknotes" class="page-section xl:col-span-12">
+  <div class="space-y-5">
+    <!-- 3C. INTERNAL WORK-NOTE FORMATTER -->
+    <div id="sec-itsm" class="card rounded-xl p-5">
+      <h2 class="font-bold text-sm mb-2 text-sky-300">3 · INTERNAL WORK NOTE (PSA / ITSM)</h2>
+      <div id="itsm-pills" class="flex flex-wrap gap-1.5 text-[11px] mb-2">
+        <button data-itsm="jsm" class="pill on rounded-lg px-2.5 py-1.5">Jira Service Management</button>
+        <button data-itsm="zendesk" class="pill rounded-lg px-2.5 py-1.5">Zendesk Support</button>
+        <button data-itsm="freshservice" class="pill rounded-lg px-2.5 py-1.5">Freshservice</button>
+        <button data-itsm="servicenow" class="pill rounded-lg px-2.5 py-1.5">ServiceNow</button>
+      </div>
+      <div class="flex items-center gap-2 mb-2">
+        <span id="itsm-hint" class="text-[11px] text-slate-500"></span>
+        <button onclick="generateEscalationPacket()" class="ml-auto btn-blood rounded-lg px-3 py-1.5 text-xs">Generate L1 → L2 Escalation Packet</button>
+        <button onclick="copyWorkNote()" class="btn-gold rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-clipboard.svg" class="ic"> Copy Work Note</button>
+      </div>
+      <textarea id="worknote-output" readonly rows="16" class="w-full rounded-lg p-2 text-xs font-mono"></textarea>
+    </div>
+
+    <!-- MY SAVED FIXES / MACROS VAULT -->
+    <div id="sec-macros" class="card rounded-xl p-5">
+      <h2 class="font-bold text-sm mb-2 text-sky-300">MY SAVED FIXES / MACROS VAULT</h2>
+      <div class="grid grid-cols-1 gap-2 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="macro-title" class="rounded-lg p-2" placeholder="Macro title (e.g. Fix VPN 809)">
+          <select id="macro-cat" class="rounded-lg p-2">
+            <option>VPN &amp; Network</option><option>Identity / MFA</option><option>M365</option>
+            <option>Windows</option><option>Endpoint</option><option>Security</option><option>General</option>
+          </select>
+        </div>
+        <textarea id="macro-steps" rows="4" class="rounded-lg p-2 font-mono text-xs" placeholder="Steps / CLI commands..."></textarea>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 mt-2">
+        <button onclick="saveMacro()" class="btn-blood rounded-lg px-3 py-1.5 text-xs">Save Macro</button>
+        <button onclick="exportVault()" class="pill rounded-lg px-3 py-1.5 text-xs">Export JSON</button>
+        <label class="pill rounded-lg px-3 py-1.5 text-xs cursor-pointer">Import JSON<input type="file" accept="application/json" class="hidden" onchange="importVault(this)"></label>
+        <span class="ml-auto text-[10px] text-slate-500">Stored locally — Export JSON to back up</span>
+      </div>
+      <div id="macro-list" class="mt-2 space-y-2 max-h-56 overflow-y-auto"></div>
     </div>
   </div>
+  </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="wc-toast" class="wc-toast" role="status" aria-live="polite"></div>
+  <div id="guides" class="page-section xl:col-span-12">
+  <!-- ============ VISUAL GUIDES LIBRARY (full-width, centered grid of all 10 animated SVG guides) ============ -->
+  <section id="guides-library" class="xl:col-span-12 card rounded-xl p-5">
+    <button onclick="toggleGuidesLibrary()" class="w-full flex flex-wrap items-center gap-2 text-left">
+      <h2 class="font-bold text-sm text-sky-300">VISUAL GUIDES LIBRARY</h2>
+      <span class="text-[11px] text-slate-500">10 animated troubleshooting guides — click any card to open it full size</span>
+      <span id="guides-lib-chevron" class="ml-auto pill rounded px-2 py-1 text-[11px]">Hide ▴</span>
+    </button>
+    <div id="guides-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+  </section>
+  </div>
 
-  <!-- Real WebGL 3D via Three.js -->
-  <script src="vendor/three.min.js?v=12"></script>
-  <script src="holo-avatars-data.js?v=12"></script>
-  <script src="os-data.js?v=12"></script>
-  <script src="tools-data.js?v=12"></script>
-  <script src="intro-city.js?v=12"></script>
-  <script src="holo-engine.js?v=12"></script>
-  <script src="tools-holo.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <div id="academy" class="page-section xl:col-span-12">
+  <section id="sec-learn" class="xl:col-span-12 card rounded-xl p-5">
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <h2 class="font-bold text-sm text-sky-300">07 · LEARN ACADEMY — L1/L2 LESSONS · EXAM · SCENARIO ROLEPLAY</h2>
+      <div id="learn-pills" class="ml-auto flex flex-wrap gap-2">
+        <button class="pill on rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('l1',this)">L1 Lessons</button>
+        <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('l2',this)">L2 Lessons</button>
+        <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('client',this)">Client Mastery</button>
+        <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('exam',this)">Exam</button>
+        <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('rp',this)">Scenario Roleplay</button>
+      </div>
+    </div>
+    <div id="learn-body" class="text-sm"></div>
+  </section>
+  </div>
+</main>
+
+<footer class="site-main w-full max-w-[1200px] mx-auto px-4 md:px-8 pb-6 text-[11px] text-slate-500 space-y-1">
+  <p class="text-[#9cb389] font-semibold">Juan Bungo’s Work Cave • Built by John Albert Datu (Juan Bungo) • L1 &amp; L2 Service Desk Operations</p>
+  <p><span class="text-slate-400">Shortcuts:</span> <b>Ctrl+Enter</b> analyze &amp; solve · <b>Alt+0–9</b> switch pages · <b>Alt+E</b> copy email · <b>Alt+N</b> new ticket</p>
+  <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Security &amp; privacy:</span> all tickets, notes and drafts stay in your browser's localStorage — nothing is uploaded anywhere. The only outbound connections are the Mistral API (only if you set a key) and the Gmail/Yahoo compose windows you open yourself. All displayed content is HTML-escaped to block script injection, and outbound emails are validated against header injection.</p>
+  <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Safe by design:</span> every command shown is a standard read-only diagnostic or a documented fix — nothing executes automatically, nothing touches the network without your action. Revoke your Mistral API key in the modal when you are done on a shared machine.</p>
+</footer>
+
+<!-- ============ 4. TICKET QUEUE DRAWER ============ -->
+<div id="drawer-overlay" class="hidden fixed inset-0 bg-black/60 z-40" onclick="toggleDrawer()"></div>
+
+<div id="contact-overlay" class="hidden fixed inset-0 bg-black/60 z-50" onclick="toggleContact(false)"></div>
+<div id="contact-modal" class="hidden fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] max-w-md card rounded-xl p-5 glow">
+  <div class="flex items-center gap-2 mb-3">
+    <h3 class="font-bold text-sm text-sky-300">CONTACT US</h3>
+    <button onclick="toggleContact(false)" class="ml-auto pill rounded px-2 py-1 text-xs">&times; Close</button>
+  </div>
+  <p class="text-[11px] text-slate-400 mb-1">Email</p>
+  <p class="text-sm text-[#e3c987] font-mono mb-3 break-all">takgukim57@yahoo.com</p>
+  <p class="text-[11px] text-slate-500 mb-4">For urgent production issues, include your ticket reference, severity, and the exact error text so we can prioritise correctly. Typical response window: within CET business hours (08:00&ndash;18:00).</p>
+  <button onclick="window.location.href='mailto:takgukim57@yahoo.com?subject='+encodeURIComponent('[IT Support] Enquiry');return false;" class="btn-blood rounded-lg px-4 py-2 text-sm w-full">&#9993; Open Email App</button>
+</div>
+<aside id="drawer" class="fixed right-0 top-0 h-full w-full sm:w-[420px] z-50 bg-panel2 border-l border-edge translate-x-full transition-transform duration-200 flex flex-col">
+  <div class="flex items-center gap-2 px-4 py-3 border-b border-edge">
+    <h3 class="font-bold text-sm text-sky-300">Active Tickets &amp; SLA Hold Tracker</h3>
+    <button onclick="toggleDrawer()" class="ml-auto pill rounded px-2 py-1 text-xs hover:border-sky-500">✕ Close</button>
+  </div>
+  <div class="px-4 py-2 border-b border-edge flex flex-wrap gap-2">
+    <button onclick="saveActiveTicket()" class="btn-blood rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-save.svg" class="ic"> Save current analysis as ticket</button>
+    <button onclick="clearTickets()" class="btn-danger rounded-lg px-3 py-1.5 text-xs">Clear all</button>
+  </div>
+  <div id="ticket-list" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+</aside>
+
+<!-- API MODAL -->
+<div id="about-overlay" class="hidden fixed inset-0 bg-black/60 z-50" onclick="toggleAbout(false)"></div>
+<div id="about-modal" class="hidden fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] max-w-lg card rounded-xl p-5 glow max-h-[86vh] overflow-y-auto">
+  <div class="flex items-center gap-2 mb-3">
+    <h2 class="font-bold text-sm text-sky-300">About This Project &amp; Skills</h2>
+    <button onclick="toggleAbout(false)" class="ml-auto pill rounded px-2 py-1 text-xs">&times; Close</button>
+  </div>
+  <div class="space-y-3 text-xs text-slate-300">
+    <p><b class="text-[#e3c987]">Developer &amp; Analyst:</b> John Albert Datu (Juan Bungo) — IT Support &amp; Service Desk Specialist (former MIS &amp; CCTV Operations at Abucay Municipal Hall; 77–92 WPM verified typing speed).</p>
+    <p><b class="text-[#e3c987]">Why I built this:</b> a real-world L1/L2 Service Desk cockpit designed to reduce Mean Time to Resolution (MTTR), prevent SLA breaches, standardise ITSM handoff notes, and deliver clear, polite client communication.</p>
+    <p><b class="text-[#e3c987]">Technical stack &amp; workflows covered:</b> Windows/macOS/Linux CLI triage · Microsoft Intune / SCCM / PDQ Deploy · Entra ID / MFA / VPN diagnostics · SLA management (Sev 1–4) · Jira / ServiceNow / Zendesk / Freshservice work notes.</p>
+    <a href="mailto:takgukim57@yahoo.com" class="btn-blood rounded-lg px-4 py-2 text-sm inline-flex">Contact / Hire Me</a>
+  </div>
+</div>
+
+<div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+  <div class="card rounded-xl p-5 w-full max-w-md space-y-3">
+    <h3 class="font-bold text-sm text-sky-300">Mistral API Configuration</h3>
+    <p class="text-[11px] text-slate-400">Optional. Without a key the built-in Smart Offline Rule-Based Engine handles everything. The key is stored only in this browser's localStorage, is sent only to <span class="font-mono">api.mistral.ai</span>, and is never included in any email, work note or export. Prefer a scoped/limited key, and remove it when done. Everything else (tickets, notes, drafts) never leaves your browser.</p>
+    <input id="api-key-input" type="password" class="w-full rounded-lg p-2 text-sm" placeholder="Mistral API key">
+    <select id="api-model" class="w-full rounded-lg p-2 text-sm">
+      <option value="mistral-small-latest">mistral-small-latest</option>
+      <option value="mistral-large-latest">mistral-large-latest</option>
+    </select>
+    <div class="flex gap-2 justify-end">
+      <button onclick="closeApiModal()" class="pill rounded-lg px-3 py-1.5 text-xs">Cancel</button>
+      <button onclick="saveApiSettings()" class="bg-sky-500 text-slate-950 font-bold rounded-lg px-3 py-1.5 text-xs">Save</button>
+      <button onclick="clearApiSettings()" class="btn-danger rounded-lg px-3 py-1.5 text-xs">Remove key</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FLOATING AGENT CHAT WIDGET ============ -->
+<button id="chat-pill" onclick="toggleChat(true)" class="hidden fixed bottom-6 right-6 z-40 rounded-full hover:shadow-[0_0_26px_rgba(168,85,247,0.45)] transition-shadow" style="width:40px;height:40px" title="Chat with Agent Bungo" aria-label="Chat with Agent Bungo">
+  <span class="relative avatar-wrap w-full h-full" title="Chat with Agent Bungo">
+    <span class="agent-svg block w-full h-full rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
+    <img class="agent-img hidden w-full h-full rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="">
+    <span class="online-dot absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border border-black animate-pulse"></span>
+  </span>
+</button>
+
+<div id="chat-tip" class="hidden fixed z-40 max-w-[250px] card rounded-xl px-3 py-2 text-[11px] text-slate-300" style="bottom:96px;right:24px">
+  <button onclick="dismissChatTip(event)" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#24301d] border border-[#3f4f33] text-slate-400 text-[11px] leading-none" aria-label="Dismiss">&times;</button>
+  <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>Need triage help? Click to chat with Agent Bungo
+</div>
+
+<div id="avatar-zoom" class="avatar-zoom-overlay" onclick="closeAvatarZoom()">
+  <img id="avatar-zoom-img" class="avatar-zoom-img hidden" alt="Agent Bungo portrait (enlarged)">
+  <span id="avatar-zoom-svg" class="agent-svg hidden block rounded-full overflow-hidden" style="width:min(62vmin,320px);height:min(62vmin,320px);border:1.5px solid #4d633a;box-shadow:0 0 40px rgba(168,85,247,.35)"></span>
+  <span class="avatar-zoom-label">Click anywhere to close</span>
+</div>
+
+<div id="chat-panel" class="hidden fixed bottom-5 right-5 z-40 card rounded-xl flex flex-col overflow-hidden glow">
+  <div class="wire-top flex items-center gap-2 px-3 py-2.5 bg-panel2">
+    <span class="relative avatar-wrap avatar-click w-8 h-8" onclick="openAvatarZoom(event)" title="Click to enlarge avatar">
+      <span class="agent-svg block w-8 h-8 rounded-full overflow-hidden border-[1.5px] border-[#4d633a]"></span>
+      <img class="agent-img hidden w-8 h-8 rounded-full object-cover border-[1.5px] border-[#4d633a]" alt="">
+      <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+    </span>
+    <div class="leading-tight">
+      <div id="chat-head-name" class="text-xs font-bold text-slate-200">Agent Bungo</div>
+      <div id="chat-head-role" class="text-[10px] text-slate-400">Admin</div>
+    </div>
+    <button onclick="toggleChatApi()" class="ml-auto pill rounded px-2 py-1 text-xs" title="Mistral API settings">&#9881; API</button>
+    <button onclick="chatClear()" class="pill rounded px-2 py-1 text-xs" title="Clear conversation">Clear</button>
+    <button onclick="toggleChat(false)" class="pill rounded px-2 py-1 text-xs">✕</button>
+  </div>
+  <div id="chat-api-bar" class="hidden px-3 py-2 space-y-1.5" style="border-bottom:1px solid #2f3b26;background:#0d1209">
+    <input id="chat-api-key" type="password" placeholder="Mistral API key (saved in this browser only)" class="w-full rounded p-1.5 text-[11px]">
+    <div class="flex gap-1.5">
+      <select id="chat-api-model" class="rounded p-1 text-[11px] flex-1">
+        <option value="mistral-small-latest">mistral-small-latest</option>
+        <option value="mistral-large-latest">mistral-large-latest</option>
+        <option value="codestral-latest">codestral-latest</option>
+      </select>
+      <button onclick="chatSaveApi()" class="btn-blood rounded px-3 py-1 text-[11px]">Save</button>
+      <button onclick="toggleChatApi()" class="pill rounded px-2 py-1 text-[11px]">Close</button>
+    </div>
+    <p class="text-[10px] text-slate-500">Leave the key empty and save to use the offline L1/L2 engine.</p>
+  </div>
+  <div id="chat-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+  <div class="px-3 pb-2 flex flex-wrap gap-1.5">
+<button class="chat-chip" onclick="chatQuick('fcr')">L1 FCR Checklist</button>
+    <button class="chat-chip" onclick="chatQuick('cli')">L2 CLI &amp; Logs</button>
+    <button class="chat-chip" onclick="chatQuick('escalate')">Should I Escalate to L2?</button>
+    <button class="chat-chip" onclick="chatQuick('hold')">Draft Client Hold Reply</button>
+    <button class="chat-chip" onclick="chatQuick('escalation')">Check escalation rules</button>
+  </div>
+  <div class="p-3 pt-0 flex gap-2">
+    <input id="chat-input" class="flex-1 rounded-lg p-2 text-xs" placeholder="Ask the triage agent… (works offline too)" onkeydown="if(event.key==='Enter'){event.preventDefault();chatSend();}">
+    <button onclick="chatSend()" class="btn-blood rounded-lg px-3 py-2 text-xs"><img src="./icons/icon-email-send.svg" class="ic">Send</button>
+  </div>
+</div>
+
+<div id="guide-lightbox" class="fixed inset-0 z-[80] items-center justify-center bg-black/85 p-6" style="display:none" onclick="closeGuideLightbox()">
+  <button class="absolute top-4 right-4 pill rounded px-3 py-1.5 text-xs" onclick="closeGuideLightbox()">&#10005; Close (Esc)</button>
+  <img id="guide-lightbox-img" src="" alt="Animated guide (enlarged)" class="max-w-[92vw] max-h-[86vh] rounded-xl" style="border:1px solid #4a4024;box-shadow:0 0 60px rgba(168,85,247,.25)" onclick="event.stopPropagation()">
+  <div id="guide-lightbox-title" class="absolute bottom-5 left-1/2 -translate-x-1/2 text-xs text-slate-300"></div>
+</div>
+
+<div id="holo-window-backdrop" class="holo-window-backdrop" aria-hidden="true">
+  <div id="holo-screen-overlay" class="holo-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="holo-scr-title">
+    <div class="holo-screen-scanlines"></div>
+    <div class="win-titlebar">
+      <div class="holo-screen-id">
+        <img id="holo-scr-logo" src="./assets/holograms/logo-windows.svg" alt="Platform Logo" class="holo-scr-logo">
+        <div>
+          <div class="win-title-row">
+            <h2 id="holo-scr-title">Windows 11 / PC</h2>
+            <span class="win-style-pill" id="holo-scr-style">CITADEL</span>
+            <span class="ai-speak-badge">&#9679; AI VOICE EXPLAINING...</span>
+          </div>
+          <div id="holo-scr-kernel" class="holo-scr-kernel">Kernel Info</div>
+        </div>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn" id="holo-win-min" title="Minimize to Screen Bar">&#9646;</button>
+        <button class="win-btn" id="holo-win-max" title="Maximize Full Window">&#128470;</button>
+        <button class="win-btn win-btn-pop" id="holo-win-popout" title="Open in New Browser Window">&#8599; New Window</button>
+        <button class="win-btn win-btn-close" id="holo-scr-close" title="Close Window (Esc)">&#10005;</button>
+      </div>
+    </div>
+    <div class="win-body-grid">
+      <aside class="win-stage-pane">
+        <div class="win-avatar-frame">
+          <div class="win-avatar-halo"></div>
+          <img id="holo-win-avatar" src="./assets/holograms/holo-cyber-idle.png" alt="Animated Cyber AI Hologram Guide" class="win-avatar-img">
+        </div>
+        <div class="win-stage-meta">
+          <div class="win-stage-label" id="holo-win-avatar-label">CYBER GIRL // AI GUIDE</div>
+          <div class="win-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="win-stage-actions">
+          <button class="btn voice-explain-btn" id="holo-stage-explain">&#128266; Explain Full</button>
+          <button class="btn voice-stop-btn" id="holo-stage-stop">&#9209; Stop</button>
+          <button class="btn win-switch-btn" id="holo-stage-avatar-btn">&#8635; Switch Avatar</button>
+          <button class="btn win-view-btn" id="holo-stage-render-btn">&#127970; View Building PNG</button>
+        </div>
+      </aside>
+      <div class="win-content-pane">
+        <div class="holo-scr-tabs">
+          <button class="holo-scr-tab active" data-tab="overview">Features</button>
+          <button class="holo-scr-tab" data-tab="differences">Differences</button>
+          <button class="holo-scr-tab" data-tab="speed">Performance</button>
+          <button class="holo-scr-tab" data-tab="compare">Compare</button>
+          <button class="holo-scr-tab" data-tab="fix">L1 Fix &amp; Commands</button>
+        </div>
+        <div id="holo-scr-body" class="holo-scr-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tool-window-backdrop" class="holo-window-backdrop" aria-hidden="true">
+  <div id="tool-screen-overlay" class="holo-screen-overlay" role="dialog" aria-modal="true" aria-labelledby="tool-scr-title">
+    <div class="holo-screen-scanlines"></div>
+    <div class="win-titlebar">
+      <div class="holo-screen-id">
+        <img id="tool-scr-logo" src="./assets/holograms/tool-ai.svg" alt="Tool Icon" class="holo-scr-logo">
+        <div>
+          <div class="win-title-row">
+            <h2 id="tool-scr-title">AI Copilots &amp; Voice Suite</h2>
+            <span class="win-style-pill" id="tool-scr-cat">TOOL MODULE</span>
+            <span class="ai-speak-badge">&#9679; AI VOICE EXPLAINING...</span>
+          </div>
+          <div id="tool-scr-stack" class="holo-scr-kernel">Gemini &middot; Mistral &middot; Claude</div>
+        </div>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn" id="tool-win-min" title="Minimize to Screen Bar">&#9646;</button>
+        <button class="win-btn" id="tool-win-max" title="Maximize Full Window">&#128470;</button>
+        <button class="win-btn win-btn-pop" id="tool-win-popout" title="Open in New Browser Window">&#8599; New Window</button>
+        <button class="win-btn win-btn-close" id="tool-scr-close" title="Close Window (Esc)">&#10005;</button>
+      </div>
+    </div>
+    <div class="win-body-grid">
+      <aside class="win-stage-pane">
+        <div class="win-avatar-frame">
+          <div class="win-avatar-halo"></div>
+          <img id="tool-win-avatar" src="./assets/holograms/holo-cyber-idle.png" alt="Animated Cyber AI Hologram Guide" class="win-avatar-img">
+        </div>
+        <div class="win-stage-meta">
+          <div class="win-stage-label" id="tool-win-avatar-label">CYBER GIRL // AI GUIDE</div>
+          <div class="win-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="win-stage-actions">
+          <button class="btn voice-explain-btn" id="tool-stage-explain">&#128266; Explain Full</button>
+          <button class="btn voice-stop-btn" id="tool-stage-stop">&#9209; Stop</button>
+          <button class="btn win-switch-btn" id="tool-stage-avatar-btn">&#8635; Switch Avatar</button>
+        </div>
+      </aside>
+      <div class="win-content-pane">
+        <div id="tool-scr-body" class="holo-scr-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="intro-glitch-layer" class="intro-glitch-layer" aria-hidden="true">
+  <div class="glitch-slice gs-1"></div>
+  <div class="glitch-slice gs-2"></div>
+  <div class="glitch-slice gs-3"></div>
+  <div class="glitch-flash"></div>
+</div>
+<div id="matrix-welcome-overlay" class="matrix-welcome-overlay" aria-live="polite">
+  <canvas id="matrix-welcome-canvas"></canvas>
+  <div class="matrix-welcome-content">
+    <h2 id="matrix-welcome-title" class="matrix-welcome-title" data-text="WELCOME TO WORKSCAVE!">WELCOME TO WORKSCAVE!</h2>
+    <div id="matrix-welcome-sub" class="matrix-welcome-sub">L1 / L2 OPERATIONS COMMAND CENTER // 3D HOLOGRAM SUITE ONLINE</div>
+  </div>
+</div>
+<div id="window-taskbar" class="window-taskbar" aria-label="Minimized Windows Bar"></div>
+<div id="toast" class="toast hidden bg-emerald-500 text-slate-950 font-bold text-sm rounded-lg px-4 py-2 shadow-lg"></div>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        panel: '#10150d',
+        panel2: '#171f13',
+        edge: '#24301d',
+        accent: '#cbb06a',
+        good: '#9cb389',
+        warn: '#cbb06a',
+        bad: '#c084fc',
+        sky: { 300:'#cbb06a', 400:'#8ba17c', 500:'#6f8a58', 600:'#4b5c40' },
+        emerald: { 300:'#9cb389', 400:'#a8c294', 500:'#6f8a58' },
+        slate: { 200:'#e7efe0', 300:'#d7e2cc', 400:'#9cb389', 500:'#7a8f6c', 950:'#080b06' },
+        amber: { 300:'#e3c987', 400:'#cbb06a' },
+        purple: { 300:'#c084fc', 500:'#a855f7' }
+      },
+      fontFamily: { mono: ['Consolas','Menlo','monospace'] }
+    }
+  }
+}
+</script>
+
+
+<script src="./dist/bundle.js" defer></script>
+<script src="./vendor/three.min.js" defer></script>
+<script src="./holo-avatars-data.js" defer></script>
+<script src="./os-data.js" defer></script>
+<script src="./tools-data.js" defer></script>
+<script src="./intro-city.js" defer></script>
+<script src="./holo-engine.js" defer></script>
+<script src="./tools-holo.js" defer></script>
+<script src="./holo-glue.js" defer></script>
 </body>
 </html>

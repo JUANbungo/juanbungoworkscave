@@ -399,7 +399,11 @@
   window.workscaveOpenAnalyzerWith = launchTicketInAnalyzer;
   window.workscaveLaunchTicket = launchTicketInAnalyzer;
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function onDomReady(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+  onDomReady(function () {
     bindViewportFullscreen('city-fullscreen-btn', 'city-viewport-wrap', function () {
       if (window.workscaveHoloInstance && window.workscaveHoloInstance.resize) window.workscaveHoloInstance.resize();
     });
@@ -419,6 +423,174 @@
         window.workscaveOsStageMode = 'avatar';
         if (rBtn) rBtn.textContent = '\u{1F3E2} View Building PNG';
       });
+    }
+  });
+
+  /* ---------- v12 Quantum Lock Screen: biometric hold, passcode, warp entry, relock ---------- */
+  var lockRefs = {};
+  var scanInterval = null;
+  var scanProgress = 0;
+  var isUnlocking = false;
+  var sfxOn = true;
+
+  function lockEl(id) {
+    if (!lockRefs[id]) lockRefs[id] = document.getElementById(id);
+    return lockRefs[id] || null;
+  }
+
+  function playToneL(freq, duration, type, vol, freqEnd) { playTone(freq, duration, type, vol, freqEnd); }
+  function playErrorL() { playTone(180, 0.18, 'square', 0.05, 90); }
+  function playUnlockChime() {
+    playToneL(440, 0.09, 'triangle', 0.055);
+    setTimeout(function () { playToneL(554.37, 0.10, 'triangle', 0.055); }, 80);
+    setTimeout(function () { playToneL(659.25, 0.11, 'sine', 0.055); }, 160);
+    setTimeout(function () { playToneL(880, 0.22, 'sine', 0.065); }, 240);
+  }
+  function playWarpWhoosh() {
+    playToneL(140, 0.95, 'sawtooth', 0.032, 960);
+    setTimeout(function () { playToneL(260, 0.72, 'sine', 0.04, 1420); }, 140);
+  }
+
+  function unlockCinematic() {
+    var lockScreen = lockEl('lock-screen');
+    var statusLine = lockEl('status-line');
+    var progressFill = lockEl('progress-fill');
+    if (!lockScreen || isUnlocking || lockScreen.classList.contains('unlocked')) return;
+    isUnlocking = true;
+    playUnlockChime();
+    playWarpWhoosh();
+    if (navigator.vibrate) navigator.vibrate([40, 30, 70]);
+    if (statusLine) statusLine.textContent = 'Access granted. Engaging Quantum Warp Entry...';
+    if (progressFill) progressFill.style.width = '100%';
+    var bioPct = lockEl('bio-pct');
+    if (bioPct) bioPct.textContent = '100%';
+
+    lockScreen.classList.add('warping');
+    if (window.workscaveIntroCity) window.workscaveIntroCity.setMode('warp');
+
+    setTimeout(function () {
+      if (window.workscaveTriggerGlitchCrossfade) window.workscaveTriggerGlitchCrossfade(580);
+    }, 940);
+
+    setTimeout(function () {
+      lockScreen.classList.add('unlocked');
+      lockScreen.classList.remove('warping');
+      if (window.workscaveIntroCity) window.workscaveIntroCity.pause();
+      if (window.workscaveHoloInstance && window.workscaveHoloInstance.resize) {
+        window.workscaveHoloInstance.riseProgress = 0;
+        window.workscaveHoloInstance.resize();
+      }
+      if (window.workscaveToolsHoloInstance && window.workscaveToolsHoloInstance.resize) window.workscaveToolsHoloInstance.resize();
+      if (window.workscavePlayMatrixWelcome) {
+        window.workscavePlayMatrixWelcome(function () { isUnlocking = false; });
+      } else {
+        isUnlocking = false;
+      }
+      speakFemaleAI("Access granted. Welcome to Juan Bungo's Workscave. Three-D hologram matrix, animated AI guide, and all workspaces are now online.", false);
+    }, 1160);
+  }
+  window.workscaveUnlockCinematic = unlockCinematic;
+
+  function startScan(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var lockScreen = lockEl('lock-screen');
+    var bioPad = lockEl('bio-pad');
+    var statusLine = lockEl('status-line');
+    var progressFill = lockEl('progress-fill');
+    if (!lockScreen || !bioPad || lockScreen.classList.contains('unlocked')) return;
+    bioPad.classList.add('scanning');
+    if (window.workscaveIntroCity) window.workscaveIntroCity.setMode('scanning');
+    if (statusLine) statusLine.textContent = 'Scanning biometric signature... hold steady';
+    playToneL(300, 0.18, 'sine', 0.04, 420);
+    scanProgress = 0;
+    clearInterval(scanInterval);
+    scanInterval = setInterval(function () {
+      scanProgress += 6;
+      var pctVal = Math.min(scanProgress, 100);
+      if (progressFill) progressFill.style.width = pctVal + '%';
+      var bioPct = lockEl('bio-pct');
+      if (bioPct) bioPct.textContent = pctVal + '%';
+      if (scanProgress % 24 === 0) playToneL(340 + scanProgress * 3.5, 0.05, 'sine', 0.03);
+      if (scanProgress >= 100) {
+        clearInterval(scanInterval);
+        bioPad.classList.remove('scanning');
+        if (typeof window.gateAttemptScan === 'function') window.gateAttemptScan();
+      }
+    }, 58);
+  }
+
+  function stopScan() {
+    clearInterval(scanInterval);
+    var bioPad = lockEl('bio-pad');
+    var statusLine = lockEl('status-line');
+    var progressFill = lockEl('progress-fill');
+    var lockScreen = lockEl('lock-screen');
+    if (bioPad) bioPad.classList.remove('scanning');
+    if (lockScreen && lockScreen.classList.contains('unlocked')) return;
+    if (scanProgress < 100) {
+      scanProgress = 0;
+      if (progressFill) progressFill.style.width = '0%';
+      var bioPct = lockEl('bio-pct');
+      if (bioPct) bioPct.textContent = '0%';
+      if (statusLine) statusLine.textContent = 'Scan interrupted. Touch & hold again.';
+      if (window.workscaveIntroCity) window.workscaveIntroCity.setMode('cruise');
+    }
+  }
+
+  function resetLockUi() {
+    isUnlocking = false;
+    scanProgress = 0;
+    clearInterval(scanInterval);
+    var progressFill = lockEl('progress-fill');
+    var bioPct = lockEl('bio-pct');
+    var statusLine = lockEl('status-line');
+    var passInput = lockEl('passcode-input');
+    if (progressFill) progressFill.style.width = '0%';
+    if (bioPct) bioPct.textContent = '0%';
+    if (statusLine) statusLine.textContent = 'Hold biometric pad to initialize 3D matrix';
+    if (passInput) passInput.value = '';
+  }
+
+  window.workscaveLockOn = function () {
+    var lockScreen = lockEl('lock-screen');
+    if (!lockScreen) return;
+    resetLockUi();
+    lockScreen.classList.remove('unlocked', 'warping');
+    if (window.workscaveIntroCity) {
+      window.workscaveIntroCity.resume();
+      window.workscaveIntroCity.setMode('cruise');
+    }
+  };
+
+  onDomReady(function () {
+    var bioPad = lockEl('bio-pad');
+    var unlockBtn = lockEl('unlock-btn');
+    var passInput = lockEl('passcode-input');
+    var lockBtn = document.getElementById('lock-btn');
+    if (bioPad) {
+      bioPad.addEventListener('pointerdown', startScan);
+      bioPad.addEventListener('pointerup', stopScan);
+      bioPad.addEventListener('pointerleave', stopScan);
+      bioPad.addEventListener('pointercancel', stopScan);
+    }
+    if (unlockBtn) {
+      unlockBtn.addEventListener('click', function () {
+        if (typeof window.gateAttemptCode === 'function') window.gateAttemptCode();
+      });
+    }
+    if (passInput) {
+      passInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && unlockBtn) unlockBtn.click();
+      });
+    }
+    if (lockBtn) {
+      lockBtn.addEventListener('click', function () {
+        playClick();
+        if (typeof window.workscaveRelock === 'function') window.workscaveRelock();
+      });
+    }
+    if (typeof window.workscaveGateLocked === 'function' && window.workscaveGateLocked() && window.initWorkscaveIntroCity) {
+      try { window.initWorkscaveIntroCity(); } catch (err) {}
     }
   });
 })();

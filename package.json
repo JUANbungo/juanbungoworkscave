@@ -7,9 +7,11 @@
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch",
     "validate:kb": "python3 scripts/validate_kb.py",
-    "triage:native": "g++ -O2 -std=c++17 -o cpp/build/triage_scorer cpp/triage_scorer.cpp"
+    "triage:native": "g++ -O2 -std=c++17 -o cpp/build/triage_scorer cpp/triage_scorer.cpp",
+    "test": "node scripts/smoke.test.cjs"
   },
   "devDependencies": {
+    "jsdom": "^31.3.0",
     "typescript": "^5.5.4"
   }
 }

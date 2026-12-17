@@ -154,6 +154,42 @@
     return geo;
   }
 
+  function readAccessorComponents(gltf, bin, accessor) {
+    var bv = gltf.bufferViews[accessor.bufferView];
+    var numComp = accessor.type === 'VEC3' ? 3 : (accessor.type === 'VEC2' ? 2 : (accessor.type === 'VEC4' ? 4 : 1));
+    var compBytes = accessor.componentType === 5126 ? 4 : (accessor.componentType === 5125 ? 4 : (accessor.componentType === 5123 ? 2 : 1));
+    var start = bin.byteOffset + (bv.byteOffset || 0) + (accessor.byteOffset || 0);
+    var rawBytes = new Uint8Array(bin.buffer, start, accessor.count * numComp * compBytes);
+    var out = new Float32Array(accessor.count * numComp);
+    var i, c;
+    if (accessor.componentType === 5126) {
+      var f32 = new Float32Array(rawBytes.buffer, rawBytes.byteOffset, accessor.count * numComp);
+      out.set(f32);
+      return out;
+    }
+    var maxInt = accessor.componentType === 5125 ? 4294967295 : (accessor.componentType === 5123 ? 65535 : 255);
+    var min = accessor.min, max = accessor.max;
+    var hasRange = !!(min && max && min.length === numComp && max.length === numComp);
+    for (i = 0; i < accessor.count; i++) {
+      for (c = 0; c < numComp; c++) {
+        var off = i * numComp + c;
+        var b = off * compBytes;
+        var raw;
+        if (accessor.componentType === 5125) raw = rawBytes[b] | (rawBytes[b + 1] << 8) | (rawBytes[b + 2] << 16) | (rawBytes[b + 3] << 24);
+        else if (accessor.componentType === 5123) raw = rawBytes[b] | (rawBytes[b + 1] << 8);
+        else raw = rawBytes[b];
+        if (accessor.normalized) {
+          out[off] = (raw / maxInt) * 2 - 1;
+        } else if (hasRange) {
+          out[off] = min[c] + (raw / maxInt) * (max[c] - min[c]);
+        } else {
+          out[off] = raw;
+        }
+      }
+    }
+    return out;
+  }
+
   function parseGLB(buffer) {
     var dv = new DataView(buffer);
     if (dv.getUint32(0, true) !== 0x46546C67) return null;
@@ -169,31 +205,17 @@
     }
     if (!gltf.meshes || !gltf.meshes.length) return null;
     var prim = gltf.meshes[0].primitives[0];
-    var acc = gltf.accessors[prim.attributes.POSITION];
-    var bv = gltf.bufferViews[acc.bufferView];
-    var numComp = acc.type === 'VEC3' ? 3 : (acc.type === 'VEC2' ? 2 : 1);
-    var start = bin.byteOffset + (bv.byteOffset || 0);
-    var floatBytes = acc.count * numComp * 4;
-    var positions = new Float32Array(new Uint8Array(bin.buffer, start, floatBytes));
+    var posAcc = gltf.accessors[prim.attributes.POSITION];
+    var numComp = posAcc.type === 'VEC3' ? 3 : (posAcc.type === 'VEC2' ? 2 : 1);
+    var positions = readAccessorComponents(gltf, bin, posAcc);
     var geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, numComp));
     if (prim.indices !== undefined) {
       var ia = gltf.accessors[prim.indices];
-      var ibv = gltf.bufferViews[ia.bufferView];
-      var iStart = bin.byteOffset + (ibv.byteOffset || 0);
-      var iBytes = ia.count * (ia.componentType === 5125 ? 4 : (ia.componentType === 5123 ? 2 : 1));
-      var raw = new Uint8Array(bin.buffer, iStart, iBytes);
-      var indices = new Uint32Array(ia.count);
-      if (ia.componentType === 5125) {
-        var u32 = new Uint32Array(raw.buffer, raw.byteOffset, ia.count);
-        indices.set(u32);
-      } else if (ia.componentType === 5123) {
-        var u16 = new Uint16Array(raw.buffer, raw.byteOffset, ia.count);
-        for (var t = 0; t < ia.count; t++) indices[t] = u16[t];
-      } else {
-        for (var u = 0; u < ia.count; u++) indices[u] = raw[u];
-      }
-      geo.setIndex(new THREE.BufferAttribute(indices, 1));
+      var indices = readAccessorComponents(gltf, bin, ia);
+      var idx = new Uint32Array(indices.length);
+      for (var t = 0; t < indices.length; t++) idx[t] = indices[t];
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
     }
     geo.computeVertexNormals();
     return geo;
@@ -322,6 +344,7 @@
 
   window.WorkscaveHoloShaders = WorkscaveHoloShaders;
   window.WORKSCAVE_HOLO_COLOR_PRESETS = HOLO_COLOR_PRESETS;
+  window.WorkscaveHoloModelParsers = { parseOBJ: parseOBJ, parseSTL: parseSTL, parseGLB: parseGLB };
   window.WorkscaveHoloGirl3D = {
     create: createGirlRig,
     setHoloColors: function (hexA, hexB) { WorkscaveHoloShaders.setAllColors(hexA, hexB); }

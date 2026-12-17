@@ -29,22 +29,31 @@
   <img class="matrix-anim" src="./backgrounds/purple-matrix-animated.svg" alt="" onerror="this.style.display='none'">
 </div>
 
-<!-- ============ ACCESS GATE (BIOMETRICS / ACCESS CODE) ============ -->
+<!-- ============ ACCESS GATE (LOADING -> BIOMETRICS / ACCESS CODE) ============ -->
 <div id="access-gate" class="gate-overlay">
   <div class="gate-card">
-    <img class="gate-crest" src="./icons/icon-crest.svg" alt="" onerror="this.style.display='none'">
-    <div class="gate-kicker">RESTRICTED WORKSPACE</div>
-    <h2 class="gate-title">Juan Bungo&rsquo;s Work Cave</h2>
-    <p class="gate-sub">Authenticate to enter the triage workspace.</p>
-    <button id="gate-bio-btn" onclick="gateUnlockBiometric()" class="gate-btn gate-btn-primary">&#128274; <span id="gate-bio-label">Unlock with biometrics</span></button>
-    <div id="gate-bio-status" class="gate-status"></div>
-    <button id="gate-code-toggle" onclick="gateToggleCode()" class="gate-btn gate-btn-ghost">Use access code instead</button>
-    <div id="gate-code-row" class="hidden">
-      <input id="gate-code" type="password" autocomplete="off" autocapitalize="off" placeholder="Access code" class="gate-input">
-      <button onclick="gateUnlockCode()" class="gate-btn gate-btn-gold">Enter</button>
+    <div id="gate-boot" class="gate-boot">
+      <img class="gate-crest gate-crest-pulse" src="./icons/icon-crest.svg" alt="" onerror="this.style.display='none'">
+      <div class="gate-kicker">JUAN BUNGO&rsquo;S WORK CAVE</div>
+      <div class="gate-boot-bar"><div id="gate-boot-fill" class="gate-boot-fill"></div></div>
+      <div id="gate-boot-step" class="gate-boot-step">Initializing secure workspace&hellip;</div>
+      <div id="gate-boot-pct" class="gate-boot-pct">0%</div>
     </div>
-    <div id="gate-error" class="gate-error"></div>
-    <div class="gate-foot">Biometric data never leaves this device &middot; WebAuthn platform authenticator</div>
+    <div id="gate-auth" class="hidden">
+      <img class="gate-crest" src="./icons/icon-crest.svg" alt="" onerror="this.style.display='none'">
+      <div class="gate-kicker">RESTRICTED WORKSPACE</div>
+      <h2 class="gate-title">Identity Verification</h2>
+      <p class="gate-sub">Choose how you want to unlock the workspace.</p>
+      <button id="gate-bio-btn" onclick="gateUnlockBiometric()" class="gate-btn gate-btn-primary">&#128274; <span id="gate-bio-label">Unlock with biometrics</span></button>
+      <div id="gate-bio-status" class="gate-status"></div>
+      <button id="gate-code-toggle" onclick="gateToggleCode()" class="gate-btn gate-btn-ghost">Use access code instead</button>
+      <div id="gate-code-row" class="hidden">
+        <input id="gate-code" type="password" autocomplete="off" autocapitalize="off" placeholder="Access code" class="gate-input">
+        <button onclick="gateUnlockCode()" class="gate-btn gate-btn-gold">Enter</button>
+      </div>
+      <div id="gate-error" class="gate-error"></div>
+      <div class="gate-foot">Biometric data never leaves this device &middot; WebAuthn platform authenticator</div>
+    </div>
   </div>
 </div>
 

@@ -173,3 +173,16 @@ body.gate-locked { overflow:hidden; }
 .wb-greet { font-size:17px; font-weight:800; color:#e3c987; }
 .wb-sub { font-size:11px; color:#9cb389; margin-top:2px; }
 .wb-badge { font-size:10px; font-weight:700; letter-spacing:.14em; color:#9cb389; border:1px solid #3f4f33; border-radius:9999px; padding:5px 12px; background:#0d1209; }
+
+/* GATE BOOT (loading) PHASE */
+.gate-boot { display:flex; flex-direction:column; align-items:center; gap:12px; }
+.gate-boot.hidden { display:none; }
+.gate-crest-pulse { animation:gatePulse 1.6s ease-in-out infinite; }
+@keyframes gatePulse { 0%,100% { box-shadow:0 0 14px rgba(168,85,247,.25); transform:scale(1); } 50% { box-shadow:0 0 34px rgba(168,85,247,.6); transform:scale(1.05); } }
+.gate-boot-bar { width:230px; height:6px; border-radius:9999px; border:1px solid #3f4f33; background:#0d1209; overflow:hidden; }
+.gate-boot-fill { height:100%; width:0%; border-radius:9999px; background:linear-gradient(90deg,#cbb06a,#a855f7); box-shadow:0 0 10px rgba(168,85,247,.5); transition:width .16s linear; }
+.gate-boot-step { font-size:11px; color:#9cb389; letter-spacing:.06em; min-height:16px; }
+.gate-boot-pct { font-size:10px; color:#6b7a5c; letter-spacing:.2em; }
+#gate-auth { display:block; }
+#gate-auth.hidden { display:none; }
+.gate-granted .gate-boot-fill { background:linear-gradient(90deg,#34d399,#a3e635); box-shadow:0 0 12px rgba(52,211,153,.55); }

@@ -3350,6 +3350,45 @@ var GATE_CODE_SHA256 = '8ed1b7daf35b597d795997c82541630eb031e3be596053614c112d72
 var GATE_TRUST_MS = 12 * 60 * 60 * 1000;
 var GATE_CRED_KEY = 'gateCredId';
 var GATE_UNTIL_KEY = 'gateUntil';
+var GATE_BOOT_STEPS = [
+    'Loading knowledge base\u2026',
+    'Synchronising SLA clocks\u2026',
+    'Restoring workspace state\u2026',
+    'Verifying identity\u2026'
+];
+var gateBootTimer = null;
+function gateBootShow(show) {
+    var boot = document.getElementById('gate-boot');
+    var auth = document.getElementById('gate-auth');
+    if (boot)
+        boot.classList.toggle('hidden', !show);
+    if (auth)
+        auth.classList.toggle('hidden', show);
+}
+function gateRunBoot(onDone) {
+    var fill = document.getElementById('gate-boot-fill');
+    var stepEl = document.getElementById('gate-boot-step');
+    var pctEl = document.getElementById('gate-boot-pct');
+    var pct = 0;
+    if (gateBootTimer)
+        clearInterval(gateBootTimer);
+    gateBootTimer = setInterval(function () {
+        pct = Math.min(100, pct + 5 + Math.floor(Math.random() * 9));
+        if (fill)
+            fill.style.width = pct + '%';
+        if (pctEl)
+            pctEl.textContent = pct + '%';
+        if (stepEl) {
+            var idx = Math.min(GATE_BOOT_STEPS.length - 1, Math.floor(pct / (100 / GATE_BOOT_STEPS.length)));
+            stepEl.textContent = GATE_BOOT_STEPS[idx];
+        }
+        if (pct >= 100) {
+            clearInterval(gateBootTimer);
+            gateBootTimer = null;
+            setTimeout(onDone, 350);
+        }
+    }, 170);
+}
 function gateBiometricsSupported() {
     return typeof window.PublicKeyCredential !== 'undefined'
         && !!(navigator.credentials && navigator.credentials.create && navigator.credentials.get);
@@ -3480,14 +3519,29 @@ async function gateUnlockCode() {
 function gateComplete(msg) {
     localStorage.setItem(GATE_UNTIL_KEY, String(Date.now() + GATE_TRUST_MS));
     gateError('');
-    gateStatus(msg || 'Access granted.');
+    gateStatus('');
+    var card = document.querySelector('.gate-card');
+    if (card)
+        card.classList.add('gate-granted');
+    gateBootShow(true);
+    var fill = document.getElementById('gate-boot-fill');
+    var stepEl = document.getElementById('gate-boot-step');
+    var pctEl = document.getElementById('gate-boot-pct');
+    if (fill)
+        fill.style.width = '100%';
+    if (pctEl)
+        pctEl.textContent = '100%';
+    if (stepEl)
+        stepEl.textContent = (msg || 'Access granted.') + ' \u2713';
     setTimeout(function () {
         var gate = document.getElementById('access-gate');
         if (gate)
             gate.classList.add('hidden');
+        if (card)
+            card.classList.remove('gate-granted');
         document.body.classList.remove('gate-locked');
         renderWelcome();
-    }, 450);
+    }, 900);
 }
 function renderWelcome() {
     var banner = document.getElementById('welcome-banner');
@@ -3511,17 +3565,22 @@ function gateInit() {
     if (!gate)
         return;
     if (gateIsUnlocked()) {
-        gate.classList.add('hidden');
-        renderWelcome();
+        gateBootShow(true);
+        document.body.classList.add('gate-locked');
+        gateRunBoot(function () { gateComplete('Trusted device'); });
         return;
     }
     gate.classList.remove('hidden');
     document.body.classList.add('gate-locked');
-    var label = document.getElementById('gate-bio-label');
-    if (label)
-        label.textContent = gateBiometricsSupported() && localStorage.getItem(GATE_CRED_KEY)
-            ? 'Unlock with biometrics'
-            : 'Set up biometrics (fingerprint / Face ID)';
+    gateBootShow(true);
+    gateRunBoot(function () {
+        gateBootShow(false);
+        var label = document.getElementById('gate-bio-label');
+        if (label)
+            label.textContent = gateBiometricsSupported() && localStorage.getItem(GATE_CRED_KEY)
+                ? 'Unlock with biometrics'
+                : 'Set up biometrics (fingerprint / Face ID)';
+    });
 }
 /* ================= INIT ================= */
 tickClocks();

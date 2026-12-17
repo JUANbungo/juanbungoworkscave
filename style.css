@@ -1510,3 +1510,324 @@ body.ai-speaking .win-eq i:nth-child(7) { animation-delay: 0.26s; }
     right: 10px;
   }
 }
+
+
+
+/* =========================================================
+   v14 — DRAMATIC PROGRESSIVE BIOMETRIC CHARGE, RIPPLES & SHOCKWAVE
+   ========================================================= */
+.lock-card {
+  --scan-p: 0;
+}
+.lock-card.is-scanning {
+  border-color: rgba(232, 121, 249, calc(0.55 + var(--scan-p) * 0.45));
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.94),
+    0 0 calc(46px + var(--scan-p) * 65px) rgba(34, 211, 238, calc(0.24 + var(--scan-p) * 0.34)),
+    0 0 calc(20px + var(--scan-p) * 70px) rgba(232, 121, 249, calc(0.14 + var(--scan-p) * 0.45)),
+    inset 0 0 calc(24px + var(--scan-p) * 34px) rgba(168, 85, 247, calc(0.14 + var(--scan-p) * 0.25));
+}
+.lock-card.charging-intense {
+  animation: bioCardTremor 0.085s linear infinite;
+}
+@keyframes bioCardTremor {
+  0%   { transform: translate(0px, 0px); }
+  25%  { transform: translate(-1.4px, 0.9px); }
+  50%  { transform: translate(1.4px, -0.8px); }
+  75%  { transform: translate(-0.9px, -1.1px); }
+  100% { transform: translate(1.1px, 0.9px); }
+}
+
+.bio-wrapper {
+  position: relative;
+  width: 178px;
+  height: 178px;
+}
+
+/* Circular Radial Progress Gauge around Fingerprint Pad */
+.bio-gauge-svg {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 3;
+}
+.bio-gauge-track {
+  fill: none;
+  stroke: rgba(34, 211, 238, 0.14);
+  stroke-width: 4.5;
+}
+.bio-gauge-arc {
+  fill: none;
+  stroke: url(#bioGaugeGrad);
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  stroke-dasharray: 509;
+  stroke-dashoffset: 509;
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.85)) drop-shadow(0 0 14px rgba(232, 121, 249, 0.72));
+  transition: stroke-dashoffset 0.06s linear;
+}
+
+/* Accelerating rings during intense charge */
+.lock-card.is-scanning .bio-arc-outer {
+  animation-duration: calc(5.5s - var(--scan-p) * 4.4s);
+  opacity: 1;
+}
+.lock-card.is-scanning .bio-ring {
+  animation-duration: calc(8.0s - var(--scan-p) * 6.5s);
+  border-color: rgba(232, 121, 249, 0.85);
+}
+.lock-card.is-scanning .bio-ring-2 {
+  animation-duration: calc(4.5s - var(--scan-p) * 3.5s);
+  border-left-color: #22d3ee;
+  border-right-color: #f0abfc;
+}
+.lock-card.is-scanning .scan-bar {
+  animation-duration: calc(1.0s - var(--scan-p) * 0.62s);
+}
+
+/* Expanding Shockwave Ripples synced to heartbeat/sonar pulses */
+.bio-ripple-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bio-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2px solid #22d3ee;
+  transform: translate(-50%, -50%) scale(0.95);
+  opacity: 0.85;
+  pointer-events: none;
+  animation: bioRippleOut 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.bio-ripple.intense {
+  border-color: #f0abfc;
+  box-shadow: 0 0 18px rgba(232, 121, 249, 0.75);
+}
+@keyframes bioRippleOut {
+  0%   { transform: translate(-50%, -50%) scale(0.95); opacity: 0.88; }
+  100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; }
+}
+
+/* 100% Unlock Energy Burst Ring */
+.bio-burst-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.88) 0%, rgba(34, 211, 238, 0.55) 36%, rgba(232, 121, 249, 0.45) 68%, transparent 78%);
+}
+.bio-burst-ring.burst {
+  animation: bioUnlockBurst 0.62s cubic-bezier(0.12, 0.9, 0.2, 1) forwards;
+}
+@keyframes bioUnlockBurst {
+  0%   { transform: translate(-50%, -50%) scale(0.85); opacity: 1; }
+  50%  { transform: translate(-50%, -50%) scale(2.8); opacity: 0.75; }
+  100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+
+
+/* =========================================================
+   v15 — WARNING ACCESS DENIED RED ALERT + 3D HOLOGRAM LOADER
+   ========================================================= */
+.denied-alert-banner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(220, 38, 38, 0.34),
+    rgba(220, 38, 38, 0.34) 10px,
+    rgba(127, 29, 29, 0.48) 10px,
+    rgba(127, 29, 29, 0.48) 20px
+  );
+  border: 1.5px solid #ef4444;
+  color: #fecaca;
+  font-family: Consolas, monospace;
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.65), inset 0 0 14px rgba(239, 68, 68, 0.35);
+}
+#lock-screen.access-denied .denied-alert-banner {
+  display: flex;
+  animation: deniedPulse 0.35s ease-in-out infinite alternate;
+}
+.denied-icon {
+  font-size: 1rem;
+  color: #fca5a5;
+}
+@keyframes deniedPulse {
+  from { box-shadow: 0 0 16px rgba(239, 68, 68, 0.55); border-color: #ef4444; }
+  to   { box-shadow: 0 0 34px rgba(244, 63, 94, 0.95); border-color: #fda4af; }
+}
+
+#lock-screen.access-denied .lock-vignette {
+  background: radial-gradient(circle at 50% 48%, rgba(127, 29, 29, 0.24) 0%, rgba(153, 27, 27, 0.58) 65%, rgba(69, 10, 10, 0.92) 100%);
+}
+#lock-screen.access-denied .lock-card {
+  border-color: #ef4444;
+  box-shadow:
+    0 32px 85px rgba(0, 0, 0, 0.94),
+    0 0 58px rgba(239, 68, 68, 0.62),
+    inset 0 0 34px rgba(239, 68, 68, 0.26);
+  animation: deniedShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+#lock-screen.access-denied .hud-corner {
+  border-color: #ef4444 !important;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.9));
+}
+#lock-screen.access-denied .bio-pad {
+  border-color: #ef4444;
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.68), inset 0 0 22px rgba(239, 68, 68, 0.35);
+}
+#lock-screen.access-denied .bio-fp-svg {
+  stroke: #f87171;
+  filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
+}
+#lock-screen.access-denied .bio-ring,
+#lock-screen.access-denied .bio-ring-2 {
+  border-color: rgba(239, 68, 68, 0.85);
+}
+#lock-screen.access-denied .status-line {
+  color: #fca5a5;
+  font-weight: 700;
+}
+#lock-screen.access-denied .pass-row input {
+  border-color: #ef4444;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+}
+#lock-screen.access-denied .lock-sys-pill {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.28);
+  border-color: #ef4444;
+}
+#lock-screen.access-denied .lock-sys-pill .dot-live {
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+}
+
+@keyframes deniedShake {
+  10%, 90% { transform: translateX(-5px); }
+  20%, 80% { transform: translateX(7px); }
+  30%, 50%, 70% { transform: translateX(-9px); }
+  40%, 60% { transform: translateX(9px); }
+}
+
+/* 3D Hologram Projection Loading Overlay inside 3D Viewports */
+.holo-loader-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.04) 0px, rgba(34, 211, 238, 0.04) 1px, transparent 1px, transparent 4px),
+    radial-gradient(circle at 50% 50%, rgba(7, 24, 42, 0.78) 0%, rgba(2, 8, 18, 0.93) 82%);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.52s ease, visibility 0.52s ease, backdrop-filter 0.52s ease;
+}
+.holo-loader-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.holo-loader-overlay.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.holo-loader-card {
+  width: min(88%, 390px);
+  padding: 26px 24px;
+  border-radius: 18px;
+  background: rgba(5, 17, 31, 0.88);
+  border: 1px solid rgba(34, 211, 238, 0.62);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.82), 0 0 38px rgba(34, 211, 238, 0.24);
+  text-align: center;
+}
+.holo-loader-spinner {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hl-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.hl-r1 {
+  border: 2.5px solid transparent;
+  border-top-color: #22d3ee;
+  border-right-color: #38bdf8;
+  animation: spinSlow 1.35s linear infinite;
+}
+.hl-r2 {
+  inset: 10px;
+  border: 2px dashed rgba(232, 121, 249, 0.85);
+  animation: spinRev 2.2s linear infinite;
+}
+.hl-pct {
+  font-family: Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #f0f9ff;
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
+}
+.hl-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: #e0f2fe;
+  margin-bottom: 6px;
+}
+.hl-status {
+  font-family: Consolas, monospace;
+  font-size: 0.72rem;
+  color: #67e8f9;
+  letter-spacing: 0.7px;
+  min-height: 18px;
+  margin-bottom: 12px;
+}
+.hl-bar-wrap {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(4, 14, 26, 0.95);
+  border: 1px solid rgba(34, 211, 238, 0.42);
+}
+.hl-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #a855f7, #e879f9);
+  box-shadow: 0 0 12px rgba(232, 121, 249, 0.7);
+  transition: width 0.06s linear;
+}

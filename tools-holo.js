@@ -64,8 +64,12 @@
 
       this.camera = new THREE.PerspectiveCamera(42, this.width / this.height, 1, 2500);
       this.baseCamDist = 470;
-      this.zoom = 1.0;
-      this.targetZoom = 1.0;
+      this.defaultZoom = 0.78; // Wide zoomed-out framing for avatar + all 8 orbiting pods
+      this.zoom = 0.42;
+      this.targetZoom = 0.48;
+      this.deployProgress = 1.0;
+      this.isHoloLoading = false;
+      this.hasLoadedOnce = false;
       this.camera.position.set(0, 14, this.baseCamDist);
 
       this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -332,6 +336,59 @@
       this.stageRoot.add(this.particles);
     }
 
+    startHoloLoading() {
+      const overlay = document.getElementById('tools-holo-loader');
+      const fill = document.getElementById('tools-holo-load-fill');
+      const pctEl = document.getElementById('tools-holo-load-pct');
+      const statusEl = document.getElementById('tools-holo-load-status');
+
+      this.hasLoadedOnce = true;
+      this.isHoloLoading = true;
+      this.deployProgress = 0.08;
+      this.zoom = 0.42;
+      this.targetZoom = 0.48;
+      this.targetQuat.copy(this.defaultQuat);
+      this.resize();
+
+      if (window.workscavePlayHoloBoot) window.workscavePlayHoloBoot();
+      if (!overlay) {
+        this.isHoloLoading = false;
+        this.deployProgress = 1.0;
+        this.targetZoom = this.defaultZoom;
+        return;
+      }
+
+      overlay.classList.remove('done');
+      overlay.classList.add('active');
+      clearInterval(this._loadTimer);
+      let pct = 0;
+      this._loadTimer = setInterval(() => {
+        pct = Math.min(100, pct + 6);
+        if (fill) fill.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (statusEl) {
+          if (pct < 38) statusEl.textContent = 'LINKING VOLUMETRIC AVATAR PROJECTOR...';
+          else if (pct < 75) statusEl.textContent = 'SPAWNING 8 ORBITING 3D TOOL MODELS...';
+          else if (pct < 100) statusEl.textContent = 'CALIBRATING WIDE-ANGLE FIELD...';
+          else statusEl.textContent = 'TOOLS HOLOGRAM HUB ONLINE';
+        }
+        if (pct >= 70) {
+          this.deployProgress = Math.min(0.55, 0.1 + ((pct - 70) / 30) * 0.45);
+          this.targetZoom = 0.48 + ((pct - 70) / 30) * 0.14;
+        }
+        if (pct >= 100) {
+          clearInterval(this._loadTimer);
+          setTimeout(() => {
+            overlay.classList.add('done');
+            overlay.classList.remove('active');
+            this.isHoloLoading = false;
+            this.targetZoom = this.defaultZoom;
+            if (window.workscavePlayHoloReady) window.workscavePlayHoloReady();
+          }, 200);
+        }
+      }, 38);
+    }
+
     initUI() {
       const chipsWrap = document.getElementById('tools-node-chips');
       if (chipsWrap) {
@@ -358,7 +415,7 @@
       bindRot('tools-rot-left', () => this.rotateFree(-0.38, 0));
       bindRot('tools-rot-right', () => this.rotateFree(0.38, 0));
       bindRot('tools-zoom-in', () => { this.targetZoom = Math.min(1.9, this.targetZoom + 0.14); });
-      bindRot('tools-zoom-out', () => { this.targetZoom = Math.max(0.6, this.targetZoom - 0.14); });
+      bindRot('tools-zoom-out', () => { this.targetZoom = Math.max(0.45, this.targetZoom - 0.14); });
 
       const styleBtn = document.getElementById('tools-style-btn');
       if (styleBtn) {
@@ -388,7 +445,7 @@
         resetBtn.addEventListener('click', () => {
           if (window.workscavePlayClick) window.workscavePlayClick();
           this.targetQuat.copy(this.defaultQuat);
-          this.targetZoom = 1.0;
+          this.targetZoom = this.defaultZoom;
           this.closeScreen();
         });
       }
@@ -472,7 +529,7 @@
       dom.addEventListener('wheel', e => {
         e.preventDefault();
         const delta = e.deltaY > 0 ? -0.1 : 0.1;
-        this.targetZoom = Math.max(0.6, Math.min(1.9, this.targetZoom + delta));
+        this.targetZoom = Math.max(0.45, Math.min(1.9, this.targetZoom + delta));
       }, { passive: false });
     }
 
@@ -658,7 +715,8 @@
 
         const isSel = this.selectedTool && this.selectedTool.id === obj.tool.id;
         const isHov = this.hoveredTool && this.hoveredTool.id === obj.tool.id;
-        const sc = isSel ? 1.24 : (isHov ? 1.15 : 1.0);
+        if (!this.isHoloLoading) { this.deployProgress = Math.min(1, this.deployProgress + dt * 1.1); }
+        const sc = (isSel ? 1.24 : (isHov ? 1.15 : 1.0)) * Math.max(0.08, this.deployProgress);
         obj.pod.scale.setScalar(sc);
 
         // Update phone-to-tool beam line

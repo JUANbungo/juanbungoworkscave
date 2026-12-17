@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v11';
+var CACHE = 'itscc-v12';
 var CORE = [
   './',
   './command-center.html',

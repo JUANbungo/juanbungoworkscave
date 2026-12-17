@@ -19,8 +19,10 @@ function bootApp(url, storage) {
   const w = dom.window, d = w.document;
 
   w.AudioContext = function () {
-    const node = { connect() {}, start() {}, stop() {}, type: '', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} }, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} } };
-    return { state: 'running', resume() {}, currentTime: 0, destination: {}, createOscillator: () => node, createGain: () => node };
+    const ramp = () => {};
+    const param = () => ({ setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime() {}, value: 0 });
+    const node = { connect() {}, start() {}, stop() {}, type: '', frequency: param(), Q: param(), gain: param() };
+    return { state: 'running', resume() {}, currentTime: 0, destination: {}, createOscillator: () => node, createGain: () => node, createBiquadFilter: () => node };
   };
   w.webkitAudioContext = w.AudioContext;
   w.HTMLCanvasElement.prototype.getContext = function () {
@@ -66,6 +68,7 @@ const { w, d } = bootApp();
 
 check('v12 lock screen shown on load (workspace locked)', !!d.getElementById('lock-screen') && !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked'));
 check('holo boot/loading intro overlay shown on fresh visit', !!d.getElementById('gate-boot-overlay') && !d.getElementById('gate-boot-overlay').classList.contains('hidden') && !!d.getElementById('gate-boot-fill'));
+check('v15 surfaces (denied banner, radial gauge, ripple host, holo loaders, burst ring)', !!d.getElementById('denied-alert-banner') && !!d.getElementById('bio-gauge-arc') && !!d.getElementById('bio-ripple-host') && !!d.getElementById('bio-burst-ring') && !!d.getElementById('city-holo-loader') && !!d.getElementById('tools-holo-loader') && typeof w.workscaveAccessDenied === 'function' && typeof w.workscavePlayHoloBoot === 'function');
 check('all legacy pages still present (home, agent, analyzer, academy, guides + 2 holo views)', ['home', 'agent', 'analyzer', 'academy', 'guides', 'view-holograms', 'view-tools'].every(id => !!d.getElementById(id)));
 check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);
@@ -127,10 +130,10 @@ setTimeout(() => {
     check('trusted reload: skips lock, welcome banner straight away', !t2.d.body.classList.contains('gate-locked') && !t2.d.getElementById('welcome-banner').classList.contains('hidden'));
     check('trusted reload: boot/loading overlay skipped too', t2.d.getElementById('gate-boot-overlay').classList.contains('hidden'));
 
-    // ---- Boot 3: hash routing deep link ----
+    // ---- Boot 3: refresh always lands on Home (hash cleared) ----
     const t3 = bootApp('https://juanbungo.github.io/juanbungoworkscave/#view-tools', { gateUntil: String(Date.now() + 60000) });
     setTimeout(() => {
-      check('hash routing: #view-tools deep link opens Tools Hologram', t3.d.getElementById('view-tools').classList.contains('active') && !t3.d.getElementById('home').classList.contains('active'));
+      check('refresh always lands on Home with clean URL (no hash)', t3.d.getElementById('home').classList.contains('active') && !t3.d.getElementById('view-tools').classList.contains('active') && !t3.w.location.hash);
 
       let fails = 0;
       for (const [name, ok] of results) { console.log((ok ? 'OK  ' : 'FAIL'), name); if (!ok) fails++; }

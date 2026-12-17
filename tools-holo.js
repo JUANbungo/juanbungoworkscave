@@ -70,7 +70,8 @@
 
       this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      this.renderer.setSize(this.width, this.height);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(this.width, this.height, false);
       this.renderer.setClearColor(0x030b15, 1);
       this.host.innerHTML = '';
       this.host.appendChild(this.renderer.domElement);
@@ -415,6 +416,10 @@
 
     initEvents() {
       window.addEventListener('resize', () => this.resize());
+      if (typeof ResizeObserver !== 'undefined' && this.host) {
+        this._ro = new ResizeObserver(() => this.resize());
+        this._ro.observe(this.host);
+      }
       const dom = this.renderer.domElement;
 
       dom.addEventListener('pointerdown', e => {
@@ -489,7 +494,8 @@
       this.height = Math.max(400, rect.height);
       this.camera.aspect = this.width / this.height;
       this.camera.updateProjectionMatrix();
-      this.renderer.setSize(this.width, this.height);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(this.width, this.height, false);
     }
 
     selectTool(tool) {

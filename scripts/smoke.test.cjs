@@ -65,6 +65,7 @@ const check = (name, ok) => results.push([name, !!ok]);
 const { w, d } = bootApp();
 
 check('v12 lock screen shown on load (workspace locked)', !!d.getElementById('lock-screen') && !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked'));
+check('holo boot/loading intro overlay shown on fresh visit', !!d.getElementById('gate-boot-overlay') && !d.getElementById('gate-boot-overlay').classList.contains('hidden') && !!d.getElementById('gate-boot-fill'));
 check('all legacy pages still present (home, agent, analyzer, academy, guides + 2 holo views)', ['home', 'agent', 'analyzer', 'academy', 'guides', 'view-holograms', 'view-tools'].every(id => !!d.getElementById(id)));
 check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);
@@ -94,6 +95,7 @@ setTimeout(() => {
 
 setTimeout(() => {
   check('unlock succeeded (warp + glitch + matrix welcome + workspace open)', d.getElementById('lock-screen').classList.contains('unlocked') && !d.body.classList.contains('gate-locked') && w.__matrixWelcomeFired());
+  check('boot/loading overlay finished & hidden after unlock', d.getElementById('gate-boot-overlay').classList.contains('hidden') && d.getElementById('lock-screen').classList.contains('unlocked'));
   check('welcome banner on Home (greeting + AUTHENTICATED badge)', !d.getElementById('welcome-banner').classList.contains('hidden') && /Agent Bungo/.test(d.getElementById('welcome-greet').textContent) && /AUTHENTICATED/.test(d.getElementById('welcome-badge').textContent));
   check('KB loaded (17 entries) + GUIDE_MAP (10 guides)', w.KB && w.KB.length === 17 && w.GUIDE_MAP && Object.keys(w.GUIDE_MAP).length >= 10);
   check('chat pill opens panel', (() => { try { d.getElementById('chat-pill').click(); return !d.getElementById('chat-panel').classList.contains('hidden'); } catch (e) { errors1.push('chat: ' + e.message); return false; } })());
@@ -123,6 +125,7 @@ setTimeout(() => {
   const t2 = bootApp('https://juanbungo.github.io/juanbungoworkscave/', { gateUntil: String(Date.now() + 60000) });
   setTimeout(() => {
     check('trusted reload: skips lock, welcome banner straight away', !t2.d.body.classList.contains('gate-locked') && !t2.d.getElementById('welcome-banner').classList.contains('hidden'));
+    check('trusted reload: boot/loading overlay skipped too', t2.d.getElementById('gate-boot-overlay').classList.contains('hidden'));
 
     // ---- Boot 3: hash routing deep link ----
     const t3 = bootApp('https://juanbungo.github.io/juanbungoworkscave/#view-tools', { gateUntil: String(Date.now() + 60000) });

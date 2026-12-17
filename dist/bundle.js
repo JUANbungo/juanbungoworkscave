@@ -3603,8 +3603,24 @@ function gateInit() {
         return;
     }
     document.body.classList.add('gate-locked');
-    if (window.workscaveLockOn)
+    var bootOverlay = document.getElementById('gate-boot-overlay');
+    var revealLock = function () {
+        if (bootOverlay)
+            bootOverlay.classList.add('hidden');
+        if (gateIsUnlocked()) {
+            document.body.classList.remove('gate-locked');
+            return;
+        }
+        if (window.workscaveLockOn)
+            window.workscaveLockOn();
+    };
+    if (bootOverlay) {
+        bootOverlay.classList.remove('hidden');
+        gateRunBoot(revealLock);
+    }
+    else if (window.workscaveLockOn) {
         window.workscaveLockOn();
+    }
 }
 /* ================= INIT ================= */
 tickClocks();

@@ -485,7 +485,21 @@ function gateInit(): void {
     return;
   }
   document.body.classList.add('gate-locked');
-  if ((window as any).workscaveLockOn) (window as any).workscaveLockOn();
+  var bootOverlay = document.getElementById('gate-boot-overlay');
+  var revealLock = function (): void {
+    if (bootOverlay) bootOverlay.classList.add('hidden');
+    if (gateIsUnlocked()) {
+      document.body.classList.remove('gate-locked');
+      return;
+    }
+    if ((window as any).workscaveLockOn) (window as any).workscaveLockOn();
+  };
+  if (bootOverlay) {
+    bootOverlay.classList.remove('hidden');
+    gateRunBoot(revealLock);
+  } else if ((window as any).workscaveLockOn) {
+    (window as any).workscaveLockOn();
+  }
 }
 
 /* ================= INIT ================= */

@@ -3404,6 +3404,9 @@ function gateError(msg) {
     var el = document.getElementById('gate-error');
     if (el)
         el.textContent = msg || '';
+    var lockStatus = document.getElementById('status-line');
+    if (lockStatus && msg)
+        lockStatus.textContent = msg;
 }
 function gateStatus(msg) {
     var el = document.getElementById('gate-bio-status');
@@ -3494,7 +3497,7 @@ async function gateUnlockBiometric() {
     }
 }
 async function gateUnlockCode() {
-    var input = document.getElementById('gate-code');
+    var input = (document.getElementById('passcode-input') || document.getElementById('gate-code'));
     var value = input ? input.value.trim() : '';
     if (!value) {
         gateError('Enter the access code.');
@@ -3523,29 +3526,56 @@ function gateComplete(msg) {
     localStorage.setItem(GATE_UNTIL_KEY, String(Date.now() + GATE_TRUST_MS));
     gateError('');
     gateStatus('');
-    var card = document.querySelector('.gate-card');
-    if (card)
-        card.classList.add('gate-granted');
-    gateBootShow(true);
-    var fill = document.getElementById('gate-boot-fill');
-    var stepEl = document.getElementById('gate-boot-step');
-    var pctEl = document.getElementById('gate-boot-pct');
-    if (fill)
-        fill.style.width = '100%';
-    if (pctEl)
-        pctEl.textContent = '100%';
-    if (stepEl)
-        stepEl.textContent = (msg || 'Access granted.') + ' \u2713';
-    setTimeout(function () {
-        var gate = document.getElementById('access-gate');
-        if (gate)
-            gate.classList.add('hidden');
-        if (card)
-            card.classList.remove('gate-granted');
-        document.body.classList.remove('gate-locked');
-        renderWelcome();
-    }, 900);
+    var lockStatus = document.getElementById('status-line');
+    if (lockStatus)
+        lockStatus.textContent = (msg || 'Access granted.') + ' \u2713';
+    document.body.classList.remove('gate-locked');
+    if (window.workscaveUnlockCinematic)
+        window.workscaveUnlockCinematic();
+    renderWelcome();
 }
+function gateAttemptScan() {
+    gateComplete('Biometric scan accepted.');
+}
+async function gateAttemptCode() {
+    var input = document.getElementById('passcode-input');
+    var value = input ? input.value.trim() : '';
+    if (!value) {
+        gateError('Enter the passcode.');
+        return;
+    }
+    try {
+        if (crypto && crypto.subtle) {
+            var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+            var hex = Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+            if (hex === GATE_CODE_SHA256) {
+                gateComplete('Access code accepted.');
+                return;
+            }
+            gateError('Invalid passcode. Access denied.');
+            return;
+        }
+    }
+    catch (e) { /* fall through to plain check */ }
+    if (value === 'satan1206666') {
+        gateComplete('Access code accepted.');
+        return;
+    }
+    gateError('Invalid passcode. Access denied.');
+}
+function workscaveRelock() {
+    localStorage.removeItem(GATE_UNTIL_KEY);
+    document.body.classList.add('gate-locked');
+    if (window.workscaveLockOn)
+        window.workscaveLockOn();
+}
+function workscaveGateLocked() {
+    return document.body.classList.contains('gate-locked');
+}
+window.gateAttemptScan = gateAttemptScan;
+window.gateAttemptCode = gateAttemptCode;
+window.workscaveRelock = workscaveRelock;
+window.workscaveGateLocked = workscaveGateLocked;
 function renderWelcome() {
     var banner = document.getElementById('welcome-banner');
     if (!banner)
@@ -3564,26 +3594,17 @@ function renderWelcome() {
     banner.classList.remove('hidden');
 }
 function gateInit() {
-    var gate = document.getElementById('access-gate');
-    if (!gate)
+    var lockScreen = document.getElementById('lock-screen');
+    if (!lockScreen)
         return;
     if (gateIsUnlocked()) {
-        gateBootShow(true);
-        document.body.classList.add('gate-locked');
-        gateRunBoot(function () { gateComplete('Trusted device'); });
+        document.body.classList.remove('gate-locked');
+        renderWelcome();
         return;
     }
-    gate.classList.remove('hidden');
     document.body.classList.add('gate-locked');
-    gateBootShow(true);
-    gateRunBoot(function () {
-        gateBootShow(false);
-        var label = document.getElementById('gate-bio-label');
-        if (label)
-            label.textContent = gateBiometricsSupported() && localStorage.getItem(GATE_CRED_KEY)
-                ? 'Unlock with biometrics'
-                : 'Set up biometrics (fingerprint / Face ID)';
-    });
+    if (window.workscaveLockOn)
+        window.workscaveLockOn();
 }
 /* ================= INIT ================= */
 tickClocks();

@@ -30,6 +30,17 @@
 </div>
 
 <!-- ============ ACCESS GATE (LOADING -> BIOMETRICS / ACCESS CODE) ============ -->
+<div id="gate-boot-overlay" class="gate-overlay hidden" style="z-index:10020" aria-hidden="true">
+  <div class="gate-card">
+    <div id="gate-boot" class="gate-boot">
+      <img class="gate-crest gate-crest-pulse" src="./icons/icon-crest.svg" alt="" onerror="this.style.display='none'">
+      <div class="gate-kicker">JUAN BUNGO&rsquo;S WORK CAVE</div>
+      <div class="gate-boot-bar"><div id="gate-boot-fill" class="gate-boot-fill"></div></div>
+      <div id="gate-boot-step" class="gate-boot-step">Initializing secure workspace&hellip;</div>
+      <div id="gate-boot-pct" class="gate-boot-pct">0%</div>
+    </div>
+  </div>
+</div>
 <div id="lock-screen">
   <div id="lock-city-host" class="lock-city-host" aria-hidden="true"></div>
   <div class="lock-vignette" aria-hidden="true"></div>

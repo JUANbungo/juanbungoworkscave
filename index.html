@@ -325,16 +325,6 @@
       <div id="planb-escalation" class="text-xs text-slate-400 border-l-2 border-amber-500/50 pl-3"></div>
     </div>
 
-    <!-- ============ VISUAL GUIDES LIBRARY (collapsible grid of all 10 animated SVG guides) ============ -->
-    <div id="guides-library" class="card rounded-xl p-5">
-      <button onclick="toggleGuidesLibrary()" class="w-full flex flex-wrap items-center gap-2 text-left">
-        <h2 class="font-bold text-sm text-sky-300">VISUAL GUIDES LIBRARY</h2>
-        <span class="text-[11px] text-slate-500">10 animated troubleshooting guides — click any card to open it full size</span>
-        <span id="guides-lib-chevron" class="ml-auto pill rounded px-2 py-1 text-[11px]">Show ▾</span>
-      </button>
-      <div id="guides-grid" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-    </div>
-
     <!-- 3D. RECOMMENDED L2 DIAGNOSTIC & REMOTE TOOLKIT -->
     <div id="toolkit-card" class="card rounded-xl p-5 hidden">
       <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -444,6 +434,16 @@
       <div id="macro-list" class="mt-2 space-y-2 max-h-56 overflow-y-auto"></div>
     </div>
   </section>
+  <!-- ============ VISUAL GUIDES LIBRARY (full-width, centered grid of all 10 animated SVG guides) ============ -->
+  <section id="guides-library" class="xl:col-span-12 card rounded-xl p-5">
+    <button onclick="toggleGuidesLibrary()" class="w-full flex flex-wrap items-center gap-2 text-left">
+      <h2 class="font-bold text-sm text-sky-300">VISUAL GUIDES LIBRARY</h2>
+      <span class="text-[11px] text-slate-500">10 animated troubleshooting guides — click any card to open it full size</span>
+      <span id="guides-lib-chevron" class="ml-auto pill rounded px-2 py-1 text-[11px]">Hide ▴</span>
+    </button>
+    <div id="guides-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+  </section>
+
   <section id="sec-learn" class="xl:col-span-12 card rounded-xl p-5">
     <div class="flex flex-wrap items-center gap-2 mb-3">
       <h2 class="font-bold text-sm text-sky-300">07 · LEARN ACADEMY — L1/L2 LESSONS · EXAM · SCENARIO ROLEPLAY</h2>
@@ -1302,9 +1302,7 @@ function toggleGuidesLibrary() {
   var chevron = document.getElementById('guides-lib-chevron');
   var open = grid.classList.toggle('hidden') === false;
   chevron.textContent = open ? 'Hide ▴' : 'Show ▾';
-}
-
-/* Guide chip appended to a Smart Triage chat reply when the question names a category */
+}/* Guide chip appended to a Smart Triage chat reply when the question names a category */
 function guideChipHtml(guide) {
   if (!guide) return '';
   return '<div class="mt-2 rounded-lg overflow-hidden" style="border:1px solid #4a4024;background:#11100c">'

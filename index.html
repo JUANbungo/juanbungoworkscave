@@ -200,9 +200,10 @@
       <a class="sb-link" data-sec="sec-analyzer" href="#sec-analyzer"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
       <a class="sb-link" data-sec="solution-card" href="#solution-card"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
       <a class="sb-link" data-sec="toolkit-card" href="#toolkit-card"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
-      <a class="sb-link" data-sec="sec-email" href="#sec-email"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">EU Email Responder</span></a>
-      <a class="sb-link" data-sec="sec-itsm" href="#sec-itsm"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">ITSM Work Notes</span></a>
-      <a class="sb-link" data-sec="sec-learn" href="#sec-learn"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link" data-sec="guides-library" href="#guides-library"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">Visual Guides Library</span></a>
+      <a class="sb-link" data-sec="sec-email" href="#sec-email"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link" data-sec="sec-itsm" href="#sec-itsm"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">ITSM Work Notes</span></a>
+      <a class="sb-link" data-sec="sec-learn" href="#sec-learn"><span class="text-[#e3c987] font-mono">08</span><span class="sb-label">Learn Academy</span></a>
     </nav>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
     <div class="space-y-1 sb-wide">
@@ -314,12 +315,24 @@
         <span id="result-engine" class="text-[11px] text-slate-500 ml-auto"></span>
       </div>
       <div id="result-match" class="text-[11px] text-slate-500 mb-3"></div>
+      <!-- GUIDE EMBED: animated SVG guide for the matched category (rendered by renderSolution) -->
+      <div id="guide-embed" class="hidden mb-3"></div>
       <div id="root-cause" class="hidden text-xs text-slate-300 mb-3"></div>
       <h3 class="text-xs font-bold text-emerald-300 mb-1">A) Primary Step-by-Step Solution (L1 Fix)</h3>
       <ol id="l1-steps" class="list-decimal list-inside text-sm space-y-1 text-slate-300 mb-4"></ol>
       <h3 class="text-xs font-bold text-amber-300 mb-1">B) Plan B / Fallback Method ("If Not Working")</h3>
       <ul id="planb-steps" class="list-disc list-inside text-sm space-y-1 text-slate-300 mb-3"></ul>
       <div id="planb-escalation" class="text-xs text-slate-400 border-l-2 border-amber-500/50 pl-3"></div>
+    </div>
+
+    <!-- ============ VISUAL GUIDES LIBRARY (collapsible grid of all 10 animated SVG guides) ============ -->
+    <div id="guides-library" class="card rounded-xl p-5">
+      <button onclick="toggleGuidesLibrary()" class="w-full flex flex-wrap items-center gap-2 text-left">
+        <h2 class="font-bold text-sm text-sky-300">VISUAL GUIDES LIBRARY</h2>
+        <span class="text-[11px] text-slate-500">10 animated troubleshooting guides — click any card to open it full size</span>
+        <span id="guides-lib-chevron" class="ml-auto pill rounded px-2 py-1 text-[11px]">Show ▾</span>
+      </button>
+      <div id="guides-grid" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </div>
 
     <!-- 3D. RECOMMENDED L2 DIAGNOSTIC & REMOTE TOOLKIT -->
@@ -1189,6 +1202,136 @@ function normProblemText(s) {
 
 var PLATFORM_LABELS = { auto:'Auto-Detect (Smart Triage)', windows:'Windows OS & Endpoints', mobile:'Mobile (iOS / Android / MDM)', identity:'Identity, MFA & Access', vpn:'VPN & Network', m365:'M365, Outlook & Teams', hardware:'Printers & Hardware', security:'Security & BitLocker' };
 
+/* ================= VISUAL GUIDES LIBRARY ================= */
+/* Maps each troubleshooting category to its animated SVG guide under guides/ */
+var GUIDE_MAP = {
+  printers:          'guides/01_paper_jam_guide.svg',
+  mobile:            'guides/02_phone_antivirus_guide.svg',
+  network_ip:        'guides/03_ipconfig_cmd_powershell.svg',
+  vpn:               'guides/04_vpn_error_809_guide.svg',
+  powerpoint_office: 'guides/05_powerpoint_canva_fix.svg',
+  canva:             'guides/05_powerpoint_canva_fix.svg',
+  windows_pc:        'guides/06_bsod_slow_pc_guide.svg',
+  active_directory:  'guides/07_active_directory_lockout.svg',
+  linux:             'guides/08_linux_chmod_systemctl.svg',
+  video_editing:     'guides/09_video_editing_proxy_workflow.svg',
+  cybersecurity:     'guides/10_phishing_incident_response.svg'
+};
+
+var GUIDE_TITLES = {
+  printers: 'Printer Paper Jam — Visual Fix Guide',
+  mobile: 'Phone Antivirus & Malware Cleanup',
+  network_ip: 'ipconfig, CMD & PowerShell Network Reset',
+  vpn: 'VPN Error 809 / Timeout Fix',
+  powerpoint_office: 'PowerPoint & Canva Lag / Export Fix',
+  canva: 'PowerPoint & Canva Lag / Export Fix',
+  windows_pc: 'Slow PC, High CPU & BSOD Repair',
+  active_directory: 'Active Directory Lockout & GPO Fix',
+  linux: 'Linux CLI — chmod, chown & systemctl',
+  video_editing: 'Video Editing Proxy & Render Fix',
+  cybersecurity: 'Phishing Incident Response & Containment'
+};
+
+/* Keyword overrides — checked before the KB-entry mapping so niche categories
+   (Canva, Linux CLI, video editing, phishing) resolve even though the KB has
+   no dedicated entry for them */
+var GUIDE_KEYWORDS = [
+  { re: /\b(canva)\b/i,                                   key: 'canva' },
+  { re: /\b(powerpoint|ppt|slide deck|export fail)\b/i,   key: 'powerpoint_office' },
+  { re: /\b(chmod|chown|systemctl|systemd|journalctl|apt|dnf|yum|linux)\b/i, key: 'linux' },
+  { re: /\b(premiere|after effects|davinci|final cut|proxy media|vfr|cfr|frame rate|render(ing)? fail|video edit)/i, key: 'video_editing' },
+  { re: /\b(phishing|spear ?phish|suspicious email|ransomware|clicked (a )?link|soc|incident response)\b/i, key: 'cybersecurity' },
+  { re: /\b(paper ?jam|printer jam|print queue)\b/i,      key: 'printers' },
+  { re: /\b(ipconfig|dns flush|flushdns|network reset|no internet|dhcp)\b/i, key: 'network_ip' },
+  { re: /\b(antivirus|malware|virus)\b/i,                 key: 'mobile' },
+  { re: /\b(vpn|error 809|809|tunnel|forticlient|globalprotect|anyconnect|rasdial|remote access)\b/i, key: 'vpn' },
+  { re: /\b(bsod|blue screen|slow|high cpu|minidump|freeze|frozen|hang)\b/i, key: 'windows_pc' },
+  { re: /\b(mfa|2fa|authenticator|account lockout|locked out|entra|active directory|4740|gpo)\b/i, key: 'active_directory' }
+];
+
+/* KB-entry ids and platforms in this page mapped onto GUIDE_MAP categories */
+var GUIDE_KB_MAP = {
+  printer: 'printers', hw: 'printers',
+  mobile: 'mobile',
+  network: 'network_ip',
+  vpn: 'vpn',
+  gws: 'powerpoint_office', outlook: 'powerpoint_office', teams: 'powerpoint_office',
+  slow: 'windows_pc', bsod: 'windows_pc', crash: 'windows_pc', software: 'windows_pc', mac: 'windows_pc',
+  mfa: 'active_directory', password: 'active_directory',
+  security: 'cybersecurity'
+};
+var GUIDE_PLATFORM_MAP = {
+  hardware: 'printers', mobile: 'mobile', vpn: 'vpn', windows: 'windows_pc',
+  identity: 'active_directory', m365: 'powerpoint_office', security: 'cybersecurity'
+};
+
+/* Resolves the best guide key for a problem text. Keyword overrides win, then
+   the matched KB entry, then the selected platform. */
+function guideForProblem(problem, platform, kbId) {
+  var t = (problem || '') + ' ' + (platform && platform !== 'auto' ? platform : '');
+  for (var i = 0; i < GUIDE_KEYWORDS.length; i++) {
+    if (GUIDE_KEYWORDS[i].re.test(t)) return GUIDE_KEYWORDS[i].key;
+  }
+  if (kbId && GUIDE_KB_MAP[kbId]) return GUIDE_KB_MAP[kbId];
+  if (platform && GUIDE_PLATFORM_MAP[platform]) return GUIDE_PLATFORM_MAP[platform];
+  return null;
+}
+
+function guideObj(key) {
+  return key && GUIDE_MAP[key] ? { key: key, src: GUIDE_MAP[key], title: GUIDE_TITLES[key] || key } : null;
+}
+
+/* All 10 guides for the Visual Guides Library grid (batches 1 + 2) */
+var GUIDE_LIBRARY = ['printers','mobile','network_ip','vpn','powerpoint_office','windows_pc','active_directory','linux','video_editing','cybersecurity'];
+
+function renderGuidesLibrary() {
+  var grid = document.getElementById('guides-grid');
+  if (!grid) return;
+  grid.innerHTML = GUIDE_LIBRARY.map(function(key) {
+    var src = GUIDE_MAP[key], title = GUIDE_TITLES[key] || key;
+    return '<figure class="rounded-lg overflow-hidden" style="border:1px solid #4a4024;background:#11100c">'
+      + '<img src="' + src + '" alt="' + esc(title) + '" loading="lazy" title="Open full size in a new tab" '
+      + 'style="width:100%;border-radius:8px;border:1px solid #4a4024;cursor:pointer;display:block" '
+      + 'onclick="window.open(\'' + src + '\', \'_blank\')">'
+      + '<figcaption class="px-2.5 py-2 text-[11px] text-slate-400">' + esc(title) + '</figcaption></figure>';
+  }).join('');
+}
+
+function toggleGuidesLibrary() {
+  var grid = document.getElementById('guides-grid');
+  var chevron = document.getElementById('guides-lib-chevron');
+  var open = grid.classList.toggle('hidden') === false;
+  chevron.textContent = open ? 'Hide ▴' : 'Show ▾';
+}
+
+/* Guide chip appended to a Smart Triage chat reply when the question names a category */
+function guideChipHtml(guide) {
+  if (!guide) return '';
+  return '<div class="mt-2 rounded-lg overflow-hidden" style="border:1px solid #4a4024;background:#11100c">'
+    + '<img src="' + guide.src + '" alt="' + esc(guide.title) + '" loading="lazy" title="Open full size in a new tab" '
+    + 'style="width:100%;border-radius:8px;border:1px solid #4a4024;cursor:pointer;display:block" '
+    + 'onclick="window.open(\'' + guide.src + '\', \'_blank\')">'
+    + '<div class="px-2 py-1.5 text-[10px] text-slate-400">Visual guide: ' + esc(guide.title) + ' — click to open full size</div></div>';
+}
+
+/* Detects a troubleshooting category in a chat question and returns its guide */
+function chatGuideFor(q) {
+  var t = q || '';
+  if (/\b(canva)\b/i.test(t)) return guideObj('canva');
+  if (/\b(powerpoint|ppt|slide deck|export fail)\b/i.test(t)) return guideObj('powerpoint_office');
+  if (/\b(chmod|chown|systemctl|systemd|journalctl|apt|dnf|yum|linux)\b/i.test(t)) return guideObj('linux');
+  if (/\b(premiere|after effects|davinci|final cut|proxy media|vfr|cfr|frame rate|render(ing)? fail|video edit)/i.test(t)) return guideObj('video_editing');
+  if (/\b(phishing|spear ?phish|suspicious email|ransomware|clicked (a )?link|soc|incident response)\b/i.test(t)) return guideObj('cybersecurity');
+  if (/\b(paper ?jam|printer|print queue)\b/i.test(t)) return guideObj('printers');
+  if (/\b(vpn|809|619|720|rasdial|tunnel|split-tunnel|mtu)\b/i.test(t)) return guideObj('vpn');
+  if (/\b(dns|wifi|wi-fi|network|internet|ping|tracert|nslookup|netstat|flushdns|ipconfig)\b/i.test(t)) return guideObj('network_ip');
+  if (/\b(mfa|2fa|authenticator|entra|token|conditional access|dsregcmd|lockout|locked out|account lock|active directory|4740|gpo)\b/i.test(t)) return guideObj('active_directory');
+  if (/\b(outlook|teams|ost|mailbox|autodiscover|licen[cs]e|365|exchange|owa)\b/i.test(t)) return guideObj('powerpoint_office');
+  if (/\b(bsod|blue screen|slow|freeze|frozen|hang|performance|sfc|dism|minidump|driver)\b/i.test(t)) return guideObj('windows_pc');
+  if (/\b(antivirus|malware|virus|iphone|android|mdm)\b/i.test(t)) return guideObj('mobile');
+  return null;
+}
+
 function offlineAnalyze(problem, platform, sev) {
   var t = normProblemText(problem);
   var scored = [];
@@ -1243,10 +1386,12 @@ function offlineAnalyze(problem, platform, sev) {
   }
   var estimate = best.estimate;
   if (sev === 1) estimate = 'extended';
+  var guide = guideObj(guideForProblem(problem, platform, best.id));
   return {
     title: best.title,
     root: best.root || '',
     matched: matchedList,
+    guide: guide,
     alts: alts,
     l1: best.l1,
     planb: best.planb,
@@ -1303,10 +1448,12 @@ async function analyzeProblem() {
     result = offlineAnalyze(problem, state.platform, state.sev);
     toast('Mistral unavailable — offline engine used');
   }
+  if (!result.guide) result.guide = guideObj(guideForProblem(problem, state.platform, null));
   state.l1 = result.l1; state.planb = result.planb; state.escalation = result.escalation || '';
   state.dataToGather = result.dataToGather || ''; state.estimate = result.estimate || 'quick';
   state.tools = result.tools; state.usedTools = {};
   state.tools.forEach(function(id) { state.usedTools[id] = true; });
+  state.guide = result.guide || null;
   state.slaStart = null;
   renderSolution(result);
   renderToolkit();
@@ -1347,6 +1494,13 @@ function renderSolution(result) {
       return '<button onclick="forceKB(\'' + a.id + '\')" class="pill rounded px-1.5 py-0.5 mr-1 mt-1">' + esc(a.title) + '</button>';
     }).join('');
   }
+  var ge = document.getElementById('guide-embed');
+  if (ge) {
+    if (state.guide && state.guide.src) {
+      ge.innerHTML = guideChipHtml(state.guide);
+      ge.classList.remove('hidden');
+    } else { ge.innerHTML = ''; ge.classList.add('hidden'); }
+  }
   document.getElementById('result-engine').textContent = 'engine: ' + result.engine;
 }
 
@@ -1355,11 +1509,12 @@ function forceKB(id) {
   KB.forEach(function(x) { if (x.id === id) e = x; });
   if (!e) return;
   var estimate = e.estimate; if (state.sev === 1) estimate = 'extended';
-  var r = { title: e.title, root: e.root || '', l1: e.l1, planb: e.planb, escalation: e.escalation, dataToGather: e.dataToGather, estimate: estimate, tools: recommendToolkit(e.match.join(' ') + ' ' + e.title, state.platform), engine: 'offline rule-based engine \u00b7 manually selected', matched: [], alts: [] };
+  var r = { title: e.title, root: e.root || '', l1: e.l1, planb: e.planb, escalation: e.escalation, dataToGather: e.dataToGather, estimate: estimate, tools: recommendToolkit(e.match.join(' ') + ' ' + e.title, state.platform), engine: 'offline rule-based engine \u00b7 manually selected', matched: [], alts: [], guide: guideObj(guideForProblem(e.match.join(' ') + ' ' + e.title, state.platform, e.id)) };
   state.l1 = r.l1; state.planb = r.planb; state.escalation = r.escalation || '';
   state.dataToGather = r.dataToGather || ''; state.estimate = r.estimate || 'quick';
   state.tools = r.tools; state.usedTools = {};
   state.tools.forEach(function(t) { state.usedTools[t] = true; });
+  state.guide = r.guide || null;
   state.slaStart = null;
   renderSolution(r); renderToolkit(); renderWorkNote(); startSlaTimer();
 }
@@ -2157,7 +2312,7 @@ function renderChat() {
     var actions = m.role === 'bot'
       ? '<div class="flex flex-wrap gap-1.5 mt-1.5"><button onclick="copyToClipboard(chatLog[' + i + '].text);toast(\'Reply copied\')" class="chat-chip">&#10697; Copy Reply</button><button onclick="chatToAnalyzer(' + i + ')" class="chat-chip">&#8594; Send to Analyzer</button><button onclick="chatToEmail(' + i + ')" class="chat-chip">&#9993; Use in Email</button></div>'
       : '';
-    return '<div class="chat-msg ' + (m.role === 'bot' ? 'bot' : 'user') + '">' + (m.role === 'bot' ? mdRender(m.text) : esc(m.text)) + actions + '</div>';
+    return '<div class="chat-msg ' + (m.role === 'bot' ? 'bot' : 'user') + '">' + (m.role === 'bot' ? mdRender(m.text) + guideChipHtml(m.guide) : esc(m.text)) + actions + '</div>';
   }).join('') + typing;
   box.scrollTop = box.scrollHeight;
 }
@@ -2198,8 +2353,8 @@ function chatSaveApi() {
   localStorage.setItem('mistral_model', document.getElementById('chat-api-model').value);
   toast(k ? 'API key saved — live engine active' : 'Key removed — offline L1/L2 engine active');
 }
-function botReply(text) {
-  chatLog.push({ role:'bot', text:text });
+function botReply(text, guide) {
+  chatLog.push({ role:'bot', text:text, guide:guide || null });
   saveChat(); renderChat();
 }
 function ticketContext() {
@@ -2228,6 +2383,7 @@ async function chatSend() {
   chatLog.push({ role:'user', text:q });
   saveChat(); renderChat();
   setTyping(true);
+  var guide = chatGuideFor(q);
   var sys = 'You are ' + agentName() + ', an L1 & L2 Tech Desk Support Lead on a European service desk. You read the live desk context (active ticket, severity, SLA countdown, selected remote tool, ticked diagnostic tools, current playbook) and answer ONLY about it and the question asked — never a different topic, never vague filler. Structure EVERY answer in this exact markdown format with **bold** headers:\n**L1 Quick Triage (First 5 Mins)** — identity/user verification and fast fixes aimed at First Contact Resolution\n**L2 Deep Diagnostic / CLI** — exact PowerShell/CMD commands inside ``` fenced blocks\n**L1 to L2 Escalation Gate** — the precise condition to escalate (server-side fault, firewall/ACL or Conditional Access change, hardware failure, or 75% SLA consumed) plus the evidence/logs to attach so the ticket does not bounce back\n**Client / Ticket Update** — a short ready-to-send client reply or ITSM internal work note\nUse British English (apologise, behaviour, whilst, prioritised). Be tactical and concise.';
   var key = localStorage.getItem('mistral_api_key');
   if (key) {
@@ -2248,13 +2404,13 @@ async function chatSend() {
       if (!res.ok) throw new Error('api ' + res.status);
       var data = await res.json();
       setTyping(false);
-      botReply(data.choices[0].message.content.trim() || '(empty reply)');
+      botReply(data.choices[0].message.content.trim() || '(empty reply)', guide);
       return;
-    } catch (e) { setTyping(false); botReply('[Mistral unavailable — offline L1/L2 engine engaged]\n\n' + offlineChat(q)); return; }
+    } catch (e) { setTyping(false); botReply('[Mistral unavailable — offline L1/L2 engine engaged]\n\n' + offlineChat(q), guide); return; }
   }
   await new Promise(function(r) { setTimeout(r, 350); });
   setTyping(false);
-  botReply(offlineChat(q));
+  botReply(offlineChat(q), guide);
 }
 function chatQuick(kind) {
   var input = document.getElementById('chat-input');
@@ -3515,6 +3671,7 @@ document.addEventListener('keydown', function(e) {
 
 renderQueueStrip();
 renderMacros();
+renderGuidesLibrary();
 if (!localStorage.getItem('itscc_visited')) {
   localStorage.setItem('itscc_visited', '1');
   runDemoTicket();

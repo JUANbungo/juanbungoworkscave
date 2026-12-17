@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
 
 const errors = [];
 const vc = new VirtualConsole();
-vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials/.test(e.message)) errors.push(e.message); });
+vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials|getContext/.test(e.message)) errors.push(e.message); });
 
 function bootApp(storage) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
@@ -19,6 +19,11 @@ function bootApp(storage) {
   const s = d.createElement('script');
   s.textContent = fs.readFileSync(path.join(root, 'dist', 'bundle.js'), 'utf8');
   d.body.appendChild(s);
+  for (const f of ['os-data.js', 'tools-data.js', 'holo-engine.js', 'tools-holo.js']) {
+    const p = d.createElement('script');
+    p.textContent = fs.readFileSync(path.join(root, f), 'utf8');
+    d.body.appendChild(p);
+  }
   return { w, d };
 }
 
@@ -52,6 +57,8 @@ setTimeout(() => {
   check('offlineAnalyze -> vpn', (() => { try { const r = w.offlineAnalyze('VPN error 809 on laptop', 'vpn', 2); return r && (r.id === 'vpn' || /vpn/i.test(r.title)); } catch (e) { errors.push('offlineAnalyze: ' + e.message); return false; } })());
   check('chat pill click opens panel', (() => { try { d.getElementById('chat-pill').click(); return !d.getElementById('chat-panel').classList.contains('hidden'); } catch (e) { errors.push('chat: ' + e.message); return false; } })());
   check('sidebar SPA switching', (() => { try { d.querySelector('.sidebar-link[data-target="analyzer"]').click(); return d.getElementById('analyzer').classList.contains('active-page'); } catch (e) { errors.push('router: ' + e.message); return false; } })());
+  check('hologram sections + sidebar switch (active class)', (() => { try { d.querySelector('.sidebar-link[data-target="view-holograms"]').click(); const ok1 = d.getElementById('view-holograms').classList.contains('active') && d.getElementById('view-holograms').classList.contains('active-page'); d.querySelector('.sidebar-link[data-target="view-tools"]').click(); const ok2 = d.getElementById('view-tools').classList.contains('active'); d.querySelector('.sidebar-link[data-target="home"]').click(); return ok1 && ok2 && !!d.getElementById('holo-city-canvas') && !!d.getElementById('tools-holo-canvas'); } catch (e) { errors.push('holo: ' + e.message); return false; } })());
+  check('holo engines data + inits exposed', typeof w.WORKSCAVE_HOLO_NODES !== 'undefined' && typeof w.WORKSCAVE_TOOLS_NODES !== 'undefined' && w.WORKSCAVE_HOLO_NODES.length > 0 && w.WORKSCAVE_TOOLS_NODES.length > 0);
 
   setTimeout(() => {
     const t2 = bootApp({ gateUntil: String(Date.now() + 60000) });

@@ -564,7 +564,7 @@ var ITSM_META: ItsmaMeta = {
 
 var AVATAR_SVG = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#10150d"/><circle cx="32" cy="34" r="15" fill="#caa27e"/><path d="M18 28 q2-12 14-12 q12 0 14 12 q-6-6-14-6 q-8 0-14 6" fill="#6b4f3a"/><circle cx="26" cy="33" r="5.2" fill="none" stroke="#cbb06a" stroke-width="1.4"/><circle cx="39" cy="33" r="5.2" fill="none" stroke="#cbb06a" stroke-width="1.4"/><path d="M31 33 h3" stroke="#cbb06a" stroke-width="1.4"/><path d="M21 33 h-4 M44 33 h4" stroke="#cbb06a" stroke-width="1.2"/><circle cx="26" cy="33" r="1.4" fill="#241a12"/><circle cx="39" cy="33" r="1.4" fill="#241a12"/><path d="M29 42 q3 1.5 6 0" stroke="#8a6a50" stroke-width="1.2" fill="none"/><rect x="34" y="42.5" width="9" height="2.6" rx="1.2" transform="rotate(-8 34 42.5)" fill="#5d4a33"/><circle cx="43" cy="41.6" r="1.2" fill="#a855f7"/><path d="M45 40 q3-2 4-5 M46.5 41 q3-3 4.5-7" stroke="#9cb389" stroke-width="0.9" fill="none" opacity="0.5"/><path d="M10 64 q4-14 22-14 q18 0 22 14 z" fill="#2a3520"/><path d="M24 51 l8 6 8-6" fill="none" stroke="#1a2214" stroke-width="1.6"/><path d="M27 64 q5-6 10-6 q5 0 10 6" fill="#caa27e" opacity="0.9"/></svg>';
 
-var PAGE_IDS = ['home', 'agent', 'analyzer', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
+var PAGE_IDS = ['home', 'view-holograms', 'view-tools', 'agent', 'analyzer', 'toolkit', 'responder', 'worknotes', 'guides', 'academy'];
 
 var CHANGELOG = [
   { v:'v1.7', date:'Dec 17, 2026', title:'In-page guide viewer, Agent page & auto-hover sidebar', items:[

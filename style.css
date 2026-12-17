@@ -186,3 +186,121 @@ body.gate-locked { overflow:hidden; }
 #gate-auth { display:block; }
 #gate-auth.hidden { display:none; }
 .gate-granted .gate-boot-fill { background:linear-gradient(90deg,#34d399,#a3e635); box-shadow:0 0 12px rgba(52,211,153,.55); }
+
+/* ============ HOLOGRAM UI PACK (3D OS City + Tools Hologram) ============ */
+:root {
+  --cyan:#22d3ee; --cyan-glow:rgba(34,211,238,.35);
+  --purple:#a855f7; --purple-glow:rgba(168,85,247,.45);
+  --muted:#98a698;
+  --olive-border:#2e3b2e; --olive-panel:#151c12; --olive-surface:#1a2416;
+}
+.holo-viewport-wrap {
+  position: relative;
+  height: 625px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--olive-border);
+  background: #050908;
+  box-shadow: 0 22px 55px rgba(0,0,0,.78), inset 0 0 36px rgba(34,211,238,.14);
+}
+#holo-city-canvas, #tools-holo-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+.holo-hud-top {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; pointer-events: none; z-index: 15;
+}
+.hud-badge {
+  font-size: .7rem; letter-spacing: 1.4px; color: var(--cyan);
+  background: rgba(8,16,18,.86); border: 1px solid rgba(34,211,238,.35);
+  padding: 5px 10px; border-radius: 6px;
+}
+.hud-controls { display: flex; gap: 5px; flex-wrap: wrap; pointer-events: auto; }
+.hud-btn {
+  padding: 5px 9px; border-radius: 6px; font-size: .76rem; font-weight: 600;
+  min-height: 0; background: rgba(16,24,18,.9);
+  border: 1px solid rgba(34,211,238,.35); color: #cffafe; cursor: pointer;
+}
+.hud-btn:hover { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
+
+.holo-hud-bottom { position: absolute; bottom: 10px; left: 12px; right: 12px; pointer-events: auto; z-index: 15; }
+.quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-chips .chip {
+  padding: 5px 10px; border-radius: 99px; font-size: .74rem;
+  background: rgba(14,22,18,.88); border: 1px solid var(--olive-border); color: var(--sage); cursor: pointer; min-height: 0;
+}
+.quick-chips .chip:hover { border-color: var(--cyan); }
+.chip-with-logo { display: inline-flex; align-items: center; gap: 6px; }
+.chip-active { background: #263326; border-color: var(--cyan); color: #e0f2fe; }
+
+.holo-screen-overlay {
+  position: absolute; top: 56px; right: 16px; width: 392px;
+  max-height: calc(100% - 122px);
+  background: linear-gradient(155deg, rgba(10,26,32,.92) 0%, rgba(12,18,26,.94) 100%);
+  border: 1px solid rgba(34,211,238,.65);
+  border-radius: 14px;
+  box-shadow: 0 0 32px rgba(34,211,238,.25), inset 0 0 22px rgba(34,211,238,.12);
+  backdrop-filter: blur(10px);
+  display: flex; flex-direction: column; overflow: hidden; z-index: 25;
+  opacity: 0; transform: translateX(30px) scale(.95); pointer-events: none;
+  transition: opacity .28s ease, transform .28s cubic-bezier(.22,1,.36,1);
+}
+.holo-screen-overlay.open { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; }
+.holo-screen-scanlines {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(34,211,238,.04) 0px, rgba(34,211,238,.04) 1px, transparent 1px, transparent 4px);
+}
+.holo-screen-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px; border-bottom: 1px solid rgba(34,211,238,.28);
+  position: relative; z-index: 2;
+}
+.holo-screen-id { display: flex; align-items: center; gap: 10px; }
+.holo-scr-logo {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: rgba(8,16,20,.85); border: 1px solid rgba(34,211,238,.45); padding: 3px;
+}
+.holo-screen-id h2 { font-size: 1rem; color: #e0f2fe; line-height: 1.2; }
+.holo-scr-kernel { font-size: .7rem; color: var(--cyan); font-family: Consolas, monospace; margin-top: 2px; }
+.holo-scr-tabs {
+  display: flex; gap: 4px; padding: 8px 10px;
+  border-bottom: 1px solid rgba(34,211,238,.2);
+  overflow-x: auto; position: relative; z-index: 2;
+}
+.holo-scr-tab {
+  padding: 5px 9px; border-radius: 6px; font-size: .72rem; font-weight: 600; white-space: nowrap;
+  min-height: 0; background: rgba(12,22,24,.85); border: 1px solid transparent; color: var(--sage); cursor: pointer;
+}
+.holo-scr-tab.active { background: rgba(34,211,238,.18); border-color: var(--cyan); color: #e0f2fe; }
+.holo-scr-body { padding: 12px 14px; overflow-y: auto; font-size: .83rem; line-height: 1.5; position: relative; z-index: 2; flex: 1; }
+
+.holo-stream-line { font-family: Consolas, monospace; font-size: .74rem; color: var(--cyan); margin-bottom: 10px; min-height: 18px; }
+.holo-section-label { font-size: .68rem; letter-spacing: 1.3px; color: #94a3b8; font-weight: 700; margin: 10px 0 6px; text-transform: uppercase; }
+.holo-list { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; color: #e2e8f0; }
+.holo-mono li { font-family: Consolas, monospace; font-size: .76rem; }
+.inspect-summary { font-size: .83rem; color: #cbd5e1; line-height: 1.5; }
+.holo-pill-row { display: flex; flex-direction: column; gap: 6px; }
+.holo-pill { background: rgba(34,211,238,.1); border: 1px solid rgba(34,211,238,.35); border-radius: 8px; padding: 6px 10px; font-size: .78rem; color: #cffafe; }
+.holo-code-box { background: rgba(6,12,14,.85); border: 1px solid rgba(34,211,238,.3); border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: .76rem; color: #a5f3fc; }
+.holo-bars { display: flex; flex-direction: column; gap: 10px; }
+.holo-bar-meta { display: flex; justify-content: space-between; font-size: .78rem; margin-bottom: 4px; color: #e2e8f0; }
+.holo-bar-track { width: 100%; height: 7px; border-radius: 99px; background: rgba(15,23,42,.9); border: 1px solid rgba(34,211,238,.25); overflow: hidden; }
+.holo-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#06b6d4,#22d3ee); box-shadow: 0 0 10px rgba(34,211,238,.6); transition: width .65s cubic-bezier(.22,1,.36,1); }
+.holo-bar-fill.cmp-purple { background: linear-gradient(90deg,#9333ea,#c084fc); box-shadow: 0 0 10px rgba(168,85,247,.6); }
+.cmp-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: .8rem; }
+.holo-select { background: #0b161a; color: #e0f2fe; border: 1px solid rgba(34,211,238,.5); border-radius: 6px; padding: 4px 8px; font-size: .78rem; }
+.cmp-grid { display: flex; flex-direction: column; gap: 9px; }
+.cmp-metric { font-size: .72rem; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
+.cmp-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cmp-side span { font-size: .72rem; display: block; margin-bottom: 2px; color: #cbd5e1; }
+.cmp-side.win span b { color: #3ddc84; }
+.cmp-summary { margin-top: 12px; padding: 8px 10px; border-radius: 8px; font-size: .75rem; background: rgba(15,25,30,.8); border: 1px solid rgba(34,211,238,.28); line-height: 1.5; }
+.holo-analyzer-cta { width: 100%; margin-top: 12px; }
+
+@media (max-width: 768px) {
+  .holo-viewport-wrap { height: 575px; }
+  .holo-screen-overlay { left: 10px; right: 10px; width: auto; top: auto; bottom: 52px; max-height: 62%; transform: translateY(25px) scale(.96); }
+  .holo-screen-overlay.open { transform: translateY(0) scale(1); }
+  .holo-hud-bottom { bottom: 6px; left: 8px; right: 8px; }
+  .holo-hud-bottom .quick-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+}

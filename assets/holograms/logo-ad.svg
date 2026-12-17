@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <circle cx="60" cy="60" r="52" fill="#0e1615" stroke="#22d3ee" stroke-width="2" stroke-opacity="0.7"/>
+  <polygon points="60,22 92,78 28,78" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-width="2.6"/>
+  <circle cx="60" cy="28" r="6" fill="#a855f7"/>
+  <circle cx="34" cy="76" r="6" fill="#22d3ee"/>
+  <circle cx="86" cy="76" r="6" fill="#22d3ee"/>
+  <text x="60" y="68" text-anchor="middle" fill="#e0f2fe" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">AD</text>
+</svg>

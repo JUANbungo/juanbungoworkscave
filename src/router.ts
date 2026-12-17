@@ -164,7 +164,9 @@ function dismissChatTip(ev) {
 function showPage(target) {
   if (PAGE_IDS.indexOf(target) === -1) target = 'home';
   document.querySelectorAll('.page-section').forEach(function(sec) {
-    sec.classList.toggle('active-page', sec.id === target);
+    var on = sec.id === target;
+    sec.classList.toggle('active-page', on);
+    sec.classList.toggle('active', on);
   });
   document.querySelectorAll('.sidebar-link').forEach(function(link) {
     link.classList.toggle('active', link.getAttribute('data-target') === target);
@@ -175,6 +177,7 @@ function showPage(target) {
     try { history.replaceState(null, '', wanted); } catch (err) { location.hash = wanted; }
   }
 }
+  window.dispatchEvent(new Event('resize'));
 document.querySelectorAll('.sidebar-link').forEach(function(link) {
   link.addEventListener('click', function(e) {
     e.preventDefault();
@@ -572,6 +575,14 @@ if (!localStorage.getItem('itscc_visited')) {
   runDemoTicket();
 }
 applyAssets();
+(function initHoloEngines() {
+  var start = function() {
+    try { if ((window as any).initWorkscaveHoloCity) (window as any).initWorkscaveHoloCity(); } catch (err) {}
+    try { if ((window as any).initWorkscaveToolsHolo) (window as any).initWorkscaveToolsHolo(); } catch (err) {}
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 0);
+})();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(function () {});
 }

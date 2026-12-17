@@ -1,5 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <polygon points="50,6 90,28 90,72 50,94 10,72 10,28" fill="#111812" stroke="#22d3ee" stroke-width="2.5"/>
-  <polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="none" stroke="#a855f7" stroke-width="1.6" opacity="0.85"/>
-  <text x="50" y="58" text-anchor="middle" fill="#e6ebe6" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" letter-spacing="1">JB</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+  <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22d3ee"/>
+    <stop offset="52%" stop-color="#a855f7"/>
+    <stop offset="100%" stop-color="#e879f9"/>
+  </linearGradient>
+  <radialGradient id="core" cx="38%" cy="30%" r="72%">
+    <stop offset="0%" stop-color="#0c3452" stop-opacity="0.96"/>
+    <stop offset="58%" stop-color="#051324" stop-opacity="0.96"/>
+    <stop offset="100%" stop-color="#020811" stop-opacity="0.98"/>
+  </radialGradient>
+  <linearGradient id="glassSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/>
+    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" fill="#38bdf8" opacity="0.09"/>
+  </pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowSoft" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="1.8" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+</defs>
+  <polygon points="64,4 116,34 116,94 64,124 12,94 12,34" fill="url(#core)" stroke="url(#rim)" stroke-width="3.2" filter="url(#glowSoft)"/>
+  <polygon points="64,12 108,38 108,90 64,116 20,90 20,38" fill="none" stroke="#22d3ee" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+  <polygon points="64,12 108,38 108,90 64,116 20,90 20,38" fill="url(#scanlines)"/>
+  <path d="M22,38 L64,13 L98,33 C76,30 46,42 22,68 Z" fill="url(#glassSheen)" opacity="0.52"/>
+  <g filter="url(#glow)">
+    <polygon points="64,26 94,44 94,84 64,102 34,84 34,44" fill="#22d3ee" fill-opacity="0.14" stroke="#e879f9" stroke-width="1.8"/>
+    <text x="64" y="75" text-anchor="middle" fill="#f0f9ff" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="1">JB</text>
+  </g>
 </svg>

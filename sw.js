@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v8';
+var CACHE = 'itscc-v9';
 var CORE = [
   './',
   './command-center.html',
@@ -15,7 +15,10 @@ var CORE = [
   './holo-engine.js',
   './tools-holo.js',
   './assets/holograms/logo-windows.svg',
-  './assets/holograms/holo-girl-hologram.png'
+  './assets/holograms/holo-girl-hologram.png',
+  './vendor/three.min.js',
+  './holo-avatars-data.js',
+  './holo-glue.js'
 ];
 
 self.addEventListener('install', function (e) {

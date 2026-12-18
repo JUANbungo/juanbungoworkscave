@@ -86,7 +86,7 @@ check('holo girl color API: 6 presets, cycle + labels + HUD buttons + localStora
   } catch (e) { errors1.push('color: ' + e.message); return false; }
 })());
 check('all legacy pages still present (home, agent, analyzer, academy, guides + 2 holo views)', ['home', 'agent', 'analyzer', 'academy', 'guides', 'view-holograms', 'view-tools'].every(id => !!d.getElementById(id)));
-check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn'));
+check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn-top'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);
 
 setTimeout(() => {
@@ -135,7 +135,7 @@ setTimeout(() => {
   })());
   check('Lock Workspace re-locks (intro resumes, gate-locked back)', (() => {
     try {
-      d.getElementById('lock-btn').click();
+      d.getElementById('lock-btn-top').click();
       return d.body.classList.contains('gate-locked') && !d.getElementById('lock-screen').classList.contains('unlocked') && !w.__intro.paused;
     } catch (e) { errors1.push('relock: ' + e.message); return false; }
   })());

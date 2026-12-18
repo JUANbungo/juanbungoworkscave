@@ -428,6 +428,7 @@ async function gateUnlockCode(): Promise<void> {
 }
 
 function gateComplete(msg: string): void {
+  if ((window as any).workscaveTerminalStop) (window as any).workscaveTerminalStop();
   localStorage.setItem(GATE_UNTIL_KEY, String(Date.now() + GATE_TRUST_MS));
   gateError('');
   gateStatus('');
@@ -461,6 +462,18 @@ async function gateAttemptCode(): Promise<void> {
   if ((window as any).workscaveAccessDenied) (window as any).workscaveAccessDenied('\u26a0 WARNING: ACCESS DENIED // INVALID PASSCODE');
 }
 
+function gateGuestDemo(): void {
+  if ((window as any).workscaveStopAllLockscreenAudio) (window as any).workscaveStopAllLockscreenAudio();
+  if ((window as any).workscaveTerminalStop) (window as any).workscaveTerminalStop();
+  gateError('');
+  gateStatus('');
+  document.body.classList.remove('gate-locked');
+  if ((window as any).workscaveUnlockCinematic) (window as any).workscaveUnlockCinematic();
+  var lockStatus = document.getElementById('status-line');
+  if (lockStatus) lockStatus.textContent = 'LIVE DEMO MODE \u2014 guest / recruiter access granted. \u2713';
+  renderWelcome();
+}
+
 function workscaveRelock(): void {
   localStorage.removeItem(GATE_UNTIL_KEY);
   document.body.classList.add('gate-locked');
@@ -472,6 +485,7 @@ function workscaveGateLocked(): boolean {
 }
 (window as any).gateAttemptScan = gateAttemptScan;
 (window as any).gateAttemptCode = gateAttemptCode;
+(window as any).workscaveGuestDemo = gateGuestDemo;
 (window as any).workscaveRelock = workscaveRelock;
 (window as any).workscaveGateLocked = workscaveGateLocked;
 
@@ -510,7 +524,38 @@ function gateInit(): void {
   }
 }
 
+/* ================= LEARNING / PRO MODE ================= */
+function applyUiMode(): void {
+  var pro = localStorage.getItem('workscaveUiMode') === 'pro';
+  document.body.classList.toggle('pro-mode', pro);
+  var btn = document.getElementById('mode-toggle-btn');
+  if (btn) btn.textContent = pro ? '\u26A1 Pro Mode' : '\uD83C\uDF93 Learning Mode';
+}
+function toggleUiMode(): void {
+  var pro = localStorage.getItem('workscaveUiMode') === 'pro';
+  localStorage.setItem('workscaveUiMode', pro ? 'learning' : 'pro');
+  applyUiMode();
+  toast(pro ? 'Shift Pro Mode \u2014 compact layout, quick actions' : 'Learning Mode \u2014 guided explanations on');
+}
+(window as any).toggleUiMode = toggleUiMode;
+applyUiMode();
+
 /* ================= INIT ================= */
+function updateOpenBadges(): void {
+  var zones: Array<[string, string]> = [['open-london', 'Europe/London'], ['open-cet', 'Europe/Berlin']];
+  for (var i = 0; i < zones.length; i++) {
+    var badge = document.getElementById(zones[i][0]);
+    if (!badge) continue;
+    try {
+      var hour = parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: zones[i][1] }).format(new Date()), 10);
+      var open = hour >= 8 && hour < 18;
+      badge.textContent = open ? 'OPEN' : 'OFF-HOURS';
+      badge.className = 'open-badge ' + (open ? 'open-badge-on' : 'open-badge-off');
+    } catch (err) { /* Intl timezone unsupported: leave badge empty */ }
+  }
+}
+updateOpenBadges();
+setInterval(updateOpenBadges, 30000);
 tickClocks();
 setInterval(tickClocks, 1000);
 setInterval(function() { tickSlaTimer(); }, 1000);

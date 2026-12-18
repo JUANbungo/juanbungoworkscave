@@ -205,6 +205,17 @@ function normProblemText(s) {
     .replace(/\bshuts down\b|\bshutting down\b/g, 'shut down')
     .replace(/\bdisconnects\b|\bdisconnected\b|\bdisconnecting\b/g, 'disconnect')
     .replace(/\bslowly\b/g, 'slow')
+    .replace(/\bmicrosoft 365\b|\boffice 365\b|\bo365\b|\bmicrosoft365\b/g, 'm365')
+    .replace(/\bazure ad\b|\bazure active directory\b|\bentra id\b/g, 'entra')
+    .replace(/\bactive directory\b/g, 'ad ')
+    .replace(/\bblue screen of death\b|\bblue screen\b|\bbsod error\b/g, 'bsod')
+    .replace(/\bmac ?os\b|\bmac ?book pro\b|\bmac ?book air\b/g, 'macos macbook')
+    .replace(/\btwo ?-?factor\b|\bmulti ?-?factor\b|\b2fa\b/g, 'mfa')
+    .replace(/\bthunderbolt\b|\busb ?-?c\b/g, 'usb')
+    .replace(/\bno signal\b/g, 'monitor')
+    .replace(/\bartificial intelligence\b|\bmachine learning\b|\bdeep learning\b|\bneural net(wor)?k?\b|\bllm\b|\bchatgpt\b|\bcopilot ai\b/g, 'ai model')
+    .replace(/\bgraphics card\b|\bvideo card\b/g, 'gpu')
+    .replace(/\bout of gpu memory\b/g, 'cuda out of memory')
     .replace(/[^a-z0-9. ]+/g, ' ')
     .replace(/\s+/g, ' ')) + ' ';
 }
@@ -299,6 +310,22 @@ function chatGuideFor(q) {
   return null;
 }
 
+function escalationLadder(best, sev) {
+  var id = best.id || '';
+  var l3 = 'L3: infrastructure/platform layer \u2014 server config, network policy or identity changes beyond L2 rights.';
+  var l4 = 'L4: architecture, capacity or process-level RCA when the same root cause recurs across incidents.';
+  var map = {
+    vpn: 'L1\u2192L2: VPN appliance/firewall rules. ' + l3 + ' ' + l4,
+    macos: 'L1\u2192L2: macOS admin (keychain rebuild, Jamf policies). ' + l3 + ' ' + l4,
+    linux_cli: 'L1\u2192L2: Linux admin (service/pkg recovery). ' + l3 + ' ' + l4,
+    entra: 'L1\u2192L2: Entra/identity admin (CA policies, tokens). L3: security team for phishing/impossible-travel. ' + l4,
+    printer_hw: 'L1\u2192L2: print-server admin (drivers, queues). ' + l3 + ' Vendor contract for confirmed hardware faults.',
+    powershell_auto: 'L1\u2192L2: service accounts, WinRM/TrustedHosts, CredSSP. ' + l3 + ' ' + l4,
+    ai_infra: 'L1\u2192ML/engineering team for model internals. ' + l3 + ' ' + l4
+  };
+  return map[id] || ('L1\u2192L2 if no client-side fix within the update window. ' + l3 + ' ' + l4);
+}
+
 function offlineAnalyze(problem, platform, sev) {
   var t = normProblemText(problem);
   var scored = [];
@@ -348,6 +375,7 @@ function offlineAnalyze(problem, platform, sev) {
       ],
       escalation:'Escalate to the matching L2 queue if no client-side fault is found before the ' + rule.short + ' update window, or if the fault affects multiple users.',
       dataToGather:'Exact error text, screenshots, recent-change list, scope (who/what is affected), logs.',
+      cli:['ipconfig /all','Get-WinEvent -FilterHashtable @{LogName="System";Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20'],
       tools: recommendToolkit(problem, platform)
     };
   }
@@ -365,6 +393,8 @@ function offlineAnalyze(problem, platform, sev) {
     escalation: best.escalation,
     dataToGather: best.dataToGather,
     estimate: estimate,
+    cli: (best.cli && best.cli.length) ? best.cli : ['ipconfig /all', 'Get-WinEvent -FilterHashtable @{LogName="System";Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20'],
+    escalationLadder: escalationLadder(best, sev),
     tools: recommendToolkit(problem, platform),
     engine: 'offline rule-based engine'
   };
@@ -373,7 +403,7 @@ function offlineAnalyze(problem, platform, sev) {
 async function mistralAnalyze(problem, platform, sev) {
   var key = localStorage.getItem('mistral_api_key');
   var model = localStorage.getItem('mistral_model') || 'mistral-small-latest';
-  var sys = 'You are a senior European enterprise IT support L1/L2 engineer. Reply ONLY with minified JSON: {"title":str,"l1":[str steps],"planb":[str fallbacks],"escalation":str,"dataToGather":str,"estimate":"quick"|"extended","tools":[tool ids]}. Tool ids allowed: gws-admin,gws-gmail,gws-drive,gws-meet,rdp,teamviewer,anydesk,splashtop,servicenow,jsm,freshservice,zendesk,eventviewer,taskmgr,powershell,sysinternals,wireshark,ping,tracert,nslookup,netstat,hwmonitor,memtest86,crystaldiskinfo,ad,intune,sccm,pdq. Stay strictly on the described client issue — never answer a different question. Use British English (apologise, behaviour, whilst, prioritised).';
+  var sys = 'You are a senior European enterprise IT support L1/L2 engineer. Reply ONLY with minified JSON: {"title":str,"l1":[str steps],"planb":[str fallbacks],"cli":[str read-only commands],"escalation":str,"dataToGather":str,"estimate":"quick"|"extended","tools":[tool ids]}. Keep every step concise, accurate and step-by-step (max 2 lines each); CLI entries must be read-only diagnostic commands safe to run without admin rights. Tool ids allowed: gws-admin,gws-gmail,gws-drive,gws-meet,rdp,teamviewer,anydesk,splashtop,servicenow,jsm,freshservice,zendesk,eventviewer,taskmgr,powershell,sysinternals,wireshark,ping,tracert,nslookup,netstat,hwmonitor,memtest86,crystaldiskinfo,ad,intune,sccm,pdq. Stay strictly on the described client issue \u2014 never answer a different question. Use British English (apologise, behaviour, whilst, prioritised).';
   var res = await fetch('https://api.mistral.ai/v1/chat/completions', {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
@@ -1092,6 +1122,18 @@ async function chatSend() {
   var input = document.getElementById('chat-input');
   var q = input.value.trim();
   if (!q) return;
+  if (q.charAt(0) === '/' && (window as any).workscaveSlashRun) {
+    input.value = '';
+    var pop = document.getElementById('chat-slash-pop');
+    if (pop) pop.remove();
+    chatLog.push({ role: 'user', text: q });
+    saveChat(); renderChat();
+    setTyping(true);
+    await new Promise(function (r) { setTimeout(r, 250); });
+    setTyping(false);
+    (window as any).workscaveSlashRun(q);
+    return;
+  }
   input.value = '';
   chatLog.push({ role:'user', text:q });
   saveChat(); renderChat();
@@ -1233,6 +1275,8 @@ function learnTab(mode, btn) {
   document.getElementById('learn-body').innerHTML =
     mode === 'l1' ? renderLearnList(1) : mode === 'l2' ? renderLearnList(2) :
     mode === 'client' ? renderLearnList(3) :
+    mode === 'l4' ? renderLearnList(4) :
+    mode === 'ai' ? renderLearnList(5) :
     mode === 'exam' ? renderExamIntro() : renderRpList();
 }
 
@@ -1241,7 +1285,9 @@ function renderLearnList(lv) {
   var done = learnDoneList();
   var items = LESSONS.filter(function (l) { return l.lv === lv; });
   var doneCount = items.filter(function (l) { return done.indexOf(l.id) !== -1; }).length;
+  var pct = items.length ? Math.round(doneCount / items.length * 100) : 0;
   var html = '<div class="mb-2 text-[11px] text-slate-400">' + items.length + ' lessons · ' + doneCount + ' reviewed · click a lesson to study, then mark it reviewed</div>';
+  html += '<div class="mb-3 h-1.5 rounded-full bg-[#1d2717] overflow-hidden"><div class="h-full rounded-full" style="width:' + pct + '%;background:linear-gradient(90deg,#e3c987,#a855f7)"></div></div>';
   html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">';
   items.forEach(function (l) {
     var isDone = done.indexOf(l.id) !== -1;
@@ -1282,26 +1328,60 @@ function toggleLessonDone(id) {
 }
 
 /* ---------- exam ---------- */
+function weakTopicsText() {
+  try {
+    var weak = JSON.parse(localStorage.getItem('itscc_weak_topics') || '{}');
+    var keys = Object.keys(weak).sort(function (a, b) { return weak[b] - weak[a]; }).slice(0, 3);
+    return keys.map(function (k) { return k + ' (' + weak[k] + ' missed)'; }).join(' · ');
+  } catch (e) { return ''; }
+}
+function examHistoryText() {
+  try {
+    var hist = JSON.parse(localStorage.getItem('itscc_exam_history') || '[]');
+    return hist.slice(-5).map(function (h) { return h.d + ' ' + h.tier + ' ' + h.pct + '%'; }).join(' · ');
+  } catch (e) { return ''; }
+}
 function renderExamIntro() {
   var best = localStorage.getItem('itscc_exam_best');
   var bestTxt = best ? ('Best score: ' + best + '%') : 'No attempt yet — pass mark is 70%.';
-  return '<div class="text-[11px] text-slate-400 mb-3">' + EXAM_BANK.length + ' questions in the bank · 10-question random draw · ' + bestTxt + '</div>' +
+  var weak = weakTopicsText();
+  var hist = examHistoryText();
+  return '<div class="text-[11px] text-slate-400 mb-1">' + EXAM_BANK.length + ' questions in the bank · 10-question random draw · ' + bestTxt + '</div>' +
+    (weak ? '<div class="text-[11px] text-amber-300/80 mb-1">Weak areas: ' + weak + '</div>' : '') +
+    (hist ? '<div class="text-[11px] text-slate-500 mb-3">Recent: ' + hist + '</div>' : '<div class="mb-3"></div>') +
+    '<div class="flex flex-wrap items-center gap-2 mb-2">' +
+    '<span class="text-xs text-slate-400">Tier:</span>' +
+    '<button onclick="startExam(0,false)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">All</button>' +
+    '<button onclick="startExam(1,false)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L1</button>' +
+    '<button onclick="startExam(2,false)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L2</button>' +
+    '<button onclick="startExam(3,false)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L3</button>' +
+    '<button onclick="startExam(4,false)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L4</button>' +
+    '<button onclick="startExam(5,false)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">AI/DL</button>' +
+    '</div>' +
     '<div class="flex flex-wrap items-center gap-2 mb-4">' +
-    '<span class="text-xs text-slate-400">Scope:</span>' +
-    '<button onclick="startExam(0)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">All levels</button>' +
-    '<button onclick="startExam(1)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L1 only</button>' +
-    '<button onclick="startExam(2)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L2 only</button>' +
-    '<button onclick="startExam(3)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">Client only</button>' +
+    '<span class="text-xs text-slate-400">Mode:</span>' +
+    '<button onclick="startExam(0,\'practice\')" class="btn-blood rounded-lg px-3 py-1.5 text-xs">Practice (instant explanation)</button>' +
+    '<button onclick="startExam(0,\'timed\')" class="btn-blood rounded-lg px-3 py-1.5 text-xs">Timed Mock (10 min)</button>' +
     '</div><div id="exam-area"></div>';
 }
 
-function startExam(lvFilter) {
+function startExam(lvFilter, mode) {
   var pool = EXAM_BANK.filter(function (q) { return !lvFilter || q.lv === lvFilter; });
   for (var i = pool.length - 1; i > 0; i--) {
     var j = Math.floor(Math.random() * (i + 1));
     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
-  examState = { qs: pool.slice(0, 10), idx: 0, answers: [] };
+  examState = { qs: pool.slice(0, 10), idx: 0, answers: [], mode: mode || 'standard', tier: lvFilter || 0, deadline: 0, timerId: null };
+  if (examState.mode === 'timed') {
+    examState.deadline = Date.now() + 600000;
+    examState.timerId = setInterval(function () {
+      if (!examState) return;
+      var left = Math.max(0, Math.round((examState.deadline - Date.now()) / 1000));
+      var el = document.getElementById('exam-timer');
+      if (el) el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+      if (left <= 0) { clearInterval(examState.timerId); examState.timerId = null; examState.idx = examState.qs.length; endExam(); }
+    }, 1000);
+  }
   renderExamQ();
 }
 
@@ -1310,8 +1390,9 @@ function renderExamQ() {
   if (st.idx >= st.qs.length) return endExam();
   var q = st.qs[st.idx];
   var html = '<div class="max-w-2xl"><div class="flex items-center gap-2 mb-2">' +
-    '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1d2717] text-[#e3c987] border border-[#cbb06a]">L' + q.lv + '</span>' +
-    '<span class="text-[11px] text-slate-400">Question ' + (st.idx + 1) + ' of ' + st.qs.length + '</span></div>' +
+    '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1d2717] text-[#e3c987] border border-[#cbb06a]">' + (q.lv === 5 ? 'AI' : 'L' + q.lv) + '</span>' +
+    '<span class="text-[11px] text-slate-400">Question ' + (st.idx + 1) + ' of ' + st.qs.length + (st.mode === 'practice' ? ' · practice' : '') + '</span>' +
+    (st.mode === 'timed' ? '<span id="exam-timer" class="ml-auto text-[11px] text-amber-300 font-mono"></span>' : '') + '</div>' +
     '<div class="text-sm font-bold mb-3">' + q.q + '</div><div class="space-y-2">';
   q.o.forEach(function (opt, oi) {
     html += '<button onclick="examPick(' + oi + ')" class="w-full text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all px-3 py-2 text-xs">' +
@@ -1323,17 +1404,40 @@ function renderExamQ() {
 
 function examPick(oi) {
   var st = examState;
-  st.answers.push({ q: st.qs[st.idx], pick: oi });
+  var q = st.qs[st.idx];
+  st.answers.push({ q: q, pick: oi });
+  if (st.mode !== 'practice') { st.idx++; renderExamQ(); return; }
+  var area = document.getElementById('exam-area');
+  if (area) area.querySelectorAll('button').forEach(function (b) { b.disabled = true; b.classList.add('opacity-60'); });
+  var ok = oi === q.a;
+  var fb = '<div class="max-w-2xl mt-3"><div class="rounded-lg border p-3 text-xs ' + (ok ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-rose-500/50 bg-rose-500/10') + '">' +
+    '<div class="font-bold mb-1">' + (ok ? '✓ Correct!' : '✗ Not quite — correct: ' + String.fromCharCode(65 + q.a) + '. ' + q.o[q.a]) + '</div>' +
+    '<div class="text-slate-300">' + q.why + '</div></div>' +
+    '<button onclick="examNext()" class="btn-blood rounded-lg px-3 py-1.5 text-xs mt-2">Next question</button></div>';
+  if (area) area.insertAdjacentHTML('beforeend', fb);
+}
+function examNext() {
+  var st = examState;
   st.idx++;
+  if (st.idx >= st.qs.length) return endExam();
   renderExamQ();
 }
 
 function endExam() {
   var st = examState;
+  if (st.timerId) { clearInterval(st.timerId); st.timerId = null; }
   var correct = st.answers.filter(function (a) { return a.pick === a.q.a; }).length;
   var pct = Math.round(correct / st.answers.length * 100);
   var prev = parseInt(localStorage.getItem('itscc_exam_best') || '0', 10);
   if (pct > prev) localStorage.setItem('itscc_exam_best', String(pct));
+  try {
+    var hist = JSON.parse(localStorage.getItem('itscc_exam_history') || '[]');
+    hist.push({ pct: pct, tier: st.tier ? ('L' + st.tier) : 'All', d: new Date().toISOString().slice(0, 10) });
+    localStorage.setItem('itscc_exam_history', JSON.stringify(hist.slice(-8)));
+    var weak = JSON.parse(localStorage.getItem('itscc_weak_topics') || '{}');
+    st.answers.forEach(function (a) { if (a.pick !== a.q.a) { var key = 'L' + a.q.lv; weak[key] = (weak[key] || 0) + 1; } });
+    localStorage.setItem('itscc_weak_topics', JSON.stringify(weak));
+  } catch (e) { /* storage unavailable */ }
   var passed = pct >= 70;
   var html = '<div class="max-w-2xl"><div class="rounded-lg border p-4 mb-3 ' + (passed ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-rose-500/50 bg-rose-500/10') + '">' +
     '<div class="text-lg font-bold ' + (passed ? 'text-emerald-300' : 'text-rose-300') + '">' + correct + '/' + st.answers.length + ' — ' + pct + '% ' + (passed ? '· PASS' : '· Below 70% — review and retry') + '</div>' +

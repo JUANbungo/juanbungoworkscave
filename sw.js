@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v17';
+var CACHE = 'itscc-v19';
 var CORE = [
   './',
   './command-center.html',
@@ -20,7 +20,12 @@ var CORE = [
   './vendor/three.min.js',
   './holo-avatars-data.js',
   './holo-girl-3d.js',
-  './holo-glue.js'
+  './holo-glue.js',
+  './terminal-init.js',
+  './chat-commands.js',
+  './command-palette.js',
+  './ai-warning.mp3',
+  './ai-shutdown.mp3'
 ];
 
 self.addEventListener('install', function (e) {

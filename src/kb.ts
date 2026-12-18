@@ -28,6 +28,7 @@ interface KBEntry {
   escalation: string;
   dataToGather: string;
   tools: string[];
+  cli?: string[];
 }
 
 interface ToolkitTool {
@@ -461,7 +462,134 @@ var KB: KBEntry[] = [
     ],
     escalation:'Escalate suspected malware/ransomware to L2/Security immediately regardless of Sev level; escalate BitLocker to L2 if the key cannot be located or recovery repeats.',
     dataToGather:'Defender detection ID/threat name, dsregcmd /status, screenshot of the prompt, sender details for phishing, isolation status.',
-    tools:['eventviewer','powershell','sysinternals','intune'] }
+    tools:['eventviewer','powershell','sysinternals','intune'],
+    cli:['dsregcmd /status','Get-MpThreatDetection | Select-Object -First 10','manage-bde -status C:','Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-Windows Defender/Operational";StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15'] },
+  { id:'macos', platform:'windows', root:'macOS-specific fault: keychain password conflicts, Finder/network share caching, Jamf policy or profile enforcement, or macOS update breakage — not a server-side outage.',
+    match:['macos', 'mac os', 'macbook', 'imac', 'keychain', 'jamf', 'finder', 'safari', 'mac share', 'mac password prompt', 'mac update broke', 'self-service', 'profile installed', 'mac vpn', 'apple'],
+    title:'macOS desktop support (Keychain / Finder / Jamf)', estimate:'quick',
+    l1:[
+      'Confirm macOS version (Apple menu > About This Mac) and whether the Mac is Jamf-managed (Self Service app present).',
+      'Keychain password prompts: sign out of the account in System Settings > Apple ID, then back in; verify the keychain is not locked (Keychain Access > login).',
+      'Finder share issues: disconnect the share (Cmd+K, eject), clear the saved credentials for that server in Keychain Access, reconnect.',
+      'Safari-only faults: test in another browser to separate web issue from local profile; clear Safari website data if browser-side.',
+      'If Jamf-enrolled: run a policy inventory update from Self Service and check for failed policies before manual changes.'
+    ],
+    planb:[
+      'Create a fresh local admin test user and reproduce there — separates profile/keychain corruption from the machine build.',
+      'Collect Jamf computer record: last check-in, policies failed, MDM profile status (jamf help via Terminal if needed).',
+      'Safe Mode boot (hold power until options, then Safe Mode) to rule out third-party launch agents.',
+      'Export the relevant console logs around incident time for L3.',
+      'If Keychain corruption is confirmed: back up, then reset the default keychain via Keychain Access preferences.'
+    ],
+    escalation:'Escalate to L2/macOS admin if Jamf policy enforcement fails or the keychain must be rebuilt; escalate to L3 if the fault is in the MDM profile, directory binding or file-server ACLs.',
+    dataToGather:'macOS version, Jamf check-in/policy status, exact keychain prompt wording, share path, console log excerpt.',
+    tools:['anydesk','teamviewer','gws-admin'],
+    cli:['sw_vers','jamf -version','jamf policy','klist -v 2>/dev/null | head -5','dscl . -read /Users/$USER NFSHomeDirectory'] },
+  { id:'linux_cli', platform:'windows', root:'Linux workstation/server fault resolved at CLI level: service state, permissions, disk space or package state — read-only diagnostics first.',
+    match:['linux', 'ubuntu', 'debian', 'rhel', 'centos', 'fedora', 'systemctl', 'systemd', 'journalctl', 'apt', 'dnf', 'yum', 'chmod', 'chown', 'bash', 'ssh server', 'cron', 'nginx', 'docker', 'kernel'],
+    title:'Linux CLI diagnostics (systemd, packages, permissions)', estimate:'quick',
+    l1:[
+      'Capture the failing service name and exact error: systemctl status <service> and journalctl -u <service> -n 50.',
+      'Check disk space and inode exhaustion: df -h and df -i (100% either one breaks services silently).',
+      'Confirm the change window: last, lastlog and /var/log/apt/history.log (or dnf history) for recent package changes.',
+      'Permissions faults: ls -l the failing path; never chmod 777 as a fix — correct owner/group instead.',
+      'Reproduce the exact failing command once and record stdout+stderr verbatim.'
+    ],
+    planb:[
+      'Service restart loop: check for a failed dependency (systemctl list-dependencies <service>) and masking (systemctl is-enabled).',
+      'Package corruption: apt --fix-broken install or dnf distro-sync — after confirming with the change owner.',
+      'SSH lockout risk: keep an existing session open whilst testing sshd config changes (sshd -t before restart).',
+      'Collect /etc/os-release, uname -a and the full journal window for L3.',
+      'If the server is production: propose a change ticket instead of live remediation.'
+    ],
+    escalation:'Escalate to L3 for kernel/OS-level faults, storage/LVM issues or anything needing root on shared production systems; escalate to L4 for architecture-level redesign (single points of failure, capacity).',
+    dataToGather:'OS release, service unit name, journal excerpt, df -h/-i output, recent package history.',
+    tools:['anydesk','teamviewer'],
+    cli:['systemctl --failed','journalctl -p err -S -1h --no-pager | tail -30','df -h && df -i','free -m','ss -tulpn | head -20'] },
+  { id:'entra', platform:'identity', root:'Entra ID / identity-plane fault: Conditional Access changes, token or session invalidation, device registration or sync issues — not a simple password reset.',
+    match:['entra', 'azure ad', 'conditional access', 'device registration', 'hybrid join', 'dsreg', 'sso fails', 'token', 'refresh token', 'session revoked', 'entra id', 'ca policy', 'compliance check failed sign-in'],
+    title:'Entra ID / Conditional Access sign-in failures', estimate:'extended',
+    l1:[
+      'Capture the sign-in error code from the user (or admin: Entra ID > Sign-in logs for the UPN).',
+      'Check the exact failure: MFA denied, device non-compliant, location blocked, or app consent missing.',
+      'Confirm whether the user is the only one affected — a CA policy change affects everyone matching it.',
+      'Have the user retry from the enrolled primary device on the corporate network before any portal change.',
+      'klist purge + browser profile sign-out/sign-in clears stale tokens client-side.'
+    ],
+    planb:[
+      'Admin path: Entra ID > Users > sign-in logs — read the failure reason and the CA policy that fired (What If tool).',
+      'Revoke sessions only with user consent and identity verification — it signs out every device.',
+      'Device registration: dsregcmd /status — check AzureAdJoined / WorkplaceJoined state.',
+      'Check for recent CA policy edits in the audit logs before assuming client fault.',
+      'Package the UPN, correlation ID, timestamp and error code for L2 identity team.'
+    ],
+    escalation:'Escalate to L2 identity/Entra admin for CA policy review or token revocation; escalate to L3/security immediately if sign-in failures follow phishing indicators or impossible-travel signals.',
+    dataToGather:'UPN, sign-in correlation ID, error code, CA policy name, dsregcmd /status output.',
+    tools:['gws-admin','ad','eventviewer'],
+    cli:['dsregcmd /status','whoami /upn','klist purge','klist'] },
+  { id:'printer_hw', platform:'hardware', root:'Print or physical-hardware fault: spooler jams, driver mismatch, port/IP changes or consumable/hardware failure — mechanical and queue causes first, drivers second.',
+    match:['printer', 'print queue', 'spooler', 'jam', 'toner', 'print server', 'network printer', 'scanner', 'usb device not recognised', 'peripheral', 'dock', 'monitor no signal', 'keyboard not working', 'webcam not working', 'headset'],
+    title:'Printer & peripheral hardware triage', estimate:'quick',
+    l1:[
+      'Scope: one user or the whole floor? One printer or all? (Spooler fault vs device fault vs server fault.)',
+      'Power-cycle the printer properly (off, 30 seconds, on) and print its self-test/configuration page.',
+      'Windows: stop the Print Spooler service, clear %systemroot%\\System32\\spool\\PRINTERS, restart the service.',
+      'Check the port: printer IP changed by DHCP? Ping the printer and match the port IP in printer properties.',
+      'Try a different driver path: PCL6 vs PS vs class driver — note which before changing.'
+    ],
+    planb:[
+      'Re-add the printer with the correct driver from the print server \\\\printserver instead of a vendor CDN driver.',
+      'Test local printing (e.g. Microsoft Print to PDF) to separate application vs queue vs device.',
+      'Hardware: check consumables, jam sensors and error codes on the panel; record the exact code for the vendor.',
+      'For docks/peripherals: test the device on another machine to separate device vs port vs driver.',
+      'If server-side (whole floor): check the print server queue and event log — that is L2/print-server admin territory.'
+    ],
+    escalation:'Escalate to L2 for print-server or driver-package faults; escalate to L3 for VLAN/port or print-server infrastructure changes; vendor hardware faults go to the facilities/vendor contract, not IT escalation.',
+    dataToGather:'Printer model, IP, port config, spooler event entries, exact panel error code, scope of affected users.',
+    tools:['anydesk','teamviewer','eventviewer'],
+    cli:['Get-Service Spooler','Get-Printer | Format-Table Name,DriverName,PortName','Get-PrintJob -PrinterName "<queue>"','Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-PrintService/Operational";StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15'] },
+  { id:'powershell_auto', platform:'windows', root:'Automation/scripting request or failure: PowerShell execution policy, module state, scheduled task or remoting (WinRM) configuration — read-only verification before any change.',
+    match:['powershell', 'script', 'script failed', 'execution policy', 'scheduled task', 'winrm', 'invoke-command', 'remoting', 'module not found', 'runbook', 'automation failed', 'batch file', 'task scheduler'],
+    title:'PowerShell & automation triage', estimate:'quick',
+    l1:[
+      'Capture the exact error, the script path and the account context it runs under (interactive vs SYSTEM vs service account).',
+      'Execution policy: Get-ExecutionPolicy -List — RemoteSigned vs Restricted explains most "cannot be loaded" errors.',
+      'Scheduled task: Get-ScheduledTaskInfo — LastRunTime and LastTaskResult (0 = success; 0x1 = file not found; 0x41303 = never run).',
+      'Remoting failures: Test-WSMan against the target; check WinRM service and firewall rule for 5985.',
+      'Module missing: Get-Module -ListAvailable <name>; confirm the module is installed for the right scope/user.'
+    ],
+    planb:[
+      'Run the script once interactively in the same account context (psexec -s or scheduled task with logged output) — context differences explain most "works for me" cases.',
+      'Transcript the run: Start-Transcript around the failing block and capture the true failing line.',
+      'Check sign-in/audit logs for service-account lockouts or password expiry — a very common silent task failure.',
+      'For remoting: TrustedHosts for workgroup targets, and double-hop issues (CredSSP) for nested access — both L2.',
+      'Version mismatch: Windows PowerShell 5.1 vs PowerShell 7 (pwsh) differences for cmdlets/encodings.'
+    ],
+    escalation:'Escalate to L2 for service-account, WinRM/TrustedHosts and CredSSP configuration; escalate to L3 for GPO-deployed scripts, certificate signing requirements or server-side automation infrastructure.',
+    dataToGather:'Script path, execution account, error text, Get-ExecutionPolicy -List, task LastTaskResult, module versions.',
+    tools:['powershell','taskmgr','eventviewer'],
+    cli:['Get-ExecutionPolicy -List','Get-ScheduledTaskInfo -TaskName "<task>"','Test-WSMan <target>','Get-Module -ListAvailable | Select-Object Name,Version | Sort-Object Name | Select-Object -First 20'] },
+  { id:'ai_infra', platform:'hardware', root:'AI/ML workload fault: GPU driver/CUDA mismatch, out-of-memory on training/inference, or environment/dependency conflicts — resource and version-layer diagnosis.',
+    match:['gpu', 'cuda', 'cuda out of memory', 'pytorch', 'tensorflow', 'model training', 'inference', 'neural network slow', 'ai model', 'machine learning', 'deep learning', 'vram', 'nvidia-smi', 'llm', 'openai api', 'rate limit'],
+    title:'AI / Deep Learning workload support', estimate:'extended',
+    l1:[
+      'Capture the exact framework version and error (PyTorch/TensorFlow), GPU model and nvidia-smi output.',
+      'CUDA "out of memory": check batch size and other VRAM consumers (browsers, displays) — reduce batch or free the GPU first.',
+      'Version alignment: driver vs CUDA vs framework matrix is the #1 failure layer — record all three versions.',
+      'API-based workloads (LLM): capture the HTTP status — 401 auth, 429 rate limit, 5xx provider-side.',
+      'Confirm where the model/data lives: local path vs network share — IO bottlenecks masquerade as "training is slow".'
+    ],
+    planb:[
+      'Run the vendor device check (python -c "import torch; print(torch.cuda.is_available())") to separate driver vs framework.',
+      'Pin known-good versions in a virtual environment rather than upgrading in place; record the working combo.',
+      'For rate limits: add exponential backoff and batch requests; for auth: rotate the key via the provider portal.',
+      'Collect the training log tail, nvidia-smi and pip freeze for L2/ML engineer review.',
+      'If the workload is new to the machine: confirm the GPU is actually used (not CPU fallback) before performance tickets.'
+    ],
+    escalation:'Escalate to the ML/engineering team (not standard L2) for model or pipeline internals; escalate to L3 for GPU driver/CUDA infrastructure, container runtime or capacity planning.',
+    dataToGather:'nvidia-smi output, framework versions, pip freeze excerpt, full traceback, batch size and dataset location.',
+    tools:['hwmonitor','powershell'],
+    cli:['nvidia-smi','python -c "import torch; print(torch.__version__, torch.cuda.is_available())"','pip show torch tensorflow 2>$null','driverquery /v | findstr /i "nvidia cuda"'] }
 ];
 
 var PLATFORM_LABELS = { auto:'Auto-Detect (Smart Triage)', windows:'Windows OS & Endpoints', mobile:'Mobile (iOS / Android / MDM)', identity:'Identity, MFA & Access', vpn:'VPN & Network', m365:'M365, Outlook & Teams', hardware:'Printers & Hardware', security:'Security & BitLocker' };
@@ -988,7 +1116,74 @@ var LESSONS: Lesson[] = [
       'Handle client data minimally: view only what the ticket requires, and keep unrelated personal data out of screenshots (GDPR).',
       'Report suspected phishing or social engineering immediately — a false alarm costs minutes, a missed one can cost the company.'],
     pit:['Resetting MFA or a password because an email looked legitimate.','Discussing the ticket of one user with a different caller — even a manager — without verification.'],
-    tip:'Every identity check you perform is an attack that failed. Verify like it is routine, because it is.' }
+    tip:'Every identity check you perform is an attack that failed. Verify like it is routine, because it is.' },
+
+  { id:'l4-rca', lv:4, title:'Root-Cause Analysis: 5 Whys to Fault Tree', mins:9,
+    sum:'Move from "it broke again" to "here is the cause and the control that prevents recurrence" using structured RCA.',
+    steps:['Fix the incident first, then schedule the RCA within 48h whilst the timeline is fresh.',
+      'Build the timeline from evidence (logs, change records, ticket notes) — never from memory.',
+      'Apply 5 Whys to the first domino: keep asking "why did that state exist?" until you reach a process or design cause.',
+      'Cross-check with a fault-tree view: list every necessary condition for the outage and mark which failed.',
+      'Separate the trigger (what started it today) from the root cause (why it was possible at all).',
+      'Write the RCA as: impact, timeline, root cause, contributing factors, corrective actions with owners and dates.'],
+    pit:['Stopping at a human error verdict — ask why the process allowed that human error.',
+      'Corrective actions with no owner or date: they become the next incident.'],
+    tip:'An RCA that names a person instead of a process guarantees a repeat incident.' },
+
+  { id:'l4-arch', lv:4, title:'Architecture Thinking for Support Engineers', mins:8,
+    sum:'See the service as layered dependencies (network → compute → data → identity) so you can localise and predict failures.',
+    steps:['Draw the request path for your broken service: client, DNS, LB, app tier, database, identity, network segments.',
+      'Test each hop with a read-only probe (ping, curl, Test-NetConnection) and mark the first failing layer.',
+      'Ask what the single points of failure are: one DC, one certificate, one service account, one disk.',
+      'Correlate failures to change: which dependency changed recently (cert renewal, DNS TTL, capacity limit)?',
+      'Recommend redundancy or monitoring as the fix when a cause repeats, not just a repair.'],
+    pit:['Diagnosing the loudest layer instead of the first failing one in the path.',
+      'Assuming redundancy exists without testing failover.'],
+    tip:'Every outage is a missing control wearing a costume. Find the missing monitoring, limit or failover.' },
+
+  { id:'l4-capacity', lv:4, title:'Capacity, Performance & Predictable Failure', mins:8,
+    sum:'Most "random" slowdowns are capacity curves: know CPU, RAM, disk IO and saturation signals per platform.',
+    steps:['Baseline when healthy: idle CPU, RAM headroom, disk queue, network throughput — you cannot spot drift without a baseline.',
+      'Read saturation in order: CPU steal/queue, RAM paging, disk IO wait, network retransmits.',
+      'Correlate growth: storage filling at X GB/week predicts the outage date — raise capacity before it.',
+      'Distinguish contention (shared resource, neighbours slow too) from exhaustion (hard limit reached).',
+      'Document thresholds and automate alerts at 70% so tickets arrive before the outage.'],
+    pit:['Adding CPU/RAM without checking IO wait — the classic misdiagnosed bottleneck.',
+      'Treating repeated OOM kills as application bugs when the box is undersized.'],
+    tip:'Capacity failures are the only incidents you can schedule in advance — use that.' },
+
+  { id:'ai-nn', lv:5, title:'AI & Deep Learning Fundamentals for IT', mins:9,
+    sum:'What a neural network actually is, in service-desk terms: layers, weights, training and inference.',
+    steps:['A neural network is layered functions: inputs → weights → sums → activation → outputs; "deep" just means many layers.',
+      'Training = adjusting weights to reduce error on examples (loss). Inference = using the frozen result.',
+      'The model only knows patterns from its training data — it never "looks up" facts; stale data means stale answers.',
+      'LLMs predict likely tokens from context — confident wording is not correctness; verify factual outputs.',
+      'Support angle: AI features in M365/Chrome/antivirus all call remote models — check connectivity, licences and data policy before local "broken AI" tickets.'],
+    pit:['Treating model output as ground truth in tickets without verification.',
+      'Assuming the model can access today\u2019s data after training.'],
+    tip:'Explain AI to clients as "a very well-read intern": helpful, fast, occasionally wrong with confidence.' },
+
+  { id:'ai-training', lv:5, title:'How Models Learn (and Why They Fail)', mins:8,
+    sum:'Datasets, loss, epochs, overfitting and drift — the vocabulary you need when an ML engineer escalates to you.',
+    steps:['Data is split: train (learn), validation (tune), test (final honest score).',
+      'Overfitting = memorising the training set: great on old data, poor on new — like an agent who only handles yesterday\u2019s tickets.',
+      'Underfitting = too simple to capture the pattern: bad everywhere.',
+      'Drift = the world changed after training (new OS, new fraud pattern) and accuracy silently decays.',
+      'GPU/CUDA "out of memory" and version mismatches are the infra side you will actually be asked about — check nvidia-smi and framework versions first.'],
+    pit:['Blaming the model when the data pipeline upstream broke.',
+      'Mixing CUDA/driver/framework versions without recording a known-good combination.'],
+    tip:'When an ML engineer escalates, they need infra facts (versions, VRAM, logs), not opinions about the model.' },
+
+  { id:'ai-prompt', lv:5, title:'Prompting & AI Assistants on the Service Desk', mins:7,
+    sum:'Use AI assistants effectively and safely: context in, constraints out, privacy always.',
+    steps:['Give the assistant the ticket context: platform, exact error, severity, what you already tried.',
+      'Constrain the output: "answer only about this issue, max 5 steps, read-only commands".',
+      'Never paste client personal data, passwords or keys into third-party AI tools (GDPR + policy).',
+      'Validate CLI suggestions before running: read every command as if a stranger wrote it.',
+      'Use AI drafts for client replies, then edit tone and facts — you own the message, not the model.'],
+    pit:['Pasting ticket data with names/emails into public AI tools.',
+      'Running generated PowerShell as admin without reading it.'],
+    tip:'The model writes, you verify. Every time. That is the whole safety model.' }
 ];
 
 var EXAM_BANK: ExamQuestion[] = [
@@ -1034,7 +1229,21 @@ var EXAM_BANK: ExamQuestion[] = [
   { lv:3, q:'An "urgent" email from the CEO asks you to reset an MFA device and says to keep it confidential. First action?', o:['Reset it — the CEO outranks policy','Reply asking for email confirmation','Verify the request out of band using the number in company records','Forward it to the whole IT team'], a:2, why:'Urgency + authority + secrecy is the social-engineering trifecta: verify out of band before any credential action.' },
   { lv:3, q:'The fix works on your test machine. When do you close the ticket?', o:['Immediately — your test is proof','After the client confirms in their own workflow and confirms nothing else is affected','After the SLA expires','Once you have rebooted the server'], a:1, why:'Closure requires client verification in their real workflow plus an "anything else affected?" sweep.' },
   { lv:3, q:'Third identical printer-jam ticket this week from different users. What does a senior analyst raise?', o:['Nothing — just three separate quick fixes','A problem-management ticket: three incidents point to one recurring root cause','A Sev 1 outage declaration','A training session for the users'], a:1, why:'Repeated identical incidents mean one underlying problem; incident handling alone never removes the cause.' },
-  { lv:3, q:'During a remote session the client offers to type their password for you. Correct response?', o:['Accept — it saves time','Accept but change it afterwards','Decline: passwords never enter sessions; use verified reset channels','Ask them to paste it in the chat instead'], a:2, why:'Credentials never enter chats or remote sessions; password work goes through verified reset channels only.' }
+  { lv:3, q:'During a remote session the client offers to type their password for you. Correct response?', o:['Accept — it saves time','Accept but change it afterwards','Decline: passwords never enter sessions; use verified reset channels','Ask them to paste it in the chat instead'], a:2, why:'Credentials never enter chats or remote sessions; password work goes through verified reset channels only.' },
+
+  { lv:4, q:'In the 5 Whys method, the analysis should stop when it reaches\u2026', o:['The person who clicked the wrong button','A process, design or control cause','The first hardware fault','The help-desk queue'], a:1, why:'5 Whys is complete only when it reaches a systemic cause; "human error" is always one level too shallow.' },
+  { lv:4, q:'A service fails every night at 02:00 exactly. The strongest first hypothesis family is\u2026', o:['Random hardware glitches','A scheduled process: maintenance window, backup, certificate check or a capacity threshold','User behaviour','DNS propagation'], a:1, why:'Clock-regular failures correlate to scheduled jobs or scheduled state \u2014 log rotation filling a disk, cert checks, backups, quotas.' },
+  { lv:4, q:'Which item belongs in a post-incident RCA corrective action?', o:['"Users should be more careful"','"Add disk-usage alert at 70% on SRV01 \u2014 owner: J. Datu \u2014 due 30 Jan"','"Monitor the situation"','"Investigate further when time allows"'], a:1, why:'A corrective action needs a specific control, an owner and a date; anything else is a wish, not a control.' },
+  { lv:4, q:'The first failing hop in a layered path (client \u2192 DNS \u2192 LB \u2192 app \u2192 DB \u2192 identity) tells you\u2026', o:['Which team caused the outage','Which layer to investigate \u2014 everything after it is untested territory','The root cause','Nothing until the vendor confirms'], a:1, why:'The first failing layer localises the investigation; layers behind it cannot be blamed until that layer is proven healthy.' },
+  { lv:4, q:'A file server volume grows 12 GB/week with 90 GB free. As L4 you raise\u2026', o:['Nothing \u2014 90 GB is plenty','A capacity ticket: exhaustion in ~7 weeks, request expansion or cleanup now','A Sev 1 outage immediately','A user training session on file sizes'], a:1, why:'Capacity failures are predictable: 90/12 \u2248 7.5 weeks \u2014 raise the change now with the date, before it becomes an incident.' },
+  { lv:4, q:'CPU was upgraded but the system stayed slow; disk IO wait is 80%. The real bottleneck is\u2026', o:['CPU','Disk IO','DNS','The application licence'], a:1, why:'IO wait shows the CPU is mostly idle waiting on storage \u2014 adding CPU cannot help; investigate the storage layer.' },
+
+  { lv:5, q:'In a neural network, "training" primarily means\u2026', o:['Writing more code','Adjusting weights to reduce error on examples','Buying more GPUs','Compressing the model file'], a:1, why:'Training iteratively adjusts weights to minimise a loss function over examples; inference then uses the frozen result.' },
+  { lv:5, q:'A model scores 99% on its training data and 61% on new data. This is\u2026', o:['A healthy model','Overfitting \u2014 it memorised the training set','Underfitting','Data leakage into DNS'], a:1, why:'A large train/new gap is classic overfitting: the model memorised instead of generalising.' },
+  { lv:5, q:'An LLM gives a confident but wrong answer about a policy updated last week. Most likely reason?', o:['The server is down','Its training data predates the change \u2014 it never "looks up" facts','The GPU is overheating','The user\u2019s browser cache'], a:1, why:'LLMs generate from training patterns; anything newer than the training data is unknown \u2014 verify current facts externally.' },
+  { lv:5, q:'PyTorch reports "CUDA out of memory" during training. First practical check?', o:['Reinstall Windows','nvidia-smi: VRAM consumers and batch size \u2014 free the GPU or reduce batch','Downgrade the driver','Rename the dataset folder'], a:1, why:'OOM is a resource question: see what holds VRAM (nvidia-smi) and lower the batch/model footprint before exotic fixes.' },
+  { lv:5, q:'The safest way to use an AI assistant for client-facing ticket text is\u2026', o:['Paste client names/emails so the draft is accurate','Give context without personal data, then verify and edit before sending','Send the raw output unedited','Let it choose the severity too'], a:1, why:'Data minimisation (GDPR) plus human verification: no personal data into third-party tools, and you own the final message.' },
+  { lv:5, q:'"Model drift" means\u2026', o:['The GPU is physically loose','The world changed after training so real-world accuracy silently decays','The model file was moved between disks','Users moved to a different network'], a:1, why:'Drift is data-world change after training (new OS versions, new fraud patterns) \u2014 it degrades accuracy without any error message.' }
 ];
 
 var SCENARIOS: Scenario[] = [

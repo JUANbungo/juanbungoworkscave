@@ -12,7 +12,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials|getContext|pointer|not implemented/i.test(e.message)) errors.push(e.message); });
 
 const BUNDLE = fs.readFileSync(path.join(root, 'dist', 'bundle.js'), 'utf8');
-const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js'];
+const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js', 'terminal-init.js', 'chat-commands.js', 'command-palette.js'];
 
 function bootApp(url, storage) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: url || 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
@@ -88,6 +88,24 @@ check('holo girl color API: 6 presets, cycle + labels + HUD buttons + localStora
 check('all legacy pages still present (home, agent, analyzer, academy, guides + 2 holo views)', ['home', 'agent', 'analyzer', 'academy', 'guides', 'view-holograms', 'view-tools'].every(id => !!d.getElementById(id)));
 check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn-top'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);
+check('terminal init: INITIALIZE overlay + countdown + terminated screen present while locked', !!d.getElementById('terminal-init-overlay') && !!d.getElementById('terminal-countdown') && !!d.getElementById('terminal-terminated') && typeof w.workscaveTerminalStop === 'function');
+check('sidebar grouped: Command Center + 3D Hologram Hub titles, unique numbering', (() => {
+  const nav = Array.from(d.querySelectorAll('nav .sb-sec-title')).map(t => t.textContent.trim());
+  if (!nav.includes('Command Center') || !nav.includes('3D Hologram Hub')) return false;
+  const nums = Array.from(d.querySelectorAll('.sidebar-link .font-mono')).map(s => s.textContent.trim());
+  const count = {}; return nums.every(n => (count[n] = (count[n] || 0) + 1) <= (n === '00' ? 1 : 2)) && nums.filter(n => n === '01').length === 2;
+})());
+check('header: OPEN/OFF-HOURS badges + global mute button + guest demo button present', (() => {
+  try {
+    const l = d.getElementById('open-london'), c = d.getElementById('open-cet');
+    const badgesOk = !!l && !!c && /^(OPEN|OFF-HOURS)$/.test(l.textContent) && /^(OPEN|OFF-HOURS)$/.test(c.textContent);
+    const muted1 = w.workscaveToggleMute();
+    const muted1State = muted1 === true && d.body.classList.contains('audio-muted') && w.localStorage.getItem('workscaveAudioMuted') === '1';
+    const muted2 = w.workscaveToggleMute();
+    const muted2State = muted2 === false && !d.body.classList.contains('audio-muted');
+    return badgesOk && muted1State && muted2State && !!d.getElementById('audio-mute-btn') && !!d.getElementById('guest-demo-btn');
+  } catch (e) { errors1.push('polish: ' + e.message); return false; }
+})());
 
 setTimeout(() => {
   check('biometric hold ramps scanning mode + progress', (() => {
@@ -105,6 +123,8 @@ setTimeout(() => {
 
 setTimeout(() => {
   check('early release eases back to cruise + resets', w.__intro.mode === 'cruise' && parseFloat(d.getElementById('progress-fill').style.width) === 0);
+  d.getElementById('terminal-init-overlay').click();
+  check('terminal countdown running after first lockscreen interaction (biometric pad tap started it)', !d.getElementById('terminal-countdown').classList.contains('hidden') && /T-\d+s/.test(d.getElementById('terminal-countdown').textContent));
   d.getElementById('passcode-input').value = 'nope';
   d.getElementById('unlock-btn').click();
   check('wrong passcode rejected (stays locked)', !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked') && /invalid/i.test(d.getElementById('status-line').textContent));
@@ -114,9 +134,10 @@ setTimeout(() => {
 
 setTimeout(() => {
   check('unlock succeeded (warp + glitch + matrix welcome + workspace open)', d.getElementById('lock-screen').classList.contains('unlocked') && !d.body.classList.contains('gate-locked') && w.__matrixWelcomeFired());
+  check('auth success stops terminal countdown (both audios reset, no terminated screen)', d.getElementById('terminal-countdown').classList.contains('hidden') && d.getElementById('lock-screen').classList.contains('hidden') === false && !d.getElementById('lock-screen').classList.contains('ti-terminated') && d.getElementById('terminal-terminated').classList.contains('hidden'));
   check('boot/loading overlay finished & hidden after unlock', d.getElementById('gate-boot-overlay').classList.contains('hidden') && d.getElementById('lock-screen').classList.contains('unlocked'));
   check('welcome banner on Home (greeting + AUTHENTICATED badge)', !d.getElementById('welcome-banner').classList.contains('hidden') && /Agent Bungo/.test(d.getElementById('welcome-greet').textContent) && /AUTHENTICATED/.test(d.getElementById('welcome-badge').textContent));
-  check('KB loaded (17 entries) + GUIDE_MAP (10 guides)', w.KB && w.KB.length === 17 && w.GUIDE_MAP && Object.keys(w.GUIDE_MAP).length >= 10);
+  check('KB loaded (23 entries) + GUIDE_MAP (10 guides)', w.KB && w.KB.length === 23 && w.GUIDE_MAP && Object.keys(w.GUIDE_MAP).length >= 10);
   check('chat pill opens panel', (() => { try { d.getElementById('chat-pill').click(); return !d.getElementById('chat-panel').classList.contains('hidden'); } catch (e) { errors1.push('chat: ' + e.message); return false; } })());
   check('sidebar SPA switching incl. hologram views (active + active-page)', (() => {
     try {
@@ -138,6 +159,74 @@ setTimeout(() => {
       d.getElementById('lock-btn-top').click();
       return d.body.classList.contains('gate-locked') && !d.getElementById('lock-screen').classList.contains('unlocked') && !w.__intro.paused;
     } catch (e) { errors1.push('relock: ' + e.message); return false; }
+  })());
+  check('Guest / Recruiter Demo Access unlocks straight into Live Demo Mode (no lockout sequence)', (() => {
+    try {
+      d.getElementById('guest-demo-btn').click();
+      return !d.body.classList.contains('gate-locked') && /LIVE DEMO MODE/i.test(d.getElementById('status-line').textContent) && d.getElementById('terminal-countdown').classList.contains('hidden');
+    } catch (e) { errors1.push('guest: ' + e.message); return false; }
+  })());
+
+  check('slash commands: /help injects categorized command list into chat', (() => {
+    try {
+      const before = w.chatLog.length;
+      w.workscaveSlashRun('/help');
+      const entry = w.chatLog[w.chatLog.length - 1];
+      return w.chatLog.length > before && /Slash Commands|\/triage|\/escalate/i.test(entry.text || entry || '');
+    } catch (e) { errors1.push('slash-help: ' + e.message); return false; }
+  })());
+  check('slash commands: /exam L1 serves interactive question', (() => {
+    try {
+      const before = w.chatLog.length;
+      w.workscaveSlashRun('/exam L1');
+      const entry = String((w.chatLog[w.chatLog.length - 1] || {}).text || '');
+      return w.chatLog.length > before && /\?/.test(entry) && /\/exam (a|b|c|d)|[A-D]\)/i.test(entry);
+    } catch (e) { errors1.push('slash-exam: ' + e.message); return false; }
+  })());
+  check('slash commands: /explain dns + /macros respond', (() => {
+    try {
+      w.workscaveSlashRun('/explain dns');
+      const e1 = String(w.chatLog[w.chatLog.length - 1].text || '');
+      w.workscaveSlashRun('/macros');
+      const e2 = String(w.chatLog[w.chatLog.length - 1].text || '');
+      return /dns/i.test(e1) && /macro/i.test(e2);
+    } catch (e) { errors1.push('slash-explain: ' + e.message); return false; }
+  })());
+  check('slash autocomplete popup appears on "/" in chat input', (() => {
+    try {
+      const inp = d.getElementById('chat-input');
+      inp.value = '/';
+      inp.dispatchEvent(new w.Event('input', { bubbles: true }));
+      return !!d.getElementById('chat-slash-pop');
+    } catch (e) { errors1.push('slash-pop: ' + e.message); return false; }
+  })());
+  check('command palette: toggle exists and opens/closes #cmdk-overlay', (() => {
+    try {
+      if (typeof w.workscaveToggleCommandPalette !== 'function') return false;
+      w.workscaveToggleCommandPalette();
+      const opened = d.getElementById('cmdk-overlay') && d.getElementById('cmdk-overlay').style.display !== 'none';
+      w.workscaveToggleCommandPalette();
+      const closed = d.getElementById('cmdk-overlay').style.display === 'none';
+      return opened && closed;
+    } catch (e) { errors1.push('cmdk: ' + e.message); return false; }
+  })());
+  check('mode toggle: flips body.pro-mode + persists workscaveUiMode', (() => {
+    try {
+      if (typeof w.toggleUiMode !== 'function') return false;
+      const before = d.body.classList.contains('pro-mode');
+      w.toggleUiMode();
+      const after = d.body.classList.contains('pro-mode');
+      const saved = w.localStorage.getItem('workscaveUiMode');
+      return before !== after && saved === (after ? 'pro' : 'learning');
+    } catch (e) { errors1.push('mode: ' + e.message); return false; }
+  })());
+  check('mode-toggle + CmdK buttons present in top bar', !!d.getElementById('mode-toggle-btn') && !!d.getElementById('cmdk-btn'));
+  check('academy: EXAM_BANK >= 48 with L4 + AI tiers', w.EXAM_BANK && w.EXAM_BANK.length >= 48 && w.EXAM_BANK.some(q => q.lv === 4) && w.EXAM_BANK.some(q => q.lv === 5));
+  check('triage: alias norm + cli commands + escalation ladder in offlineAnalyze', (() => {
+    try {
+      const r = w.offlineAnalyze('blue screen of death laptop', 'auto', 3);
+      return r && Array.isArray(r.cli) && r.cli.length > 0 && typeof r.escalationLadder === 'string' && /L2/.test(r.escalationLadder);
+    } catch (e) { errors1.push('triage2: ' + e.message); return false; }
   })());
 
   // ---- Boot 2: trusted device (gateUntil in future) -> straight in, no lock ----

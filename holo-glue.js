@@ -5,7 +5,32 @@
 
   /* ---------- SFX (lazy AudioContext) ---------- */
   var audioCtx = null;
+  var AUDIO_MUTE_KEY = 'workscaveAudioMuted';
+  function isMuted() {
+    try { return localStorage.getItem(AUDIO_MUTE_KEY) === '1'; } catch (e) { return false; }
+  }
+  window.workscaveIsMuted = isMuted;
+  function applyMuteState(muted) {
+    document.body.classList.toggle('audio-muted', muted);
+    var btn = document.getElementById('audio-mute-btn');
+    if (btn) btn.innerHTML = muted ? '&#128263;' : '&#128266;';
+    if (muted) {
+      if (audioCtx && audioCtx.state === 'running' && audioCtx.suspend) { try { audioCtx.suspend(); } catch (e) {} }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      setSpeakingState(false);
+      if (window.workscavePauseTerminalAudio) window.workscavePauseTerminalAudio();
+    } else if (audioCtx && audioCtx.resume) {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+  }
+  window.workscaveToggleMute = function () {
+    var next = !isMuted();
+    try { localStorage.setItem(AUDIO_MUTE_KEY, next ? '1' : '0'); } catch (e) { /* storage blocked */ }
+    applyMuteState(next);
+    return next;
+  };
   function ensureAudio() {
+    if (isMuted()) return null;
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -73,6 +98,7 @@
     setSpeakingState(false);
   }
   function speakFemaleAI(message, force) {
+    if (isMuted()) return;
     if (!aiVoiceEnabled && !force) return;
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -404,6 +430,18 @@
     else fn();
   }
   onDomReady(function () {
+    var muteBtn = document.getElementById('audio-mute-btn');
+    if (muteBtn) {
+      applyMuteState(isMuted());
+      muteBtn.addEventListener('click', function () { window.workscaveToggleMute(); });
+    }
+    var guestBtn = document.getElementById('guest-demo-btn');
+    if (guestBtn) {
+      guestBtn.addEventListener('click', function () {
+        playClick();
+        if (typeof window.workscaveGuestDemo === 'function') window.workscaveGuestDemo();
+      });
+    }
     bindViewportFullscreen('city-fullscreen-btn', 'city-viewport-wrap', function () {
       if (window.workscaveHoloInstance && window.workscaveHoloInstance.resize) window.workscaveHoloInstance.resize();
     });

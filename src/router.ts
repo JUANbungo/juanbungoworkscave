@@ -428,6 +428,7 @@ async function gateUnlockCode(): Promise<void> {
 }
 
 function gateComplete(msg: string): void {
+  if ((window as any).workscaveTerminalStop) (window as any).workscaveTerminalStop();
   localStorage.setItem(GATE_UNTIL_KEY, String(Date.now() + GATE_TRUST_MS));
   gateError('');
   gateStatus('');

@@ -3541,6 +3541,8 @@ async function gateUnlockCode() {
     gateError('Wrong access code.');
 }
 function gateComplete(msg) {
+    if (window.workscaveTerminalStop)
+        window.workscaveTerminalStop();
     localStorage.setItem(GATE_UNTIL_KEY, String(Date.now() + GATE_TRUST_MS));
     gateError('');
     gateStatus('');

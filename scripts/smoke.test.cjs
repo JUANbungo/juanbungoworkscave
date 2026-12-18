@@ -12,7 +12,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials|getContext|pointer|not implemented/i.test(e.message)) errors.push(e.message); });
 
 const BUNDLE = fs.readFileSync(path.join(root, 'dist', 'bundle.js'), 'utf8');
-const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js'];
+const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js', 'terminal-init.js'];
 
 function bootApp(url, storage) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: url || 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
@@ -88,6 +88,7 @@ check('holo girl color API: 6 presets, cycle + labels + HUD buttons + localStora
 check('all legacy pages still present (home, agent, analyzer, academy, guides + 2 holo views)', ['home', 'agent', 'analyzer', 'academy', 'guides', 'view-holograms', 'view-tools'].every(id => !!d.getElementById(id)));
 check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn-top'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);
+check('terminal init: INITIALIZE overlay + countdown + terminated screen present while locked', !!d.getElementById('terminal-init-overlay') && !!d.getElementById('terminal-countdown') && !!d.getElementById('terminal-terminated') && typeof w.workscaveTerminalStop === 'function');
 
 setTimeout(() => {
   check('biometric hold ramps scanning mode + progress', (() => {
@@ -105,6 +106,8 @@ setTimeout(() => {
 
 setTimeout(() => {
   check('early release eases back to cruise + resets', w.__intro.mode === 'cruise' && parseFloat(d.getElementById('progress-fill').style.width) === 0);
+  d.getElementById('terminal-init-overlay').click();
+  check('terminal countdown starts after INITIALIZE tap (30s, warning playing)', !d.getElementById('terminal-countdown').classList.contains('hidden') && /T-30s/.test(d.getElementById('terminal-countdown').textContent));
   d.getElementById('passcode-input').value = 'nope';
   d.getElementById('unlock-btn').click();
   check('wrong passcode rejected (stays locked)', !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked') && /invalid/i.test(d.getElementById('status-line').textContent));
@@ -114,6 +117,7 @@ setTimeout(() => {
 
 setTimeout(() => {
   check('unlock succeeded (warp + glitch + matrix welcome + workspace open)', d.getElementById('lock-screen').classList.contains('unlocked') && !d.body.classList.contains('gate-locked') && w.__matrixWelcomeFired());
+  check('auth success stops terminal countdown (both audios reset, no terminated screen)', d.getElementById('terminal-countdown').classList.contains('hidden') && d.getElementById('lock-screen').classList.contains('hidden') === false && !d.getElementById('lock-screen').classList.contains('ti-terminated') && d.getElementById('terminal-terminated').classList.contains('hidden'));
   check('boot/loading overlay finished & hidden after unlock', d.getElementById('gate-boot-overlay').classList.contains('hidden') && d.getElementById('lock-screen').classList.contains('unlocked'));
   check('welcome banner on Home (greeting + AUTHENTICATED badge)', !d.getElementById('welcome-banner').classList.contains('hidden') && /Agent Bungo/.test(d.getElementById('welcome-greet').textContent) && /AUTHENTICATED/.test(d.getElementById('welcome-badge').textContent));
   check('KB loaded (17 entries) + GUIDE_MAP (10 guides)', w.KB && w.KB.length === 17 && w.GUIDE_MAP && Object.keys(w.GUIDE_MAP).length >= 10);

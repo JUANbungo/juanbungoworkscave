@@ -1,0 +1,218 @@
+/* ================= TERMINAL INIT: 30s voiceover countdown (ai-warning / ai-shutdown) ================= */
+/* Runs on the lock screen only. Arms itself again on every relock; stops on successful auth. */
+(function () {
+  'use strict';
+
+  var COUNTDOWN_SECONDS = 30;
+  var SHUTDOWN_AT_SECONDS = 10;
+  var ENDED_FALLBACK_MS = 15000;
+
+  var warningAudio = null;
+  var shutdownAudio = null;
+  var audioBroken = false;
+  var shutdownPlayed = false;
+  var timerId = null;
+  var endedFallbackId = null;
+  var noAudioFallbackId = null;
+  var terminated = false;
+  var armed = false;
+
+  var ui = { overlay: null, countdown: null, critical: false };
+
+  function makeAudio(src) {
+    try {
+      if (typeof Audio === 'undefined') { audioBroken = true; return null; }
+      var a = new Audio(src);
+      a.preload = 'auto';
+      try { a.load(); } catch (e) { /* preload is best-effort */ }
+      a.addEventListener('error', function () { audioBroken = true; });
+      return a;
+    } catch (e) {
+      audioBroken = true;
+      return null;
+    }
+  }
+
+  function safePlay(a) {
+    if (!a) return;
+    try {
+      var p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) { /* autoplay/codec failures must never break the gate */ }
+  }
+
+  function safeReset(a) {
+    if (!a) return;
+    try { a.pause(); a.currentTime = 0; } catch (e) { /* already stopped */ }
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  function buildUi(lockScreen) {
+    if (el('terminal-init-overlay')) return;
+
+    var overlay = document.createElement('div');
+    overlay.id = 'terminal-init-overlay';
+    overlay.setAttribute('role', 'button');
+    overlay.setAttribute('tabindex', '0');
+    overlay.innerHTML =
+      '<div class="ti-inner">' +
+        '<div class="ti-glyph">&#9678;</div>' +
+        '<div class="ti-title">TERMINAL OFFLINE</div>' +
+        '<div class="ti-sub">VOX TRANSMISSION REQUIRES AUDIO CHANNEL &mdash; TAP TO INITIALIZE</div>' +
+        '<div class="ti-btn">INITIALIZE TERMINAL</div>' +
+      '</div>';
+    overlay.addEventListener('click', activate);
+    overlay.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') activate(); });
+    lockScreen.appendChild(overlay);
+
+    var countdown = document.createElement('div');
+    countdown.id = 'terminal-countdown';
+    countdown.classList.add('hidden');
+    lockScreen.appendChild(countdown);
+
+    var terminated = document.createElement('div');
+    terminated.id = 'terminal-terminated';
+    terminated.classList.add('hidden');
+    terminated.innerHTML =
+      '<div class="tt-inner">' +
+        '<div class="tt-title">SESSION TERMINATED</div>' +
+        '<div class="tt-sub">CONNECTION SEVERED</div>' +
+      '</div>';
+    lockScreen.appendChild(terminated);
+
+    ui.overlay = overlay;
+    ui.countdown = countdown;
+  }
+
+  function activate() {
+    if (armed) return;
+    armed = true;
+    if (ui.overlay) ui.overlay.classList.add('hidden');
+    if (ui.countdown) {
+      ui.countdown.classList.remove('hidden', 'ti-critical');
+      ui.countdown.textContent = 'TERMINAL INITIALIZING \u2014 SELF-DESTRUCT T-' + COUNTDOWN_SECONDS + 's';
+    }
+    safePlay(warningAudio);
+    startCountdown();
+  }
+
+  function startCountdown() {
+    var remaining = COUNTDOWN_SECONDS;
+    stopTimer();
+    timerId = setInterval(function () {
+      remaining -= 1;
+      if (remaining === SHUTDOWN_AT_SECONDS) enterShutdownSequence(remaining);
+      else updateCountdownLabel(remaining);
+      if (remaining <= 0) {
+        stopTimer();
+        updateCountdownLabel(0);
+        onCountdownZero();
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerId !== null) { clearInterval(timerId); timerId = null; }
+  }
+
+  function updateCountdownLabel(remaining) {
+    if (!ui.countdown) return;
+    ui.countdown.textContent = remaining > 0
+      ? 'TERMINAL INITIALIZING \u2014 SELF-DESTRUCT T-' + remaining + 's'
+      : 'PROTOCOL COMPLETE \u2014 SEVERING CONNECTION...';
+  }
+
+  function enterShutdownSequence(remaining) {
+    updateCountdownLabel(remaining);
+    safeReset(warningAudio);
+    if (shutdownPlayed) return;
+    shutdownPlayed = true;
+    safePlay(shutdownAudio);
+    if (endedFallbackId !== null) clearTimeout(endedFallbackId);
+    endedFallbackId = setTimeout(terminate, ENDED_FALLBACK_MS);
+    if (ui.countdown) ui.countdown.classList.add('ti-critical');
+    ui.critical = true;
+  }
+
+  function onCountdownZero() {
+    if (audioBroken || !shutdownAudio) {
+      if (noAudioFallbackId !== null) clearTimeout(noAudioFallbackId);
+      noAudioFallbackId = setTimeout(terminate, 3000);
+      return;
+    }
+    if (shutdownAudio.readyState >= 2 && shutdownAudio.paused && shutdownAudio.currentTime === 0) {
+      if (noAudioFallbackId !== null) clearTimeout(noAudioFallbackId);
+      noAudioFallbackId = setTimeout(terminate, 3000);
+    }
+  }
+
+  function onShutdownEnded() {
+    if (endedFallbackId !== null) { clearTimeout(endedFallbackId); endedFallbackId = null; }
+    terminate();
+  }
+
+  function terminate() {
+    if (terminated) return;
+    terminated = true;
+    stopTimer();
+    safeReset(warningAudio);
+    safeReset(shutdownAudio);
+    var lockScreen = el('lock-screen');
+    if (lockScreen) {
+      lockScreen.classList.add('ti-terminated');
+      var fields = lockScreen.querySelectorAll('button, input, [role="button"]');
+      for (var i = 0; i < fields.length; i++) {
+        try { fields[i].disabled = true; } catch (e) { /* not disablable */ }
+      }
+    }
+    var tt = el('terminal-terminated');
+    if (tt) tt.classList.remove('hidden');
+    try { window.close(); } catch (e) { /* blocked: dead-state lockout stays visible */ }
+  }
+
+  function stop() {
+    armed = false;
+    terminated = false;
+    shutdownPlayed = false;
+    ui.critical = false;
+    stopTimer();
+    if (endedFallbackId !== null) { clearTimeout(endedFallbackId); endedFallbackId = null; }
+    if (noAudioFallbackId !== null) { clearTimeout(noAudioFallbackId); noAudioFallbackId = null; }
+    safeReset(warningAudio);
+    safeReset(shutdownAudio);
+    var lockScreen = el('lock-screen');
+    if (lockScreen) lockScreen.classList.remove('ti-terminated');
+    var tt = el('terminal-terminated');
+    if (tt) tt.classList.add('hidden');
+    if (ui.countdown) ui.countdown.classList.add('hidden');
+    if (ui.overlay) ui.overlay.classList.remove('hidden');
+    var fields = lockScreen ? lockScreen.querySelectorAll('button, input, [role="button"]') : [];
+    for (var i = 0; i < fields.length; i++) {
+      try { fields[i].disabled = false; } catch (e) { /* not restorable */ }
+    }
+  }
+
+  function arm() {
+    stop();
+    var lockScreen = el('lock-screen');
+    if (lockScreen) buildUi(lockScreen);
+  }
+
+  function init() {
+    warningAudio = makeAudio('./ai-warning.mp3');
+    shutdownAudio = makeAudio('./ai-shutdown.mp3');
+    if (shutdownAudio) shutdownAudio.addEventListener('ended', onShutdownEnded);
+    arm();
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (document.body.classList.contains('gate-locked')) arm();
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  window.workscaveTerminalStop = stop;
+})();

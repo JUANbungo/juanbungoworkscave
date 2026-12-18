@@ -229,6 +229,7 @@ setTimeout(() => {
     } catch (e) { errors1.push('triage2: ' + e.message); return false; }
   })());
 
+  check('terminal init overlay can actually hide (.hidden beats #display:flex)', /#terminal-init-overlay\.hidden\s*{\s*display:\s*none/.test(fs.readFileSync(path.join(root, 'style.css'), 'utf8')));
   check('progress dashboard: renders after unlock with streak + achievements', (() => {
     try {
       if (typeof w.workscaveRenderProgress !== 'function' || typeof w.workscaveTouchStreak !== 'function') return false;

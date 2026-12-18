@@ -1844,6 +1844,7 @@ body.ai-speaking .win-eq i:nth-child(7) { animation-delay: 0.26s; }
   backdrop-filter: blur(4px);
   cursor: pointer;
 }
+#terminal-init-overlay.hidden { display: none; }
 #terminal-init-overlay .ti-inner {
   text-align: center;
   font-family: Consolas, 'Courier New', monospace;

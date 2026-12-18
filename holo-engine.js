@@ -197,7 +197,7 @@
       this.targetPanY = 26;
       this.camera.position.set(0, 0, this.baseCamDist);
 
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      this.renderer = createRenderer();
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setSize(this.width, this.height, false);
@@ -1576,6 +1576,15 @@
         }
         this.updateLabels();
       }
+    }
+  }
+
+  function createRenderer() {
+    try {
+      return new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      console.warn('[WorkscaveHolo] high-performance WebGL renderer failed, retrying default:', err);
+      return new THREE.WebGLRenderer({ antialias: true, alpha: true });
     }
   }
 

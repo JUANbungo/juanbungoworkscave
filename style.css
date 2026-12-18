@@ -1943,3 +1943,52 @@ body.ai-speaking .win-eq i:nth-child(7) { animation-delay: 0.26s; }
   letter-spacing: 6px;
   color: #fca5a5;
 }
+
+/* ================= Guest / Recruiter Demo Access (lockscreen) ================= */
+.guest-demo-btn {
+  margin-top: 14px;
+  padding: 8px 18px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px dashed rgba(148, 163, 184, 0.4);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.guest-demo-btn:hover {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(34, 211, 238, 0.06);
+}
+
+/* ================= OPEN / OFF-HOURS status badges (header clocks) ================= */
+.open-badge {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 7px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  border-radius: 999px;
+  vertical-align: 1px;
+}
+.open-badge-on {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+.open-badge-off {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+/* ================= Global audio mute state ================= */
+body.audio-muted #audio-mute-btn {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}

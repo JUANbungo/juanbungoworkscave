@@ -3587,6 +3587,21 @@ async function gateAttemptCode() {
     if (window.workscaveAccessDenied)
         window.workscaveAccessDenied('\u26a0 WARNING: ACCESS DENIED // INVALID PASSCODE');
 }
+function gateGuestDemo() {
+    if (window.workscaveStopAllLockscreenAudio)
+        window.workscaveStopAllLockscreenAudio();
+    if (window.workscaveTerminalStop)
+        window.workscaveTerminalStop();
+    gateError('');
+    gateStatus('');
+    document.body.classList.remove('gate-locked');
+    if (window.workscaveUnlockCinematic)
+        window.workscaveUnlockCinematic();
+    var lockStatus = document.getElementById('status-line');
+    if (lockStatus)
+        lockStatus.textContent = 'LIVE DEMO MODE \u2014 guest / recruiter access granted. \u2713';
+    renderWelcome();
+}
 function workscaveRelock() {
     localStorage.removeItem(GATE_UNTIL_KEY);
     document.body.classList.add('gate-locked');
@@ -3598,6 +3613,7 @@ function workscaveGateLocked() {
 }
 window.gateAttemptScan = gateAttemptScan;
 window.gateAttemptCode = gateAttemptCode;
+window.workscaveGuestDemo = gateGuestDemo;
 window.workscaveRelock = workscaveRelock;
 window.workscaveGateLocked = workscaveGateLocked;
 function renderWelcome() {
@@ -3642,6 +3658,23 @@ function gateInit() {
     }
 }
 /* ================= INIT ================= */
+function updateOpenBadges() {
+    var zones = [['open-london', 'Europe/London'], ['open-cet', 'Europe/Berlin']];
+    for (var i = 0; i < zones.length; i++) {
+        var badge = document.getElementById(zones[i][0]);
+        if (!badge)
+            continue;
+        try {
+            var hour = parseInt(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: zones[i][1] }).format(new Date()), 10);
+            var open = hour >= 8 && hour < 18;
+            badge.textContent = open ? 'OPEN' : 'OFF-HOURS';
+            badge.className = 'open-badge ' + (open ? 'open-badge-on' : 'open-badge-off');
+        }
+        catch (err) { /* Intl timezone unsupported: leave badge empty */ }
+    }
+}
+updateOpenBadges();
+setInterval(updateOpenBadges, 30000);
 tickClocks();
 setInterval(tickClocks, 1000);
 setInterval(function () { tickSlaTimer(); }, 1000);

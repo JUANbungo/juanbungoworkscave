@@ -89,6 +89,23 @@ check('all legacy pages still present (home, agent, analyzer, academy, guides + 
 check('hologram sidebar links + Lock button present', !!d.querySelector('.sidebar-link[data-target="view-holograms"]') && !!d.querySelector('.sidebar-link[data-target="view-tools"]') && !!d.getElementById('lock-btn-top'));
 check('intro-city boots only while locked (cruise mode)', w.__intro.mode === 'cruise' && w.__introInited === true);
 check('terminal init: INITIALIZE overlay + countdown + terminated screen present while locked', !!d.getElementById('terminal-init-overlay') && !!d.getElementById('terminal-countdown') && !!d.getElementById('terminal-terminated') && typeof w.workscaveTerminalStop === 'function');
+check('sidebar grouped: Command Center + 3D Hologram Hub titles, unique numbering', (() => {
+  const nav = Array.from(d.querySelectorAll('nav .sb-sec-title')).map(t => t.textContent.trim());
+  if (!nav.includes('Command Center') || !nav.includes('3D Hologram Hub')) return false;
+  const nums = Array.from(d.querySelectorAll('.sidebar-link .font-mono')).map(s => s.textContent.trim());
+  const count = {}; return nums.every(n => (count[n] = (count[n] || 0) + 1) <= (n === '00' ? 1 : 2)) && nums.filter(n => n === '01').length === 2;
+})());
+check('header: OPEN/OFF-HOURS badges + global mute button + guest demo button present', (() => {
+  try {
+    const l = d.getElementById('open-london'), c = d.getElementById('open-cet');
+    const badgesOk = !!l && !!c && /^(OPEN|OFF-HOURS)$/.test(l.textContent) && /^(OPEN|OFF-HOURS)$/.test(c.textContent);
+    const muted1 = w.workscaveToggleMute();
+    const muted1State = muted1 === true && d.body.classList.contains('audio-muted') && w.localStorage.getItem('workscaveAudioMuted') === '1';
+    const muted2 = w.workscaveToggleMute();
+    const muted2State = muted2 === false && !d.body.classList.contains('audio-muted');
+    return badgesOk && muted1State && muted2State && !!d.getElementById('audio-mute-btn') && !!d.getElementById('guest-demo-btn');
+  } catch (e) { errors1.push('polish: ' + e.message); return false; }
+})());
 
 setTimeout(() => {
   check('biometric hold ramps scanning mode + progress', (() => {
@@ -107,7 +124,7 @@ setTimeout(() => {
 setTimeout(() => {
   check('early release eases back to cruise + resets', w.__intro.mode === 'cruise' && parseFloat(d.getElementById('progress-fill').style.width) === 0);
   d.getElementById('terminal-init-overlay').click();
-  check('terminal countdown starts after INITIALIZE tap (30s, warning playing)', !d.getElementById('terminal-countdown').classList.contains('hidden') && /T-30s/.test(d.getElementById('terminal-countdown').textContent));
+  check('terminal countdown running after first lockscreen interaction (biometric pad tap started it)', !d.getElementById('terminal-countdown').classList.contains('hidden') && /T-\d+s/.test(d.getElementById('terminal-countdown').textContent));
   d.getElementById('passcode-input').value = 'nope';
   d.getElementById('unlock-btn').click();
   check('wrong passcode rejected (stays locked)', !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked') && /invalid/i.test(d.getElementById('status-line').textContent));
@@ -142,6 +159,12 @@ setTimeout(() => {
       d.getElementById('lock-btn-top').click();
       return d.body.classList.contains('gate-locked') && !d.getElementById('lock-screen').classList.contains('unlocked') && !w.__intro.paused;
     } catch (e) { errors1.push('relock: ' + e.message); return false; }
+  })());
+  check('Guest / Recruiter Demo Access unlocks straight into Live Demo Mode (no lockout sequence)', (() => {
+    try {
+      d.getElementById('guest-demo-btn').click();
+      return !d.body.classList.contains('gate-locked') && /LIVE DEMO MODE/i.test(d.getElementById('status-line').textContent) && d.getElementById('terminal-countdown').classList.contains('hidden');
+    } catch (e) { errors1.push('guest: ' + e.message); return false; }
   })());
 
   // ---- Boot 2: trusted device (gateUntil in future) -> straight in, no lock ----

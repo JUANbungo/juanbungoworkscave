@@ -106,6 +106,7 @@
       <input type="password" id="passcode-input" placeholder="Enter passcode..." autocomplete="off">
       <button class="btn" id="unlock-btn">Enter</button>
     </div>
+    <button id="guest-demo-btn" class="guest-demo-btn" title="Guest / recruiter access: skip the lock sequence and explore the Live Demo">&#128100; Guest / Recruiter Demo Access &mdash; Live Demo Mode</button>
   </div>
 </div>
 
@@ -125,11 +126,12 @@
       <button onclick="toggleContact(true)" class="pill rounded-lg px-3 py-1.5">Contact Us</button>
       <button onclick="toggleAbout(true)" class="pill rounded-lg px-3 py-1.5">About Project</button>
       <button id="lock-btn-top" class="pill rounded-lg px-3 py-1.5" title="Lock the workspace">&#128274; Lock Workspace</button>
+      <button id="audio-mute-btn" class="pill rounded-lg px-2 py-1.5" title="Mute / unmute all app audio (lockscreen warnings + 3D avatar voice)">🔊</button>
       <button id="top-pin" onclick="toggleTopPin()" class="pill rounded-lg px-2 py-1.5" title="Pin header visible">📌</button>
     </nav>
     <div class="flex flex-wrap items-center gap-2 text-xs">
-      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">GMT/BST London</span> <span id="clock-london" class="font-mono text-sky-300">--:--:--</span></div>
-      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">CET/CEST Berlin/Paris</span> <span id="clock-cet" class="font-mono text-sky-300">--:--:--</span></div>
+      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">GMT/BST London</span> <span id="clock-london" class="font-mono text-sky-300">--:--:--</span> <span id="open-london" class="open-badge"></span></div>
+      <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">CET/CEST Berlin/Paris</span> <span id="clock-cet" class="font-mono text-sky-300">--:--:--</span> <span id="open-cet" class="open-badge"></span></div>
       <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">PHT Manila</span> <span id="clock-manila" class="font-mono text-sky-300">--:--:--</span></div>
       <div id="eu-hours-badge" class="rounded-lg px-3 py-1.5 font-semibold border border-edge bg-panel">…</div>
     </div>
@@ -167,8 +169,7 @@
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
       <a class="sb-link sidebar-link active" data-target="home" href="#home"><span class="text-[#e3c987] font-mono">00</span><span class="sb-label">Home &amp; Updates</span></a>
-      <a class="sb-link sidebar-link" data-target="view-holograms" href="#view-holograms"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">3D OS City</span></a>
-      <a class="sb-link sidebar-link" data-target="view-tools" href="#view-tools"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Tools Hologram</span></a>
+      <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-[#e3c987] px-1 pt-2">Command Center</div>
       <a class="sb-link sidebar-link" data-sec="sec-analyzer" data-target="analyzer" href="#analyzer"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
       <a class="sb-link sidebar-link" data-sec="solution-card" data-target="agent" href="#agent"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Agent — L1 &amp; Plan B</span></a>
       <a class="sb-link sidebar-link" data-sec="toolkit-card" data-target="toolkit" href="#toolkit"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
@@ -176,6 +177,9 @@
       <a class="sb-link sidebar-link" data-sec="sec-itsm" data-target="worknotes" href="#worknotes"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">ITSM Work Notes</span></a>
       <a class="sb-link sidebar-link" data-sec="sec-learn" data-target="academy" href="#academy"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">Learn Academy</span></a>
       <a class="sb-link sidebar-link" data-sec="guides-library" data-target="guides" href="#guides"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Visual Guides Library</span></a>
+      <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-cyan-300 px-1 pt-2">3D Hologram Hub</div>
+      <a class="sb-link sidebar-link" data-target="view-holograms" href="#view-holograms"><span class="text-cyan-300 font-mono">01</span><span class="sb-label">3D OS City</span></a>
+      <a class="sb-link sidebar-link" data-target="view-tools" href="#view-tools"><span class="text-cyan-300 font-mono">02</span><span class="sb-label">Tools Hologram</span></a>
     </nav>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
     <div class="space-y-1 sb-wide">

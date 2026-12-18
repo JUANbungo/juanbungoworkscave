@@ -10,7 +10,8 @@
   var warningAudio = null;
   var shutdownAudio = null;
   var audioBroken = false;
-  var shutdownPlayed = false;
+  var shutdownTriggered = false;
+  var shutdownUnlocked = false;
   var timerId = null;
   var endedFallbackId = null;
   var noAudioFallbackId = null;
@@ -33,8 +34,12 @@
     }
   }
 
+  function isMuted() {
+    try { return typeof window.workscaveIsMuted === 'function' && window.workscaveIsMuted(); } catch (e) { return false; }
+  }
+
   function safePlay(a) {
-    if (!a) return;
+    if (!a || isMuted()) return;
     try {
       var p = a.play();
       if (p && typeof p.catch === 'function') p.catch(function () {});
@@ -44,6 +49,30 @@
   function safeReset(a) {
     if (!a) return;
     try { a.pause(); a.currentTime = 0; } catch (e) { /* already stopped */ }
+  }
+
+  /* Unlock the shutdown track on first interaction: brief muted play->pause so the
+     browser allows it to fire automatically at the 10s handoff without autoplay blocks. */
+  function unlockShutdownTrack() {
+    if (!shutdownAudio || shutdownUnlocked || audioBroken) return;
+    shutdownUnlocked = true;
+    try {
+      shutdownAudio.muted = true;
+      shutdownAudio.volume = 0;
+      var p = shutdownAudio.play();
+      var restore = function () {
+        try {
+          shutdownAudio.pause();
+          shutdownAudio.currentTime = 0;
+          shutdownAudio.muted = false;
+          shutdownAudio.volume = 1;
+        } catch (e) { /* already reset */ }
+      };
+      if (p && typeof p.then === 'function') p.then(restore).catch(restore);
+      else setTimeout(restore, 120);
+    } catch (e) {
+      shutdownUnlocked = false;
+    }
   }
 
   function el(id) { return document.getElementById(id); }
@@ -88,6 +117,7 @@
   function activate() {
     if (armed) return;
     armed = true;
+    unlockShutdownTrack();
     if (ui.overlay) ui.overlay.classList.add('hidden');
     if (ui.countdown) {
       ui.countdown.classList.remove('hidden', 'ti-critical');
@@ -126,8 +156,16 @@
   function enterShutdownSequence(remaining) {
     updateCountdownLabel(remaining);
     safeReset(warningAudio);
-    if (shutdownPlayed) return;
-    shutdownPlayed = true;
+    if (shutdownTriggered) return;
+    shutdownTriggered = true;
+    unlockShutdownTrack();
+    if (shutdownAudio) {
+      try {
+        shutdownAudio.currentTime = 0;
+        shutdownAudio.muted = false;
+        shutdownAudio.volume = 1;
+      } catch (e) { /* seek unsupported: plays from current position */ }
+    }
     safePlay(shutdownAudio);
     if (endedFallbackId !== null) clearTimeout(endedFallbackId);
     endedFallbackId = setTimeout(terminate, ENDED_FALLBACK_MS);
@@ -136,14 +174,9 @@
   }
 
   function onCountdownZero() {
-    if (audioBroken || !shutdownAudio) {
+    if (audioBroken || !shutdownAudio || isMuted()) {
       if (noAudioFallbackId !== null) clearTimeout(noAudioFallbackId);
-      noAudioFallbackId = setTimeout(terminate, 3000);
-      return;
-    }
-    if (shutdownAudio.readyState >= 2 && shutdownAudio.paused && shutdownAudio.currentTime === 0) {
-      if (noAudioFallbackId !== null) clearTimeout(noAudioFallbackId);
-      noAudioFallbackId = setTimeout(terminate, 3000);
+      noAudioFallbackId = setTimeout(terminate, 2000);
     }
   }
 
@@ -152,12 +185,16 @@
     terminate();
   }
 
-  function terminate() {
-    if (terminated) return;
-    terminated = true;
+  function stopAllLockscreenAudio() {
     stopTimer();
     safeReset(warningAudio);
     safeReset(shutdownAudio);
+  }
+
+  function terminate() {
+    if (terminated) return;
+    terminated = true;
+    stopAllLockscreenAudio();
     var lockScreen = el('lock-screen');
     if (lockScreen) {
       lockScreen.classList.add('ti-terminated');
@@ -174,13 +211,12 @@
   function stop() {
     armed = false;
     terminated = false;
-    shutdownPlayed = false;
+    shutdownTriggered = false;
+    shutdownUnlocked = false;
     ui.critical = false;
-    stopTimer();
+    stopAllLockscreenAudio();
     if (endedFallbackId !== null) { clearTimeout(endedFallbackId); endedFallbackId = null; }
     if (noAudioFallbackId !== null) { clearTimeout(noAudioFallbackId); noAudioFallbackId = null; }
-    safeReset(warningAudio);
-    safeReset(shutdownAudio);
     var lockScreen = el('lock-screen');
     if (lockScreen) lockScreen.classList.remove('ti-terminated');
     var tt = el('terminal-terminated');
@@ -202,8 +238,12 @@
   function init() {
     warningAudio = makeAudio('./ai-warning.mp3');
     shutdownAudio = makeAudio('./ai-shutdown.mp3');
-    if (shutdownAudio) shutdownAudio.addEventListener('ended', onShutdownEnded);
+    if (shutdownAudio) shutdownAudio.addEventListener('ended', onShutdownEnded, { once: true });
     arm();
+    var lockScreen = el('lock-screen');
+    if (lockScreen) {
+      lockScreen.addEventListener('pointerdown', function () { activate(); });
+    }
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
         if (document.body.classList.contains('gate-locked')) arm();
@@ -215,4 +255,6 @@
   else init();
 
   window.workscaveTerminalStop = stop;
+  window.workscaveStopAllLockscreenAudio = stopAllLockscreenAudio;
+  window.workscavePauseTerminalAudio = function () { safeReset(warningAudio); safeReset(shutdownAudio); };
 })();

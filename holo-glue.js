@@ -924,6 +924,13 @@
         if (typeof window.workscaveRelock === 'function') window.workscaveRelock();
       });
     }
+    var topLockBtn = document.getElementById('lock-btn-top');
+    if (topLockBtn) {
+      topLockBtn.addEventListener('click', function () {
+        playClick();
+        if (typeof window.workscaveRelock === 'function') window.workscaveRelock();
+      });
+    }
     if (typeof window.workscaveGateLocked === 'function' && window.workscaveGateLocked() && window.initWorkscaveIntroCity) {
       try { window.initWorkscaveIntroCity(); } catch (err) {}
     }

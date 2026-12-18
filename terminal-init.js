@@ -87,7 +87,7 @@
     overlay.innerHTML =
       '<div class="ti-inner">' +
         '<div class="ti-glyph">&#9678;</div>' +
-        '<div class="ti-title">TERMINAL OFFLINE</div>' +
+        '<div class="ti-title">TERMINAL STANDBY</div>' +
         '<div class="ti-sub">VOX TRANSMISSION REQUIRES AUDIO CHANNEL &mdash; TAP TO INITIALIZE</div>' +
         '<div class="ti-btn">INITIALIZE TERMINAL</div>' +
       '</div>';

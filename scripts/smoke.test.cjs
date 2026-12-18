@@ -180,7 +180,7 @@ setTimeout(() => {
       const before = w.chatLog.length;
       w.workscaveSlashRun('/exam L1');
       const entry = String((w.chatLog[w.chatLog.length - 1] || {}).text || '');
-      return w.chatLog.length > before && /\?/.test(entry) && /\/exam (a|b|c|d)|[A-D]\)/i.test(entry);
+      return w.chatLog.length > before && /\/exam a/.test(entry) && /[A-D]\. /.test(entry) && /L1/.test(entry);
     } catch (e) { errors1.push('slash-exam: ' + e.message); return false; }
   })());
   check('slash commands: /explain dns + /macros respond', (() => {

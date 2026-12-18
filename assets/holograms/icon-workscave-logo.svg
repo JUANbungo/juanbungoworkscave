@@ -33,6 +33,5 @@
   <path d="M22,38 L64,13 L98,33 C76,30 46,42 22,68 Z" fill="url(#glassSheen)" opacity="0.52"/>
   <g filter="url(#glow)">
     <polygon points="64,26 94,44 94,84 64,102 34,84 34,44" fill="#22d3ee" fill-opacity="0.14" stroke="#e879f9" stroke-width="1.8"/>
-    <text x="64" y="75" text-anchor="middle" fill="#f0f9ff" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="1">JB</text>
   </g>
 </svg>

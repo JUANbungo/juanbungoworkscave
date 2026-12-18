@@ -616,8 +616,8 @@ if (!localStorage.getItem('itscc_visited')) {
 applyAssets();
 (function initHoloEngines() {
   var start = function() {
-    try { if ((window as any).initWorkscaveHoloCity) (window as any).initWorkscaveHoloCity(); } catch (err) {}
-    try { if ((window as any).initWorkscaveToolsHolo) (window as any).initWorkscaveToolsHolo(); } catch (err) {}
+    try { if ((window as any).initWorkscaveHoloCity) (window as any).initWorkscaveHoloCity(); } catch (err) { console.error('Workscave 3D OS City init failed:', err); }
+    try { if ((window as any).initWorkscaveToolsHolo) (window as any).initWorkscaveToolsHolo(); } catch (err) { console.error('Workscave tools hologram init failed:', err); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);

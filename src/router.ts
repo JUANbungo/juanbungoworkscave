@@ -437,6 +437,7 @@ function gateComplete(msg: string): void {
   document.body.classList.remove('gate-locked');
   if ((window as any).workscaveUnlockCinematic) (window as any).workscaveUnlockCinematic();
   renderWelcome();
+  if ((window as any).workscaveRenderProgress) (window as any).workscaveRenderProgress();
 }
 
 function gateAttemptScan(): void {

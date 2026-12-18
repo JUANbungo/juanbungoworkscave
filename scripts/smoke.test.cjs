@@ -12,7 +12,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/scrollTo|tailwind|credentials|getContext|pointer|not implemented/i.test(e.message)) errors.push(e.message); });
 
 const BUNDLE = fs.readFileSync(path.join(root, 'dist', 'bundle.js'), 'utf8');
-const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js', 'terminal-init.js', 'chat-commands.js', 'command-palette.js'];
+const SCRIPTS = ['holo-avatars-data.js', 'os-data.js', 'tools-data.js', 'intro-city-stub', 'holo-girl-3d.js', 'holo-glue.js', 'terminal-init.js', 'chat-commands.js', 'command-palette.js', 'progress-dashboard.js'];
 
 function bootApp(url, storage) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: url || 'https://juanbungo.github.io/juanbungoworkscave/', virtualConsole: vc, pretendToBeVisual: true });
@@ -227,6 +227,16 @@ setTimeout(() => {
       const r = w.offlineAnalyze('blue screen of death laptop', 'auto', 3);
       return r && Array.isArray(r.cli) && r.cli.length > 0 && typeof r.escalationLadder === 'string' && /L2/.test(r.escalationLadder);
     } catch (e) { errors1.push('triage2: ' + e.message); return false; }
+  })());
+
+  check('progress dashboard: renders after unlock with streak + achievements', (() => {
+    try {
+      if (typeof w.workscaveRenderProgress !== 'function' || typeof w.workscaveTouchStreak !== 'function') return false;
+      const card = d.getElementById('progress-card');
+      const streakOk = w.workscaveTouchStreak() >= 1;
+      const st = JSON.parse(w.localStorage.getItem('workscaveStreak') || '{}');
+      return !!card && streakOk && st.count >= 1 && /AGENT PROGRESS/.test(card.textContent) && /Achievements/.test(card.textContent) && /DAY STREAK/.test(card.textContent);
+    } catch (e) { errors1.push('progress: ' + e.message); return false; }
   })());
 
   // ---- Boot 2: trusted device (gateUntil in future) -> straight in, no lock ----

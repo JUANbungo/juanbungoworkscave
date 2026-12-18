@@ -1434,6 +1434,7 @@
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
       this.time += dt;
+      this.frameCount = (this.frameCount || 0) + 1;
       if (!this.isHoloLoading) { this.riseProgress = Math.min(1, this.riseProgress + dt * 0.92); }
 
       if (this.glitchMode === 'AUTO') {
@@ -1611,6 +1612,22 @@
       + '</div>';
   }
 
+  function mountDiagChip(host, label, getInstance) {
+    if (host.querySelector('.holo-diag-chip')) return;
+    const chip = document.createElement('div');
+    chip.className = 'holo-diag-chip';
+    chip.style.cssText = 'position:absolute;left:10px;bottom:10px;z-index:30;font:10px/1.5 Consolas,monospace;color:#7dd3fc;background:rgba(3,12,23,0.72);border:1px solid rgba(56,189,248,0.35);border-radius:6px;padding:4px 8px;pointer-events:none;white-space:pre;';
+    host.appendChild(chip);
+    setInterval(function () {
+      const inst = getInstance();
+      const three = (typeof THREE !== 'undefined' && THREE.REVISION) ? 'THREE r' + THREE.REVISION : 'THREE: MISSING';
+      const gl = webglSupported() ? 'WEBGL: OK' : 'WEBGL: MISSING';
+      const frames = inst ? (inst.frameCount || 0) : 0;
+      const loop = inst ? (frames > 0 ? 'LOOP: OK' : 'LOOP: NOT TICKING') : 'ENGINE: NOT BUILT';
+      chip.textContent = label + ' 3D DIAG | ' + three + ' | ' + gl + ' | ' + loop + ' | frames:' + frames;
+    }, 1000);
+  }
+
   window.initWorkscaveHoloCity = function () {
     const host = document.getElementById('holo-city-host');
     const labels = document.getElementById('holo-city-labels');
@@ -1625,6 +1642,7 @@
       window.workscaveHoloInstance = new Quantum3DHoloCity(host, labels);
       const badge = document.getElementById('engine-mode-text');
       if (badge) badge.textContent = 'WEBGL 3D QUANTUM: LIVE';
+      mountDiagChip(host, 'CITY', function () { return window.workscaveHoloInstance; });
     } catch (err) {
       showEngineFailure(host, '3D OS CITY', err);
     }

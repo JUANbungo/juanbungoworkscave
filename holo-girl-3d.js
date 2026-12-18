@@ -263,7 +263,7 @@
       pendingModelFetch = null;
       waiters.forEach(function (fn) { fn(geo, url); });
     };
-    fetchGeometry(['./model.glb', './model.obj', './model.stl'], function (geo, url) {
+    fetchGeometry(['./model.obj', './model.glb', './model.stl'], function (geo, url) {
       deliver(validateGeometry(geo), url);
     });
   }

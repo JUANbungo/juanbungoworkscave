@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v24';
+var CACHE = 'itscc-v25';
 var CORE = [
   './',
   './command-center.html',
@@ -26,6 +26,7 @@ var CORE = [
   './chat-commands.js',
   './progress-dashboard.js',
   './command-palette.js',
+  './model.obj',
   './ai-warning.mp3',
   './ai-shutdown.mp3'
 ];

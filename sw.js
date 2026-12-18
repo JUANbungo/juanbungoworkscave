@@ -1,4 +1,4 @@
-var CACHE = 'itscc-v18';
+var CACHE = 'itscc-v19';
 var CORE = [
   './',
   './command-center.html',
@@ -22,6 +22,8 @@ var CORE = [
   './holo-girl-3d.js',
   './holo-glue.js',
   './terminal-init.js',
+  './chat-commands.js',
+  './command-palette.js',
   './ai-warning.mp3',
   './ai-shutdown.mp3'
 ];

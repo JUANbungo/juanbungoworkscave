@@ -524,6 +524,22 @@ function gateInit(): void {
   }
 }
 
+/* ================= LEARNING / PRO MODE ================= */
+function applyUiMode(): void {
+  var pro = localStorage.getItem('workscaveUiMode') === 'pro';
+  document.body.classList.toggle('pro-mode', pro);
+  var btn = document.getElementById('mode-toggle-btn');
+  if (btn) btn.textContent = pro ? '\u26A1 Pro Mode' : '\uD83C\uDF93 Learning Mode';
+}
+function toggleUiMode(): void {
+  var pro = localStorage.getItem('workscaveUiMode') === 'pro';
+  localStorage.setItem('workscaveUiMode', pro ? 'learning' : 'pro');
+  applyUiMode();
+  toast(pro ? 'Shift Pro Mode \u2014 compact layout, quick actions' : 'Learning Mode \u2014 guided explanations on');
+}
+(window as any).toggleUiMode = toggleUiMode;
+applyUiMode();
+
 /* ================= INIT ================= */
 function updateOpenBadges(): void {
   var zones: Array<[string, string]> = [['open-london', 'Europe/London'], ['open-cet', 'Europe/Berlin']];

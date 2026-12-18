@@ -1992,3 +1992,19 @@ body.audio-muted #audio-mute-btn {
   color: #f87171;
   border-color: rgba(248, 113, 113, 0.45);
 }
+
+/* ================= Learning / Pro mode ================= */
+body.pro-mode .page-section { letter-spacing: -0.2px; }
+body.pro-mode .page-section p,
+body.pro-mode .page-section li { font-size: 11px; }
+body.pro-mode .page-section .rounded-lg { border-radius: 7px; }
+body.pro-mode .page-section .mb-3 { margin-bottom: 0.5rem; }
+body.pro-mode .view-head h1 { font-size: 18px; }
+
+/* ================= Command palette (Ctrl+K) ================= */
+#cmdk-overlay { animation: cmdkFade 0.14s ease-out; }
+@keyframes cmdkFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+#cmdk-input::placeholder { color: #475569; }

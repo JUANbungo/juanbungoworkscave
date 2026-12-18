@@ -76,10 +76,10 @@ function warnAssets() {
   document.body.appendChild(d);
 }
 function applyAssets() {
-  var fav = document.getElementById('favicon'); if (fav) fav.href = './icons/icon-crest.svg';
+  var fav = document.getElementById('favicon'); if (fav) fav.href = './icons/icon-64.png';
   var logo = document.getElementById('logo-img');
-  if (logo) { logo.src = './icons/icon-crest.svg';
-    logo.onerror = function() { this.onerror = function() { warnAssets(); }; this.src = './icons/icon-crest.png'; }; }
+  if (logo) { logo.src = './icons/icon-crest.png';
+    logo.onerror = function() { this.onerror = function() { warnAssets(); }; this.src = './icons/icon-64.png'; }; }
 }
 
 

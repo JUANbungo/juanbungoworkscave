@@ -1,12 +1,13 @@
-var CACHE = 'itscc-v23';
+var CACHE = 'itscc-v24';
 var CORE = [
   './',
   './command-center.html',
   './style.css',
   './dist/bundle.js',
   './manifest.json',
-  './icons/icon-crest.svg',
   './icons/icon-crest.png',
+  './icons/icon-64.png',
+  './assets/holograms/emblem-skull.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './backgrounds/purple-matrix-bg-1920x1080.png',

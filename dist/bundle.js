@@ -3885,6 +3885,8 @@ function gateComplete(msg) {
     if (window.workscaveUnlockCinematic)
         window.workscaveUnlockCinematic();
     renderWelcome();
+    if (window.workscaveRenderProgress)
+        window.workscaveRenderProgress();
 }
 function gateAttemptScan() {
     gateComplete('Biometric scan accepted.');

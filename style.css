@@ -1897,7 +1897,13 @@ body.ai-speaking .win-eq i:nth-child(7) { animation-delay: 0.26s; }
   50% { box-shadow: 0 0 22px rgba(34, 211, 238, 0.6); }
 }
 #terminal-countdown {
-  margin-top: 10px;
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 45;
+  white-space: nowrap;
+  margin-top: 0;
   font-family: Consolas, 'Courier New', monospace;
   font-size: 12px;
   letter-spacing: 2px;

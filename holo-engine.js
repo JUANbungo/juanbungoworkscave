@@ -197,7 +197,7 @@
       this.targetPanY = 26;
       this.camera.position.set(0, 0, this.baseCamDist);
 
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      this.renderer = createRenderer();
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setSize(this.width, this.height, false);
@@ -1566,24 +1566,67 @@
 
       const view = document.getElementById('view-holograms');
       if (view && view.classList.contains('active')) {
-        this.renderer.render(this.scene, this.camera);
+        try {
+          this.renderer.render(this.scene, this.camera);
+        } catch (err) {
+          if (!this.renderFailed) {
+            this.renderFailed = true;
+            showEngineFailure(this.host, '3D OS CITY', err);
+          }
+        }
         this.updateLabels();
       }
     }
+  }
+
+  function createRenderer() {
+    try {
+      return new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      console.warn('[WorkscaveHolo] high-performance WebGL renderer failed, retrying default:', err);
+      return new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    }
+  }
+
+  function webglSupported() {
+    try {
+      const probe = document.createElement('canvas');
+      return !!(probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl'));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function showEngineFailure(host, title, err) {
+    const msg = err && err.message ? err.message : String(err);
+    const webgl = webglSupported();
+    window.workscaveHoloError = { engine: title, message: msg, webgl: webgl };
+    console.error('[WorkscaveHolo] ' + title + ' failed:', err);
+    host.innerHTML = '<div style="padding:36px;color:#f87171;font-family:Consolas,monospace;line-height:1.8;">'
+      + '<div style="color:#38bdf8;font-size:15px;letter-spacing:2px;">' + title + ' &mdash; 3D RENDER UNAVAILABLE</div>'
+      + '<div style="margin-top:12px;">' + (webgl
+        ? 'WebGL context failed to start: ' + msg
+        : 'WebGL is disabled or unavailable in this browser: ' + msg) + '</div>'
+      + '<div style="margin-top:14px;color:#94a3b8;">FIX: open chrome://settings/system, turn ON "Use graphics acceleration when available", relaunch the browser, then hard-reload (Ctrl+Shift+R). If it persists, update your GPU drivers or try another browser.</div>'
+      + '</div>';
   }
 
   window.initWorkscaveHoloCity = function () {
     const host = document.getElementById('holo-city-host');
     const labels = document.getElementById('holo-city-labels');
     if (!host) return;
-    if (typeof THREE !== 'undefined') {
-      window.workscaveHoloInstance = new Quantum3DHoloCity(host, labels);
-      const badge = document.getElementById('engine-mode-text');
-      if (badge) badge.textContent = 'WEBGL 3D QUANTUM: LIVE';
-    } else {
+    if (typeof THREE === 'undefined') {
       const badge = document.getElementById('engine-mode-text');
       if (badge) badge.textContent = 'OFFLINE MODE: CONNECT FOR 3D';
       host.innerHTML = '<div style="padding:40px;color:#38bdf8;font-family:Consolas,monospace;">Three.js WebGL CDN could not load offline. Please connect to the internet and refresh.</div>';
+      return;
+    }
+    try {
+      window.workscaveHoloInstance = new Quantum3DHoloCity(host, labels);
+      const badge = document.getElementById('engine-mode-text');
+      if (badge) badge.textContent = 'WEBGL 3D QUANTUM: LIVE';
+    } catch (err) {
+      showEngineFailure(host, '3D OS CITY', err);
     }
   };
 })();

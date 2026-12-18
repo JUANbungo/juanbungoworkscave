@@ -3759,12 +3759,16 @@ applyAssets();
             if (window.initWorkscaveHoloCity)
                 window.initWorkscaveHoloCity();
         }
-        catch (err) { }
+        catch (err) {
+            console.error('Workscave 3D OS City init failed:', err);
+        }
         try {
             if (window.initWorkscaveToolsHolo)
                 window.initWorkscaveToolsHolo();
         }
-        catch (err) { }
+        catch (err) {
+            console.error('Workscave tools hologram init failed:', err);
+        }
     };
     if (document.readyState === 'loading')
         document.addEventListener('DOMContentLoaded', start);

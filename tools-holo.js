@@ -62,7 +62,7 @@
       this.scene = new THREE.Scene();
       this.scene.fog = new THREE.FogExp2(0x030c18, 0.00095);
 
-      this.camera = new THREE.PerspectiveCamera(42, this.width / this.height, 1, 2500);
+      this.camera = new THREE.PerspectiveCamera(42, this.width / this.height, 0.1, 1000);
       this.baseCamDist = 470;
       this.defaultZoom = 0.78; // Wide zoomed-out framing for avatar + all 8 orbiting pods
       this.zoom = 0.42;
@@ -71,6 +71,7 @@
       this.isHoloLoading = false;
       this.hasLoadedOnce = false;
       this.camera.position.set(0, 14, this.baseCamDist);
+      this.camera.lookAt(0, 0, 0);
 
       this.renderer = createRenderer();
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -80,7 +81,10 @@
       this.host.innerHTML = '';
       this.host.appendChild(this.renderer.domElement);
 
-      this.scene.add(new THREE.AmbientLight(0x80d8ff, 0.9));
+      this.scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+      const dLight = new THREE.DirectionalLight(0xffffff, 2);
+      dLight.position.set(200, 320, 260);
+      this.scene.add(dLight);
       const p1 = new THREE.PointLight(0x22d3ee, 2.6, 650);
       p1.position.set(160, 180, 180);
       this.scene.add(p1);

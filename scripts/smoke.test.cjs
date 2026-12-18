@@ -69,6 +69,7 @@ const { w, d } = bootApp();
 check('v12 lock screen shown on load (workspace locked)', !!d.getElementById('lock-screen') && !d.getElementById('lock-screen').classList.contains('unlocked') && d.body.classList.contains('gate-locked'));
 check('holo boot/loading intro overlay shown on fresh visit', !!d.getElementById('gate-boot-overlay') && !d.getElementById('gate-boot-overlay').classList.contains('hidden') && !!d.getElementById('gate-boot-fill'));
 check('v15 surfaces (denied banner, radial gauge, ripple host, holo loaders, burst ring)', !!d.getElementById('denied-alert-banner') && !!d.getElementById('bio-gauge-arc') && !!d.getElementById('bio-ripple-host') && !!d.getElementById('bio-burst-ring') && !!d.getElementById('city-holo-loader') && !!d.getElementById('tools-holo-loader') && typeof w.workscaveAccessDenied === 'function' && typeof w.workscavePlayHoloBoot === 'function');
+check('holo model fit + debug box APIs (Box3 auto-fit, workscaveHoloDebugBox)', typeof w.WorkscaveHoloModelParsers.fitGeometry === 'function' && typeof w.workscaveHoloDebugBox === 'function');
 check('holo girl color API: 6 presets, cycle + labels + HUD buttons + localStorage persist', (() => {
   try {
     const presetKeys = Object.keys(w.WORKSCAVE_HOLO_COLOR_PRESETS || {});

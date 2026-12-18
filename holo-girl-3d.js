@@ -232,7 +232,8 @@
     }).then(function (geo) {
       if (geo) onDone(geo, next);
       else fetchGeometry(urls.slice(1), onDone);
-    }).catch(function () {
+    }).catch(function (err) {
+      console.error('[HoloModel] failed to load ' + next + ': ' + (err && err.message ? err.message : err));
       fetchGeometry(urls.slice(1), onDone);
     });
   }
@@ -267,19 +268,24 @@
     });
   }
 
-  /* ---------------- Rig ---------------- */
-
-  function normalizeGeometry(geo, targetHeight) {
+  /* Auto-center at origin + normalize the largest dimension to targetUnits
+     using THREE.Box3, so any model always fits inside the camera frustum. */
+  function fitGeometry(geo, targetUnits) {
     geo.computeBoundingBox();
-    var box = geo.boundingBox;
+    var box = new THREE.Box3().setFromBufferAttribute(geo.attributes.position);
     var size = new THREE.Vector3();
+    var center = new THREE.Vector3();
     box.getSize(size);
-    if (!size.y) return geo;
-    var scale = targetHeight / size.y;
-    geo.translate(-(box.min.x + size.x / 2), -box.min.y, -(box.min.z + size.z / 2));
+    box.getCenter(center);
+    var maxDim = Math.max(size.x, size.y, size.z) || 1;
+    var scale = targetUnits / maxDim;
+    geo.translate(-center.x, -center.y, -center.z);
     geo.scale(scale, scale, scale);
+    geo.computeBoundingBox();
     return geo;
   }
+
+  /* ---------------- Rig ---------------- */
 
   function buildProceduralFigure(mat) {
     var g = new THREE.Group();
@@ -348,14 +354,36 @@
     instances.push(state);
 
     getModelGeometry(function (geo, url) {
-      if (!geo || typeof THREE === 'undefined') return;
+      if (!geo || typeof THREE === 'undefined') {
+        console.error('[HoloGirl] no usable model geometry (tried ./model.glb, ./model.obj, ./model.stl) — procedural fallback stays visible');
+        return;
+      }
       var instanceGeo = geo.clone ? geo.clone() : geo;
-      normalizeGeometry(instanceGeo, opts.height || 216);
+      fitGeometry(instanceGeo, opts.height || 216);
       var mesh = new THREE.Mesh(instanceGeo, mat);
       group.remove(fallback);
       group.add(mesh);
       state.loaded = true;
       state.source = url;
+
+      /* --- visibility debug: bbox log + temporary cyan wireframe box at (0,0,0) --- */
+      try {
+        var bbox = new THREE.Box3().setFromObject(mesh);
+        var bsize = new THREE.Vector3();
+        bbox.getSize(bsize);
+        console.log('[HoloGirl] model loaded from ' + url +
+          ' | bbox size: ' + bsize.x.toFixed(2) + ' x ' + bsize.y.toFixed(2) + ' x ' + bsize.z.toFixed(2));
+        var sceneRef = opts.parent;
+        while (sceneRef && sceneRef.parent) sceneRef = sceneRef.parent;
+        console.log('[HoloGirl] scene.children.length = ' + (sceneRef ? sceneRef.children.length : 'n/a'));
+        var dbg = new THREE.Mesh(
+          new THREE.BoxGeometry(Math.max(bsize.x, 0.01), Math.max(bsize.y, 0.01), Math.max(bsize.z, 0.01)),
+          new THREE.MeshBasicMaterial({ color: 0x22ffee, wireframe: true, transparent: true, opacity: 0.3 })
+        );
+        dbg.name = 'holo-debug-box';
+        group.add(dbg);
+      } catch (e) { console.error('[HoloGirl] debug box failed:', e && e.message); }
+
       if (opts.onReady) opts.onReady(state);
     });
 
@@ -375,7 +403,16 @@
 
   window.WorkscaveHoloShaders = WorkscaveHoloShaders;
   window.WORKSCAVE_HOLO_COLOR_PRESETS = HOLO_COLOR_PRESETS;
-  window.WorkscaveHoloModelParsers = { parseOBJ: parseOBJ, parseSTL: parseSTL, parseGLB: parseGLB };
+  window.WorkscaveHoloModelParsers = { parseOBJ: parseOBJ, parseSTL: parseSTL, parseGLB: parseGLB, fitGeometry: fitGeometry };
+  window.workscaveHoloDebugBox = function (show) {
+    for (var i = 0; i < instances.length; i++) {
+      var g = instances[i].group;
+      for (var j = g.children.length - 1; j >= 0; j--) {
+        if (g.children[j].name === 'holo-debug-box') g.children[j].visible = show !== false;
+      }
+    }
+    return 'debug boxes ' + (show === false ? 'hidden' : 'visible');
+  };
   window.WorkscaveHoloGirl3D = {
     create: createGirlRig,
     setHoloColors: function (hexA, hexB) { WorkscaveHoloShaders.setAllColors(hexA, hexB); }
